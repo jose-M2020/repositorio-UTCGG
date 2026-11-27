@@ -14,6 +14,7 @@ use App\Models\StaffProfile;
 use App\Models\StudentProfile;
 use App\Models\TeacherProfile;
 use App\Models\User;
+use App\Services\Academic\StudentLifecycle;
 use App\Support\UserPasswordSetup;
 use App\Support\UserRoles;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +25,7 @@ final class UserProvisioningService
 {
     public function __construct(
         private EnsureCanManageUser $ensureCanManageUser,
+        private StudentLifecycle $studentLifecycle,
     ) {}
 
     /**
@@ -263,10 +265,21 @@ final class UserProvisioningService
             'curp' => $data['curp'] ?? null,
         ];
 
-        StudentProfile::query()->updateOrCreate(
+        $profile = StudentProfile::query()->updateOrCreate(
             ['user_id' => $user->id],
             $payload,
         );
+
+        if ($createOnly && $profile->curriculum_id === null) {
+            $this->studentLifecycle->registerStudent($profile, null, [
+                'admission_date' => $data['admission_date'] ?? null,
+                'admission_year' => $data['admission_year'] ?? null,
+                'education_level_id' => $data['education_level_id'] ?? null,
+                'curriculum_id' => $data['curriculum_id'] ?? null,
+                'entry_academic_period_id' => $data['entry_academic_period_id'] ?? null,
+                'current_term' => $data['current_term'] ?? null,
+            ]);
+        }
     }
 
     /**

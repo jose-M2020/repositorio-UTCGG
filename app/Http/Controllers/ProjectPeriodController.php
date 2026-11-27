@@ -6,6 +6,7 @@ use App\Enums\ParticipantStatus;
 use App\Enums\ProjectPeriodStatus;
 use App\Http\Requests\StoreProjectPeriodRequest;
 use App\Http\Requests\UpdateProjectPeriodRequest;
+use App\Models\AcademicPeriod;
 use App\Models\Career;
 use App\Models\ProjectPeriod;
 use App\Models\ProjectType;
@@ -38,8 +39,8 @@ class ProjectPeriodController extends Controller implements HasMiddleware
     public function index(): Response
     {
         $periods = ProjectPeriod::query()
-            ->with('projectType:id,code,name')
-            ->latest('starts_at')
+            ->with(['projectType:id,code,name', 'academicPeriod:id,code,name'])
+            ->latest('id')
             ->paginate(12)
             ->through(fn (ProjectPeriod $period): array => $this->serializePeriod($period));
 
@@ -59,6 +60,7 @@ class ProjectPeriodController extends Controller implements HasMiddleware
         return Inertia::render('panel/project-periods/index', [
             'periods' => $periods,
             'projectTypes' => $projectTypes,
+            'academicPeriods' => $this->academicPeriodOptions(),
             'defaultAdvisorCapacity' => (int) config('projects.default_advisor_capacity'),
         ]);
     }
@@ -68,7 +70,10 @@ class ProjectPeriodController extends Controller implements HasMiddleware
         PeriodCoverageService $coverageService,
         EligibleAdvisorsQuery $eligibleAdvisorsQuery,
     ): Response {
-        $projectPeriod->load(['projectType:id,code,name,is_team_project,requires_academic_advisor']);
+        $projectPeriod->load([
+            'projectType:id,code,name,is_team_project,requires_academic_advisor',
+            'academicPeriod:id,code,name',
+        ]);
 
         $participants = $projectPeriod->participants()
             ->with(['user:id,first_name,last_name,second_last_name,email', 'career:id,code,name'])
@@ -82,6 +87,8 @@ class ProjectPeriodController extends Controller implements HasMiddleware
                 'email' => $participant->user?->email,
                 'career' => $participant->career?->name,
                 'status' => $participant->status->value,
+                'term_number' => $participant->term_number,
+                'override_reason' => $participant->override_reason,
             ])
             ->values()
             ->all();
@@ -132,6 +139,7 @@ class ProjectPeriodController extends Controller implements HasMiddleware
             'eligibleAdvisors' => $eligible,
             'coverage' => $coverageService->summarize($projectPeriod),
             'careers' => $careers,
+            'academicPeriods' => $this->academicPeriodOptions(),
             'defaultAdvisorCapacity' => (int) config('projects.default_advisor_capacity'),
         ]);
     }
@@ -142,9 +150,12 @@ class ProjectPeriodController extends Controller implements HasMiddleware
 
         $period = ProjectPeriod::query()->create([
             'project_type_id' => (int) $validated['project_type_id'],
-            'name' => trim((string) $validated['name']),
-            'starts_at' => $validated['starts_at'],
-            'ends_at' => $validated['ends_at'],
+            'academic_period_id' => (int) $validated['academic_period_id'],
+            'name' => isset($validated['name']) ? trim((string) $validated['name']) : null,
+            'starts_at' => $validated['starts_at'] ?? null,
+            'ends_at' => $validated['ends_at'] ?? null,
+            'enrollment_opens_at' => $validated['enrollment_opens_at'] ?? null,
+            'enrollment_closes_at' => $validated['enrollment_closes_at'] ?? null,
             'status' => ProjectPeriodStatus::Draft->value,
             'advisor_default_capacity' => $validated['advisor_default_capacity'] ?? null,
             'created_by' => $request->user()?->id,
@@ -160,9 +171,12 @@ class ProjectPeriodController extends Controller implements HasMiddleware
         $validated = $request->validated();
 
         $projectPeriod->update([
-            'name' => trim((string) $validated['name']),
-            'starts_at' => $validated['starts_at'],
-            'ends_at' => $validated['ends_at'],
+            'academic_period_id' => (int) $validated['academic_period_id'],
+            'name' => isset($validated['name']) ? trim((string) $validated['name']) : null,
+            'starts_at' => $validated['starts_at'] ?? null,
+            'ends_at' => $validated['ends_at'] ?? null,
+            'enrollment_opens_at' => $validated['enrollment_opens_at'] ?? null,
+            'enrollment_closes_at' => $validated['enrollment_closes_at'] ?? null,
             'advisor_default_capacity' => $validated['advisor_default_capacity'] ?? null,
         ]);
 
@@ -236,11 +250,19 @@ class ProjectPeriodController extends Controller implements HasMiddleware
         $data = [
             'id' => $period->id,
             'name' => $period->name,
+            'display_name' => $period->display_name,
+            'academic_period_id' => $period->academic_period_id,
+            'academic_period' => $period->academicPeriod?->name,
+            'academic_period_code' => $period->academicPeriod?->code,
             'project_type_id' => $period->project_type_id,
             'project_type' => $period->projectType?->name,
             'project_type_code' => $period->projectType?->code,
             'starts_at' => $period->starts_at?->toDateString(),
             'ends_at' => $period->ends_at?->toDateString(),
+            'effective_starts_at' => $period->effective_starts_at?->toDateString(),
+            'effective_ends_at' => $period->effective_ends_at?->toDateString(),
+            'enrollment_opens_at' => $period->enrollment_opens_at?->toDateString(),
+            'enrollment_closes_at' => $period->enrollment_closes_at?->toDateString(),
             'status' => $period->status->value,
             'status_label' => $period->status->label(),
             'advisor_default_capacity' => $period->advisor_default_capacity,
@@ -256,5 +278,22 @@ class ProjectPeriodController extends Controller implements HasMiddleware
         }
 
         return $data;
+    }
+
+    /**
+     * @return list<array{id: int, code: string, name: string}>
+     */
+    private function academicPeriodOptions(): array
+    {
+        return AcademicPeriod::query()
+            ->ordered()
+            ->get(['id', 'code', 'name'])
+            ->map(fn (AcademicPeriod $period): array => [
+                'id' => $period->id,
+                'code' => $period->code,
+                'name' => $period->name,
+            ])
+            ->values()
+            ->all();
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Middleware\AuthorizeMember;
 use App\Http\Requests\StoreRepositoryMemberRequest;
 use App\Models\Repository;
 use App\Models\User;
+use App\Services\Repositories\RepositoryMemberCareerGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controllers\HasMiddleware;
 
@@ -19,9 +20,14 @@ class RepositoryMemberController extends Controller implements HasMiddleware
         ];
     }
 
-    public function store(StoreRepositoryMemberRequest $request, Repository $repository): RedirectResponse
-    {
-        $repository->users()->syncWithoutDetaching($request->input('user_ids', []));
+    public function store(
+        StoreRepositoryMemberRequest $request,
+        Repository $repository,
+        RepositoryMemberCareerGuard $memberCareerGuard,
+    ): RedirectResponse {
+        $userIds = array_map('intval', $request->input('user_ids', []));
+        $memberCareerGuard->assertEligibleMembers($repository, $userIds);
+        $repository->users()->syncWithoutDetaching($userIds);
 
         return redirect()
             ->route('repositories.account.show', $repository)

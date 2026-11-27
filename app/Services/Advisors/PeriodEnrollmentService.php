@@ -8,23 +8,36 @@ use App\Enums\UserType;
 use App\Models\ProjectPeriod;
 use App\Models\ProjectPeriodParticipant;
 use App\Models\User;
+use App\Services\Academic\PlanEnrollmentResolver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class PeriodEnrollmentService
 {
+    public function __construct(
+        private readonly PlanEnrollmentResolver $planEnrollmentResolver,
+    ) {}
     /**
      * @param  list<int>  $userIds
      * @return Collection<int, ProjectPeriodParticipant>
      */
-    public function enrollMany(ProjectPeriod $period, array $userIds): Collection
+    /**
+     * @param  array<int, string|null>  $overrideReasonsByUserId
+     */
+    public function enrollMany(
+        ProjectPeriod $period,
+        array $userIds,
+        array $overrideReasonsByUserId = [],
+    ): Collection
     {
         if ($period->status === ProjectPeriodStatus::Closed) {
             throw ValidationException::withMessages([
                 'participants' => 'No se pueden inscribir alumnos en un periodo cerrado.',
             ]);
         }
+
+        $period->loadMissing('projectType:id,requires_term');
 
         $users = User::query()
             ->whereIn('id', $userIds)
@@ -33,7 +46,7 @@ class PeriodEnrollmentService
             ->get()
             ->keyBy('id');
 
-        return DB::transaction(function () use ($period, $userIds, $users): Collection {
+        return DB::transaction(function () use ($period, $userIds, $users, $overrideReasonsByUserId): Collection {
             $created = collect();
 
             foreach ($userIds as $userId) {
@@ -53,6 +66,12 @@ class PeriodEnrollmentService
 
                 $this->assertNotEnrolledInOtherOpenPeriod($period, $user);
 
+                $planFields = $this->planEnrollmentResolver->resolve(
+                    $period,
+                    $user,
+                    $overrideReasonsByUserId[$user->id] ?? null,
+                );
+
                 $participant = ProjectPeriodParticipant::query()->updateOrCreate(
                     [
                         'project_period_id' => $period->id,
@@ -61,6 +80,9 @@ class PeriodEnrollmentService
                     [
                         'career_id' => $careerId,
                         'status' => ParticipantStatus::Enrolled->value,
+                        'term_number' => $planFields['term_number'],
+                        'curriculum_requirement_id' => $planFields['curriculum_requirement_id'],
+                        'override_reason' => $planFields['override_reason'],
                     ],
                 );
 

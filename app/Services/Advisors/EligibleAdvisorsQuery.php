@@ -81,12 +81,21 @@ class EligibleAdvisorsQuery
             ->where('status', UserAccountStatus::Active->value)
             ->whereHas('teacherProfile', fn (Builder $profile): Builder => $profile->where('can_be_advisor', true))
             ->whereHas('careerAssignments', function (Builder $assignments) use ($period, $careerIds): void {
+                $periodEnd = $period->effective_ends_at?->toDateString();
+                $periodStart = $period->effective_starts_at?->toDateString();
+
+                if ($periodEnd === null || $periodStart === null) {
+                    $assignments->whereRaw('0 = 1');
+
+                    return;
+                }
+
                 $assignments
-                    ->whereDate('starts_at', '<=', $period->ends_at->toDateString())
-                    ->where(function (Builder $builder) use ($period): void {
+                    ->whereDate('starts_at', '<=', $periodEnd)
+                    ->where(function (Builder $builder) use ($periodStart): void {
                         $builder
                             ->whereNull('ends_at')
-                            ->orWhereDate('ends_at', '>=', $period->starts_at->toDateString());
+                            ->orWhereDate('ends_at', '>=', $periodStart);
                     });
 
                 if ($careerIds !== null) {
@@ -96,12 +105,21 @@ class EligibleAdvisorsQuery
             ->with([
                 'teacherProfile',
                 'careerAssignments' => function ($query) use ($period, $careerIds): void {
+                    $periodEnd = $period->effective_ends_at?->toDateString();
+                    $periodStart = $period->effective_starts_at?->toDateString();
+
+                    if ($periodEnd === null || $periodStart === null) {
+                        $query->whereRaw('0 = 1');
+
+                        return;
+                    }
+
                     $query
-                        ->whereDate('starts_at', '<=', $period->ends_at->toDateString())
-                        ->where(function ($builder) use ($period): void {
+                        ->whereDate('starts_at', '<=', $periodEnd)
+                        ->where(function ($builder) use ($periodStart): void {
                             $builder
                                 ->whereNull('ends_at')
-                                ->orWhereDate('ends_at', '>=', $period->starts_at->toDateString());
+                                ->orWhereDate('ends_at', '>=', $periodStart);
                         });
 
                     if ($careerIds !== null) {

@@ -61,6 +61,7 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
                 'distribution_proposal' => fn () => $request->session()->get('distribution_proposal'),
                 'distribution_failures' => fn () => $request->session()->get('distribution_failures'),
+                'cohortPreview' => fn () => $request->session()->get('cohortPreview'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state')
                 || $request->cookie('sidebar_state') === 'true',

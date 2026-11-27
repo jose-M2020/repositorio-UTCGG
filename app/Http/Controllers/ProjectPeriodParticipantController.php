@@ -46,10 +46,16 @@ class ProjectPeriodParticipantController extends Controller implements HasMiddle
         ProjectPeriod $projectPeriod,
         PeriodEnrollmentService $enrollmentService,
     ): RedirectResponse {
-        $enrollmentService->enrollMany(
-            $projectPeriod,
-            array_map('intval', $request->validated('user_ids')),
-        );
+        $userIds = array_map('intval', $request->validated('user_ids'));
+        $overrideReasons = collect($request->validated('override_reasons', []))
+            ->mapWithKeys(fn ($reason, $key): array => [(int) $key => $reason])
+            ->all();
+
+        if (count($userIds) === 1 && $request->filled('override_reason')) {
+            $overrideReasons[$userIds[0]] = $request->string('override_reason')->toString();
+        }
+
+        $enrollmentService->enrollMany($projectPeriod, $userIds, $overrideReasons);
 
         return back()->with('status', 'Alumnos inscritos al periodo.');
     }

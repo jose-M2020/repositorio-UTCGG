@@ -4,9 +4,12 @@ namespace App\Http\Requests;
 
 use App\Enums\ProjectPeriodStatus;
 use App\Http\Requests\Concerns\ValidatesRepositoryOrganization;
+use App\Models\Career;
 use App\Models\ProjectPeriod;
 use App\Models\ProjectType;
+use App\Models\User;
 use App\Support\Permissions;
+use App\Support\UserRoles;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -90,6 +93,37 @@ class StoreRepositoryRequest extends FormRequest
                     'project_period_id',
                     'El periodo debe estar abierto y corresponder al tipo de proyecto.',
                 );
+            }
+
+            $careerId = Career::query()
+                ->where('code', $this->string('career')->toString())
+                ->value('id');
+
+            if ($careerId === null) {
+                return;
+            }
+
+            $emails = array_values(array_filter((array) $this->input('member_emails', [])));
+            if ($emails === []) {
+                return;
+            }
+
+            $students = User::query()
+                ->role(UserRoles::STUDENT)
+                ->whereIn('email', $emails)
+                ->with('studentProfile:id,user_id,career_id')
+                ->get();
+
+            foreach ($students as $student) {
+                $memberCareerId = $student->studentProfile?->career_id;
+                if ($memberCareerId !== null && (int) $memberCareerId !== (int) $careerId) {
+                    $validator->errors()->add(
+                        'member_emails',
+                        'Los colaboradores deben ser de la misma carrera del repositorio al crearlo. Agrega carreras adicionales después.',
+                    );
+
+                    return;
+                }
             }
         });
     }

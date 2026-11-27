@@ -24,16 +24,19 @@ class StoreProjectPeriodRequest extends FormRequest
                     ->where('is_active', true)
                     ->where('requires_academic_advisor', true)),
             ],
-            'name' => [
+            'academic_period_id' => [
                 'required',
-                'string',
-                'max:255',
-                Rule::unique('project_periods', 'name')->where(
+                'integer',
+                Rule::exists('academic_periods', 'id'),
+                Rule::unique('project_periods', 'academic_period_id')->where(
                     fn ($query) => $query->where('project_type_id', $this->integer('project_type_id')),
                 ),
             ],
-            'starts_at' => ['required', 'date'],
-            'ends_at' => ['required', 'date', 'after_or_equal:starts_at'],
+            'name' => ['nullable', 'string', 'max:255'],
+            'starts_at' => ['nullable', 'date'],
+            'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
+            'enrollment_opens_at' => ['nullable', 'date'],
+            'enrollment_closes_at' => ['nullable', 'date', 'after_or_equal:enrollment_opens_at'],
             'advisor_default_capacity' => ['nullable', 'integer', 'min:1', 'max:100'],
         ];
     }

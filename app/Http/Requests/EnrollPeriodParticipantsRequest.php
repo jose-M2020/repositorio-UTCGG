@@ -18,6 +18,9 @@ class EnrollPeriodParticipantsRequest extends FormRequest
         return [
             'user_ids' => ['required', 'array', 'min:1'],
             'user_ids.*' => ['required', 'integer', 'exists:users,id'],
+            'override_reason' => ['nullable', 'string', 'max:500'],
+            'override_reasons' => ['nullable', 'array'],
+            'override_reasons.*' => ['nullable', 'string', 'max:500'],
         ];
     }
 }

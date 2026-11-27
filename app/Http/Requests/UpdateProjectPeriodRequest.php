@@ -22,16 +22,19 @@ class UpdateProjectPeriodRequest extends FormRequest
         $period = $this->route('project_period');
 
         return [
-            'name' => [
+            'academic_period_id' => [
                 'required',
-                'string',
-                'max:255',
-                Rule::unique('project_periods', 'name')
+                'integer',
+                Rule::exists('academic_periods', 'id'),
+                Rule::unique('project_periods', 'academic_period_id')
                     ->where(fn ($query) => $query->where('project_type_id', $period->project_type_id))
                     ->ignore($period->id),
             ],
-            'starts_at' => ['required', 'date'],
-            'ends_at' => ['required', 'date', 'after_or_equal:starts_at'],
+            'name' => ['nullable', 'string', 'max:255'],
+            'starts_at' => ['nullable', 'date'],
+            'ends_at' => ['nullable', 'date', 'after_or_equal:starts_at'],
+            'enrollment_opens_at' => ['nullable', 'date'],
+            'enrollment_closes_at' => ['nullable', 'date', 'after_or_equal:enrollment_opens_at'],
             'advisor_default_capacity' => ['nullable', 'integer', 'min:1', 'max:100'],
             'status' => ['sometimes', Rule::enum(ProjectPeriodStatus::class)],
         ];

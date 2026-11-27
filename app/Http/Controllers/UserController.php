@@ -15,6 +15,7 @@ use App\Enums\UserType;
 use App\Http\Requests\ChangeUserRoleRequest;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
+use App\Models\AcademicPeriod;
 use App\Models\Career;
 use App\Models\User;
 use App\Support\Permissions;
@@ -204,12 +205,34 @@ class UserController extends Controller implements HasMiddleware
         $user->load([
             'roles:id,name',
             'studentProfile.career:id,code',
+            'studentProfile.curriculum:id,name',
+            'studentProfile.educationLevel:id,code,name',
+            'studentProfile.termAcademicPeriod:id,code,name',
+            'studentProfile.entryAcademicPeriod:id,code,name',
             'activeCareerAssignments.career:id,code',
         ]);
 
         $repositories = $user->repositories()
             ->orderByDesc('repositories.created_at')
             ->get(['repositories.id', 'title', 'slug', 'repositories.is_public']);
+
+        $studentProfile = $user->user_type === UserType::Academic
+            ? $user->studentProfile
+            : null;
+
+        $academicPeriodOptions = AcademicPeriod::query()
+            ->ordered()
+            ->get(['id', 'code', 'name'])
+            ->map(fn (AcademicPeriod $period): array => [
+                'id' => $period->id,
+                'code' => $period->code,
+                'name' => $period->name,
+            ])
+            ->values()
+            ->all();
+
+        $defaultAcademicPeriodId = AcademicPeriod::query()->current()->value('id')
+            ?? AcademicPeriod::query()->orderByDesc('sequence')->value('id');
 
         return Inertia::render('panel/users/show', [
             'user' => [
@@ -218,11 +241,23 @@ class UserController extends Controller implements HasMiddleware
                 'last_name' => $user->last_name,
                 'second_last_name' => $user->second_last_name,
                 'email' => $user->email,
+                'user_type' => $user->user_type?->value,
                 'career' => $user->careerCode(),
                 'status' => $user->status->value,
                 'roles' => $user->getRoleNames()->values()->all(),
                 'created_at' => $user->created_at?->toDateTimeString(),
+                'student_profile' => $studentProfile === null ? null : [
+                    'generation' => $studentProfile->generation,
+                    'current_term' => $studentProfile->current_term,
+                    'academic_status' => $studentProfile->academic_status->value,
+                    'curriculum_name' => $studentProfile->curriculum?->name,
+                    'education_level' => $studentProfile->educationLevel?->code,
+                    'term_anchor' => $studentProfile->termAcademicPeriod?->code,
+                    'entry_period' => $studentProfile->entryAcademicPeriod?->code,
+                ],
             ],
+            'academicPeriodOptions' => $academicPeriodOptions,
+            'defaultAcademicPeriodId' => $defaultAcademicPeriodId,
             'publicRepositories' => $repositories->where('is_public', true)->values(),
             'privateRepositories' => $repositories->where('is_public', false)->values(),
         ]);

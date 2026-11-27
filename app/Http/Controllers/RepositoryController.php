@@ -14,7 +14,9 @@ use App\Models\ProjectType;
 use App\Models\Repository;
 use App\Models\User;
 use App\Services\Advisors\EligibleAdvisorsQuery;
+use App\Services\Repositories\RepositoryMemberCareerGuard;
 use App\Services\Repositories\RepositoryOrganizationService;
+use App\Services\Repositories\RepositoryPlanSnapshotService;
 use App\Support\Media;
 use App\Support\Permissions;
 use App\Support\UserRoles;
@@ -141,6 +143,8 @@ class RepositoryController extends Controller implements HasMiddleware
 
     public function store(
         StoreRepositoryRequest $request,
+        RepositoryPlanSnapshotService $planSnapshotService,
+        RepositoryMemberCareerGuard $memberCareerGuard,
     ): RedirectResponse {
         $user = $request->user();
         $validated = $request->safe()->except([
@@ -180,7 +184,10 @@ class RepositoryController extends Controller implements HasMiddleware
             ->values()
             ->all();
 
+        $memberCareerGuard->assertEligibleMembers($repository, $memberIds);
         $repository->users()->syncWithoutDetaching($memberIds);
+
+        $planSnapshotService->applyFromEnrollment($repository, $user);
 
         return redirect()
             ->route('repositories.account.show', $repository)
@@ -270,9 +277,23 @@ class RepositoryController extends Controller implements HasMiddleware
                 ->all()
             : [];
 
+        $careerOptions = Career::query()
+            ->active()
+            ->ordered()
+            ->whereKeyNot($repository->career_id)
+            ->get(['id', 'code', 'name'])
+            ->map(fn (Career $career): array => [
+                'id' => $career->id,
+                'code' => $career->code,
+                'name' => $career->name,
+            ])
+            ->values()
+            ->all();
+
         return Inertia::render('panel/repositories/manage', [
             'repository' => $this->serializeRepository($repository),
             'eligibleAdvisors' => $eligibleAdvisors,
+            'careerOptions' => $careerOptions,
         ]);
     }
 
@@ -376,12 +397,12 @@ class RepositoryController extends Controller implements HasMiddleware
 
         $openPeriods = ProjectPeriod::query()
             ->where('status', ProjectPeriodStatus::Open->value)
-            ->with('projectType:id,code')
-            ->orderBy('starts_at')
-            ->get(['id', 'name', 'project_type_id'])
+            ->with(['projectType:id,code', 'academicPeriod:id,name'])
+            ->orderBy('id')
+            ->get(['id', 'name', 'project_type_id', 'academic_period_id'])
             ->map(fn (ProjectPeriod $period): array => [
                 'id' => $period->id,
-                'name' => $period->name,
+                'name' => $period->display_name,
                 'project_type_code' => $period->projectType?->code ?? '',
             ])
             ->values()
@@ -425,6 +446,7 @@ class RepositoryController extends Controller implements HasMiddleware
     {
         $repository->loadMissing([
             'career:id,code',
+            'repositoryCareers.career:id,code,name',
             'projectType:id,code,requires_academic_advisor,requires_business_advisor',
             'educationLevel:id,code',
             'period:id,name,status',
@@ -452,6 +474,15 @@ class RepositoryController extends Controller implements HasMiddleware
             'keywords' => $repository->keywords,
             'is_public' => $repository->is_public,
             'career' => $repository->career?->code ?? '—',
+            'additional_careers' => $repository->repositoryCareers
+                ->map(fn (\App\Models\RepositoryCareer $link): array => [
+                    'id' => $link->id,
+                    'career_id' => $link->career_id,
+                    'code' => $link->career?->code ?? '—',
+                    'name' => $link->career?->name ?? '—',
+                ])
+                ->values()
+                ->all(),
             'project_period_id' => $repository->project_period_id,
             'project_period' => $repository->period ? [
                 'id' => $repository->period->id,

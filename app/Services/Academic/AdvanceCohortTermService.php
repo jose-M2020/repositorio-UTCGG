@@ -1,0 +1,264 @@
+<?php
+
+namespace App\Services\Academic;
+
+use App\Enums\AcademicStatus;
+use App\Enums\StudentTermChangeReason;
+use App\Models\AcademicPeriod;
+use App\Models\CurriculumStage;
+use App\Models\StudentProfile;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+final class AdvanceCohortTermService
+{
+    public const MODE_ADVANCE = 'advance';
+    public const MODE_CONFIRM = 'confirm';
+    public const BOUNDARY_CONTINUE = 'continue';
+    public const BOUNDARY_GRADUATE_STAGE = 'graduate_stage';
+
+    public function __construct(
+        private readonly StudentLifecycle $lifecycle,
+    ) {}
+
+    /**
+     * @param  array{
+     *     destination_academic_period_id: int,
+     *     mode: string,
+     *     career_ids?: list<int>|null,
+     *     stage_boundary_decisions?: array<int, string>,
+     * }  $input
+     * @return array{
+     *     preview: bool,
+     *     processed: int,
+     *     skipped: int,
+     *     errors: list<array{student_profile_id: int, message: string}>,
+     *     rows: list<array<string, mixed>>,
+     *     without_anchor: int,
+     * }
+     */
+    public function run(User $actor, array $input, bool $preview = true): array
+    {
+        $destination = AcademicPeriod::query()->findOrFail(
+            (int) $input['destination_academic_period_id'],
+        );
+
+        $mode = $input['mode'];
+        if (! in_array($mode, [self::MODE_ADVANCE, self::MODE_CONFIRM], true)) {
+            throw ValidationException::withMessages([
+                'mode' => 'El modo debe ser advance o confirm.',
+            ]);
+        }
+
+        $careerIds = $input['career_ids'] ?? null;
+        $decisions = $input['stage_boundary_decisions'] ?? [];
+
+        $baseQuery = StudentProfile::query()
+            ->with(['user:id,first_name,last_name,second_last_name', 'curriculum.stages'])
+            ->where('academic_status', AcademicStatus::Active)
+            ->whereNotNull('curriculum_id');
+
+        if (is_array($careerIds) && $careerIds !== []) {
+            $baseQuery->whereIn('career_id', $careerIds);
+        }
+
+        $withoutAnchor = (clone $baseQuery)->where(function ($query): void {
+            $query->whereNull('term_academic_period_id')
+                ->orWhereNull('current_term');
+        })->count();
+
+        $query = (clone $baseQuery)
+            ->whereNotNull('term_academic_period_id')
+            ->whereNotNull('current_term');
+
+        $rows = [];
+        $errors = [];
+        $processed = 0;
+        $skipped = 0;
+
+        /** @var StudentProfile $profile */
+        foreach ($query->cursor() as $profile) {
+            $row = $this->buildPreviewRow($profile, $destination, $mode);
+
+            if ($row['action'] === 'skip') {
+                $skipped++;
+                $rows[] = $row;
+
+                continue;
+            }
+
+            if ($preview) {
+                if ($row['at_stage_boundary'] && $mode === self::MODE_ADVANCE) {
+                    $decision = $decisions[$profile->id] ?? null;
+                    if ($decision === null) {
+                        $row['needs_decision'] = true;
+                    } else {
+                        $row['stage_boundary_decision'] = $decision;
+                    }
+                }
+                $rows[] = $row;
+
+                continue;
+            }
+
+            try {
+                DB::transaction(function () use (
+                    $profile,
+                    $destination,
+                    $mode,
+                    $decisions,
+                    $actor,
+                ): void {
+                    $this->apply($profile, $destination, $mode, $decisions, $actor);
+                });
+                $processed++;
+                $row['applied'] = true;
+            } catch (\Throwable $exception) {
+                $errors[] = [
+                    'student_profile_id' => $profile->id,
+                    'message' => $exception instanceof ValidationException
+                        ? collect($exception->errors())->flatten()->first() ?? $exception->getMessage()
+                        : $exception->getMessage(),
+                ];
+                $row['applied'] = false;
+                $row['error'] = $errors[array_key_last($errors)]['message'];
+            }
+
+            $rows[] = $row;
+        }
+
+        return [
+            'preview' => $preview,
+            'processed' => $processed,
+            'skipped' => $skipped,
+            'errors' => $errors,
+            'rows' => $rows,
+            'without_anchor' => $withoutAnchor,
+        ];
+    }
+
+    /**
+     * @param  array<int, string>  $decisions
+     */
+    private function apply(
+        StudentProfile $profile,
+        AcademicPeriod $destination,
+        string $mode,
+        array $decisions,
+        User $actor,
+    ): void {
+        $profile = StudentProfile::query()->whereKey($profile->id)->lockForUpdate()->firstOrFail();
+        $curriculum = $profile->curriculum()->with('stages')->first();
+
+        if ($curriculum === null) {
+            throw ValidationException::withMessages([
+                'curriculum_id' => 'El alumno no tiene plan de estudios asignado.',
+            ]);
+        }
+        $currentTerm = (int) $profile->current_term;
+        $stage = $this->stageForTerm($curriculum, $currentTerm);
+
+        if ($mode === self::MODE_CONFIRM) {
+            if ($profile->term_academic_period_id === $destination->id) {
+                return;
+            }
+
+            $this->lifecycle->advanceTerm(
+                $profile,
+                $currentTerm,
+                $destination,
+                StudentTermChangeReason::Confirm,
+                $actor,
+            );
+
+            return;
+        }
+
+        $atBoundary = $stage !== null && $currentTerm === $stage->last_term_number;
+
+        if ($atBoundary) {
+            $decision = $decisions[$profile->id] ?? null;
+
+            if ($decision === null) {
+                throw ValidationException::withMessages([
+                    'stage_boundary_decisions' => 'Falta decisión en límite de etapa.',
+                ]);
+            }
+
+            if ($decision === self::BOUNDARY_GRADUATE_STAGE) {
+                $this->lifecycle->graduateStage($profile, $destination, $actor);
+
+                return;
+            }
+        }
+
+        $nextTerm = $currentTerm + 1;
+        $nextStage = $this->stageForTerm($curriculum, $nextTerm);
+
+        if ($nextStage === null) {
+            throw ValidationException::withMessages([
+                'current_term' => 'No hay cuatrimestre siguiente en el plan.',
+            ]);
+        }
+
+        $this->lifecycle->advanceTerm(
+            $profile,
+            $nextTerm,
+            $destination,
+            StudentTermChangeReason::CohortAdvance,
+            $actor,
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function buildPreviewRow(
+        StudentProfile $profile,
+        AcademicPeriod $destination,
+        string $mode,
+    ): array {
+        $currentTerm = (int) $profile->current_term;
+        $curriculum = $profile->curriculum;
+        $stage = $curriculum ? $this->stageForTerm($curriculum, $currentTerm) : null;
+        $atBoundary = $stage !== null && $currentTerm === $stage->last_term_number;
+
+        $action = 'apply';
+        $toTerm = $currentTerm;
+
+        if ($mode === self::MODE_CONFIRM) {
+            if ($profile->term_academic_period_id === $destination->id) {
+                $action = 'skip';
+            }
+        } else {
+            $toTerm = $currentTerm + 1;
+            if ($stage === null || ($atBoundary === false && $this->stageForTerm($curriculum, $toTerm) === null)) {
+                $action = 'skip';
+            }
+        }
+
+        return [
+            'student_profile_id' => $profile->id,
+            'user_id' => $profile->user_id,
+            'student_number' => $profile->student_number,
+            'full_name' => $profile->user?->fullName() ?? '',
+            'career_id' => $profile->career_id,
+            'current_term' => $currentTerm,
+            'to_term' => $toTerm,
+            'anchor_period_id' => $profile->term_academic_period_id,
+            'destination_period_id' => $destination->id,
+            'destination_period_code' => $destination->code,
+            'at_stage_boundary' => $atBoundary && $mode === self::MODE_ADVANCE,
+            'action' => $action,
+            'mode' => $mode,
+        ];
+    }
+
+    private function stageForTerm($curriculum, int $termNumber): ?CurriculumStage
+    {
+        return $curriculum?->stages->first(
+            fn (CurriculumStage $stage): bool => $stage->containsTerm($termNumber),
+        );
+    }
+}
