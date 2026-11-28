@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import {
   ProjectPeriodsIndexContainer,
+  type AcademicPeriodOption,
   type PaginatedProjectPeriods,
   type ProjectTypeOption,
 } from '@/features/project-periods';
@@ -8,12 +9,14 @@ import {
 type PageProps = {
   periods: PaginatedProjectPeriods;
   projectTypes: ProjectTypeOption[];
+  academicPeriods: AcademicPeriodOption[];
   defaultAdvisorCapacity: number;
 };
 
 const ProjectPeriodsIndexPage = ({
   periods,
   projectTypes,
+  academicPeriods,
   defaultAdvisorCapacity,
 }: PageProps) => {
   return (
@@ -22,6 +25,7 @@ const ProjectPeriodsIndexPage = ({
       <ProjectPeriodsIndexContainer
         periods={periods}
         projectTypes={projectTypes}
+        academicPeriods={academicPeriods}
         defaultAdvisorCapacity={defaultAdvisorCapacity}
       />
     </>

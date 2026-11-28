@@ -3,16 +3,19 @@ import {
   RepositoryManageContainer,
   type EligibleAdvisorOption,
   type Repository,
+  type RepositoryCareerOption,
 } from '@/features/repositories';
 
 type PageProps = {
   repository: Repository;
   eligibleAdvisors?: EligibleAdvisorOption[];
+  careerOptions?: RepositoryCareerOption[];
 };
 
 const RepositoriesManagePage = ({
   repository,
   eligibleAdvisors = [],
+  careerOptions = [],
 }: PageProps) => {
   return (
     <>
@@ -20,6 +23,7 @@ const RepositoriesManagePage = ({
       <RepositoryManageContainer
         repository={repository}
         eligibleAdvisors={eligibleAdvisors}
+        careerOptions={careerOptions}
       />
     </>
   );

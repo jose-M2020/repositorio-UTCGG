@@ -45,16 +45,34 @@ export type UserRepositorySummary = {
   is_public: boolean;
 };
 
+export type StudentProfileSummary = {
+  generation: string | null;
+  current_term: number | null;
+  academic_status: string;
+  curriculum_name: string | null;
+  education_level: string | null;
+  term_anchor: string | null;
+  entry_period: string | null;
+};
+
+export type AcademicPeriodOption = {
+  id: number;
+  code: string;
+  name: string;
+};
+
 export type UserDetails = {
   id: number;
   first_name: string;
   last_name: string;
   second_last_name: string | null;
   email: string;
+  user_type?: string | null;
   career: string | null;
   status: UserAccountStatus;
   roles: string[];
   created_at: string | null;
+  student_profile?: StudentProfileSummary | null;
 };
 
 export type UsersFilters = {

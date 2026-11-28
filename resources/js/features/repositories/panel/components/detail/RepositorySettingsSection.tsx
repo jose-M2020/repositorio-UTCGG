@@ -1,4 +1,4 @@
-import { Form, Link } from '@inertiajs/react';
+import { Form, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import {
   destroy as destroyRepo,
@@ -14,14 +14,19 @@ import { ConfirmDeleteButton } from '@/shared/components/ConfirmDeleteButton';
 import { SelectField } from '@/shared/components/form';
 import { Button } from '@/shared/components/ui';
 import { formatUserName } from '@/shared/lib';
-import type { Repository } from '../../../shared/types';
+import type {
+  Repository,
+  RepositoryCareerOption,
+} from '../../../shared/types';
 
 type RepositorySettingsSectionProps = {
   repository: Repository;
+  careerOptions?: RepositoryCareerOption[];
 };
 
 export const RepositorySettingsSection = ({
   repository,
+  careerOptions = [],
 }: RepositorySettingsSectionProps) => {
   const [selected, setSelected] = useState<SearchableUser[]>([]);
   const visibility = repository.is_public ? 'public' : 'private';
@@ -104,6 +109,76 @@ export const RepositorySettingsSection = ({
             </>
           )}
         </Form>
+      </section>
+
+      <section className="space-y-4 rounded-xl border border-border bg-card p-6">
+        <div>
+          <h2 className="text-lg font-semibold text-secondary">
+            Carreras adicionales
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Permite colaboradores de otras carreras en proyectos
+            interdisciplinarios.
+          </p>
+        </div>
+
+        <Form
+          action={`/account/repositories/${repository.slug}/careers`}
+          method="post"
+          className="flex flex-wrap items-end gap-3"
+        >
+          {({ errors, processing }) => (
+            <>
+              <SelectField
+                id="career_id"
+                name="career_id"
+                label="Carrera"
+                required
+                error={errors.career_id}
+                placeholder="Selecciona"
+                options={careerOptions.map((career) => ({
+                  value: String(career.id),
+                  label: `${career.code} — ${career.name}`,
+                }))}
+                triggerClassName="min-w-56"
+              />
+              <Button type="submit" disabled={processing || careerOptions.length === 0}>
+                Agregar carrera
+              </Button>
+            </>
+          )}
+        </Form>
+
+        <ul className="divide-y divide-border text-sm">
+          {(repository.additional_careers ?? []).map((career) => (
+            <li
+              key={career.id}
+              className="flex items-center justify-between gap-3 py-2"
+            >
+              <span>
+                {career.code} — {career.name}
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  router.delete(
+                    `/account/repositories/${repository.slug}/careers/${career.id}`,
+                    { preserveScroll: true },
+                  )
+                }
+              >
+                Quitar
+              </Button>
+            </li>
+          ))}
+          {(repository.additional_careers ?? []).length === 0 ? (
+            <li className="py-2 text-muted-foreground">
+              Sin carreras adicionales.
+            </li>
+          ) : null}
+        </ul>
       </section>
 
       <section className="space-y-4 rounded-xl border border-border bg-card p-6">

@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\FileController::download
  * @see app/Http/Controllers/FileController.php:129
@@ -66,6 +66,41 @@ download.head = (args: { file: number | { id: number } } | [file: number | { id:
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\FileController::download
+ * @see app/Http/Controllers/FileController.php:129
+ * @route '/files/download/{file}'
+ */
+    const downloadForm = (args: { file: number | { id: number } } | [file: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: download.url(args, options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\FileController::download
+ * @see app/Http/Controllers/FileController.php:129
+ * @route '/files/download/{file}'
+ */
+        downloadForm.get = (args: { file: number | { id: number } } | [file: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: download.url(args, options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\FileController::download
+ * @see app/Http/Controllers/FileController.php:129
+ * @route '/files/download/{file}'
+ */
+        downloadForm.head = (args: { file: number | { id: number } } | [file: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: download.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    download.form = downloadForm
 /**
 * @see \App\Http\Controllers\FileController::create
  * @see app/Http/Controllers/FileController.php:35
@@ -133,6 +168,41 @@ create.head = (args: { repository: string | { slug: string } } | [repository: st
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\FileController::create
+ * @see app/Http/Controllers/FileController.php:35
+ * @route '/account/repositories/{repository}/files/upload'
+ */
+    const createForm = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: create.url(args, options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\FileController::create
+ * @see app/Http/Controllers/FileController.php:35
+ * @route '/account/repositories/{repository}/files/upload'
+ */
+        createForm.get = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: create.url(args, options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\FileController::create
+ * @see app/Http/Controllers/FileController.php:35
+ * @route '/account/repositories/{repository}/files/upload'
+ */
+        createForm.head = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: create.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    create.form = createForm
 /**
 * @see \App\Http\Controllers\FileController::store
  * @see app/Http/Controllers/FileController.php:46
@@ -191,6 +261,27 @@ store.post = (args: { repository: string | { slug: string } } | [repository: str
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\FileController::store
+ * @see app/Http/Controllers/FileController.php:46
+ * @route '/account/repositories/{repository}/files/upload'
+ */
+    const storeForm = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: store.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\FileController::store
+ * @see app/Http/Controllers/FileController.php:46
+ * @route '/account/repositories/{repository}/files/upload'
+ */
+        storeForm.post = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: store.url(args, options),
+            method: 'post',
+        })
+    
+    store.form = storeForm
 /**
 * @see \App\Http\Controllers\FileController::update
  * @see app/Http/Controllers/FileController.php:80
@@ -246,6 +337,37 @@ update.put = (args: { repository: string | { slug: string }, file: number | { id
     method: 'put',
 })
 
+    /**
+* @see \App\Http\Controllers\FileController::update
+ * @see app/Http/Controllers/FileController.php:80
+ * @route '/account/repositories/{repository}/files/{file}'
+ */
+    const updateForm = (args: { repository: string | { slug: string }, file: number | { id: number } } | [repository: string | { slug: string }, file: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: update.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'PUT',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\FileController::update
+ * @see app/Http/Controllers/FileController.php:80
+ * @route '/account/repositories/{repository}/files/{file}'
+ */
+        updateForm.put = (args: { repository: string | { slug: string }, file: number | { id: number } } | [repository: string | { slug: string }, file: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PUT',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    update.form = updateForm
 /**
 * @see \App\Http\Controllers\FileController::destroy
  * @see app/Http/Controllers/FileController.php:96
@@ -301,6 +423,37 @@ destroy.delete = (args: { repository: string | { slug: string }, file: number | 
     method: 'delete',
 })
 
+    /**
+* @see \App\Http\Controllers\FileController::destroy
+ * @see app/Http/Controllers/FileController.php:96
+ * @route '/account/repositories/{repository}/files/{file}'
+ */
+    const destroyForm = (args: { repository: string | { slug: string }, file: number | { id: number } } | [repository: string | { slug: string }, file: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: destroy.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'DELETE',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\FileController::destroy
+ * @see app/Http/Controllers/FileController.php:96
+ * @route '/account/repositories/{repository}/files/{file}'
+ */
+        destroyForm.delete = (args: { repository: string | { slug: string }, file: number | { id: number } } | [repository: string | { slug: string }, file: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: destroy.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'DELETE',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\FileController::destroyImage
  * @see app/Http/Controllers/FileController.php:108
@@ -353,6 +506,38 @@ destroyImage.delete = (args: { repository: string | { slug: string }, index: str
     url: destroyImage.url(args, options),
     method: 'delete',
 })
+
+    /**
+* @see \App\Http\Controllers\FileController::destroyImage
+ * @see app/Http/Controllers/FileController.php:108
+ * @route '/account/repositories/{repository}/images/{index}'
+ */
+    const destroyImageForm = (args: { repository: string | { slug: string }, index: string | number } | [repository: string | { slug: string }, index: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: destroyImage.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'DELETE',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\FileController::destroyImage
+ * @see app/Http/Controllers/FileController.php:108
+ * @route '/account/repositories/{repository}/images/{index}'
+ */
+        destroyImageForm.delete = (args: { repository: string | { slug: string }, index: string | number } | [repository: string | { slug: string }, index: string | number ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: destroyImage.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'DELETE',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    destroyImage.form = destroyImageForm
 const FileController = { download, create, store, update, destroy, destroyImage }
 
 export default FileController

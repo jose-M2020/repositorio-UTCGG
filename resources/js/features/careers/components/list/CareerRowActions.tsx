@@ -1,7 +1,8 @@
-import { usePage } from '@inertiajs/react';
-import { Pencil } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { BookOpen, Pencil } from 'lucide-react';
 import { destroy } from '@/actions/App/Http/Controllers/CareerController';
 import { AUTH_ABILITIES } from '@/features/auth';
+import { index as curriculaIndex } from '@/routes/careers/curricula';
 import { ConfirmDeleteButton } from '@/shared/components/ConfirmDeleteButton';
 import { Button } from '@/shared/components/ui';
 import { CareerFormDialog } from '../form/CareerFormDialog';
@@ -18,13 +19,28 @@ export const CareerRowActions = ({ career }: CareerRowActionsProps) => {
   const canEdit = auth.abilities[AUTH_ABILITIES.CAREERS_EDIT];
   const canToggleActive = auth.abilities[AUTH_ABILITIES.CAREERS_TOGGLE_ACTIVE];
   const canDestroy = auth.abilities[AUTH_ABILITIES.CAREERS_DESTROY];
+  const canManageCurricula = auth.abilities[AUTH_ABILITIES.CURRICULA_MANAGE];
 
-  if (!canEdit && !canToggleActive && !canDestroy) {
+  if (!canEdit && !canToggleActive && !canDestroy && !canManageCurricula) {
     return null;
   }
 
   return (
     <div className="flex justify-end gap-1">
+      {canManageCurricula ? (
+        <Button
+          render={
+            <Link
+              href={curriculaIndex.url(career.id)}
+              aria-label={`Planes de estudio de ${careerName}`}
+            />
+          }
+          variant="ghost"
+          size="icon-sm"
+        >
+          <BookOpen aria-hidden="true" />
+        </Button>
+      ) : null}
       {canEdit ? (
         <CareerFormDialog
           mode="edit"

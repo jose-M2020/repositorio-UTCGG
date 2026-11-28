@@ -4,7 +4,10 @@ import {
   BriefcaseBusiness,
   CalendarRange,
   ClipboardList,
+  CalendarDays,
   Compass,
+  FileUp,
+  ListChecks,
   FileText,
   FolderKanban,
   FolderPlus,
@@ -22,6 +25,7 @@ import {
   create as createRepository,
   mine,
 } from '@/actions/App/Http/Controllers/RepositoryController';
+import { index as academicPeriods } from '@/actions/App/Http/Controllers/AcademicPeriodController';
 import { index as careers } from '@/actions/App/Http/Controllers/CareerController';
 import { index as educationLevels } from '@/actions/App/Http/Controllers/EducationLevelController';
 import { index as projectPeriods } from '@/actions/App/Http/Controllers/ProjectPeriodController';
@@ -110,12 +114,49 @@ const useNavGroups = (): NavMainGroup[] => {
           },
         ]
       : []),
+    ...(auth.abilities[AUTH_ABILITIES.ACADEMIC_PERIODS_MANAGE]
+      ? [
+          {
+            title: 'Periodos escolares',
+            url: academicPeriods.url(),
+            icon: ClipboardList,
+          },
+        ]
+      : []),
     ...(auth.abilities[AUTH_ABILITIES.PROJECT_PERIODS_VIEW]
       ? [
           {
-            title: 'Periodos',
+            title: 'Periodos de proyecto',
             url: projectPeriods.url(),
             icon: CalendarRange,
+          },
+        ]
+      : []),
+    ...(auth.abilities[AUTH_ABILITIES.ACADEMIC_CALENDAR_VIEW]
+      ? [
+          {
+            title: 'Calendario académico',
+            url: '/academic/calendar',
+            icon: CalendarDays,
+          },
+        ]
+      : []),
+    ...(auth.abilities[AUTH_ABILITIES.TERMS_ADVANCE] ||
+    auth.abilities[AUTH_ABILITIES.TERMS_ADVANCE_ANY]
+      ? [
+          {
+            title: 'Avance de cohorte',
+            url: '/academic/cohort-advance',
+            icon: ListChecks,
+          },
+        ]
+      : []),
+    ...(auth.abilities[AUTH_ABILITIES.TERMS_IMPORT]
+      ? [
+          {
+            title: 'Importar cuatrimestres',
+            url: '/academic/term-import',
+            icon: FileUp,
           },
         ]
       : []),

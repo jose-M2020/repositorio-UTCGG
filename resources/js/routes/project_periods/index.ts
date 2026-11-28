@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 import participants from './participants'
 import capacities from './capacities'
 import distribute from './distribute'
@@ -45,6 +45,41 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\ProjectPeriodController::index
+ * @see app/Http/Controllers/ProjectPeriodController.php:39
+ * @route '/project-periods'
+ */
+    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: index.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\ProjectPeriodController::index
+ * @see app/Http/Controllers/ProjectPeriodController.php:39
+ * @route '/project-periods'
+ */
+        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\ProjectPeriodController::index
+ * @see app/Http/Controllers/ProjectPeriodController.php:39
+ * @route '/project-periods'
+ */
+        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    index.form = indexForm
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::store
  * @see app/Http/Controllers/ProjectPeriodController.php:147
@@ -79,6 +114,27 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\ProjectPeriodController::store
+ * @see app/Http/Controllers/ProjectPeriodController.php:147
+ * @route '/project-periods'
+ */
+    const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: store.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\ProjectPeriodController::store
+ * @see app/Http/Controllers/ProjectPeriodController.php:147
+ * @route '/project-periods'
+ */
+        storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: store.url(options),
+            method: 'post',
+        })
+    
+    store.form = storeForm
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::show
  * @see app/Http/Controllers/ProjectPeriodController.php:68
@@ -146,6 +202,41 @@ show.head = (args: { project_period: number | { id: number } } | [project_period
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\ProjectPeriodController::show
+ * @see app/Http/Controllers/ProjectPeriodController.php:68
+ * @route '/project-periods/{project_period}'
+ */
+    const showForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: show.url(args, options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\ProjectPeriodController::show
+ * @see app/Http/Controllers/ProjectPeriodController.php:68
+ * @route '/project-periods/{project_period}'
+ */
+        showForm.get = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: show.url(args, options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\ProjectPeriodController::show
+ * @see app/Http/Controllers/ProjectPeriodController.php:68
+ * @route '/project-periods/{project_period}'
+ */
+        showForm.head = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: show.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    show.form = showForm
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::update
  * @see app/Http/Controllers/ProjectPeriodController.php:169
@@ -213,6 +304,51 @@ update.patch = (args: { project_period: number | { id: number } } | [project_per
     method: 'patch',
 })
 
+    /**
+* @see \App\Http\Controllers\ProjectPeriodController::update
+ * @see app/Http/Controllers/ProjectPeriodController.php:169
+ * @route '/project-periods/{project_period}'
+ */
+    const updateForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: update.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'PUT',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\ProjectPeriodController::update
+ * @see app/Http/Controllers/ProjectPeriodController.php:169
+ * @route '/project-periods/{project_period}'
+ */
+        updateForm.put = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PUT',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+            /**
+* @see \App\Http\Controllers\ProjectPeriodController::update
+ * @see app/Http/Controllers/ProjectPeriodController.php:169
+ * @route '/project-periods/{project_period}'
+ */
+        updateForm.patch = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PATCH',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    update.form = updateForm
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::destroy
  * @see app/Http/Controllers/ProjectPeriodController.php:208
@@ -271,6 +407,37 @@ destroy.delete = (args: { project_period: number | { id: number } } | [project_p
     method: 'delete',
 })
 
+    /**
+* @see \App\Http\Controllers\ProjectPeriodController::destroy
+ * @see app/Http/Controllers/ProjectPeriodController.php:208
+ * @route '/project-periods/{project_period}'
+ */
+    const destroyForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: destroy.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'DELETE',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\ProjectPeriodController::destroy
+ * @see app/Http/Controllers/ProjectPeriodController.php:208
+ * @route '/project-periods/{project_period}'
+ */
+        destroyForm.delete = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: destroy.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'DELETE',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::open
  * @see app/Http/Controllers/ProjectPeriodController.php:188
@@ -329,6 +496,27 @@ open.post = (args: { project_period: number | { id: number } } | [project_period
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\ProjectPeriodController::open
+ * @see app/Http/Controllers/ProjectPeriodController.php:188
+ * @route '/project-periods/{project_period}/open'
+ */
+    const openForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: open.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\ProjectPeriodController::open
+ * @see app/Http/Controllers/ProjectPeriodController.php:188
+ * @route '/project-periods/{project_period}/open'
+ */
+        openForm.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: open.url(args, options),
+            method: 'post',
+        })
+    
+    open.form = openForm
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::close
  * @see app/Http/Controllers/ProjectPeriodController.php:201
@@ -386,6 +574,28 @@ close.post = (args: { project_period: number | { id: number } } | [project_perio
     url: close.url(args, options),
     method: 'post',
 })
+
+    /**
+* @see \App\Http\Controllers\ProjectPeriodController::close
+ * @see app/Http/Controllers/ProjectPeriodController.php:201
+ * @route '/project-periods/{project_period}/close'
+ */
+    const closeForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: close.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\ProjectPeriodController::close
+ * @see app/Http/Controllers/ProjectPeriodController.php:201
+ * @route '/project-periods/{project_period}/close'
+ */
+        closeForm.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: close.url(args, options),
+            method: 'post',
+        })
+    
+    close.form = closeForm
 const project_periods = {
     index: Object.assign(index, index),
 store: Object.assign(store, store),

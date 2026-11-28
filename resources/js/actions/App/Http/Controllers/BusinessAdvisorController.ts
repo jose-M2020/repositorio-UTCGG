@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\BusinessAdvisorController::search
  * @see app/Http/Controllers/BusinessAdvisorController.php:19
@@ -42,6 +42,41 @@ search.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\BusinessAdvisorController::search
+ * @see app/Http/Controllers/BusinessAdvisorController.php:19
+ * @route '/business-advisors/search'
+ */
+    const searchForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: search.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\BusinessAdvisorController::search
+ * @see app/Http/Controllers/BusinessAdvisorController.php:19
+ * @route '/business-advisors/search'
+ */
+        searchForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: search.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\BusinessAdvisorController::search
+ * @see app/Http/Controllers/BusinessAdvisorController.php:19
+ * @route '/business-advisors/search'
+ */
+        searchForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: search.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    search.form = searchForm
 /**
 * @see \App\Http\Controllers\BusinessAdvisorController::duplicates
  * @see app/Http/Controllers/BusinessAdvisorController.php:30
@@ -76,6 +111,27 @@ duplicates.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\BusinessAdvisorController::duplicates
+ * @see app/Http/Controllers/BusinessAdvisorController.php:30
+ * @route '/business-advisors/duplicates'
+ */
+    const duplicatesForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: duplicates.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\BusinessAdvisorController::duplicates
+ * @see app/Http/Controllers/BusinessAdvisorController.php:30
+ * @route '/business-advisors/duplicates'
+ */
+        duplicatesForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: duplicates.url(options),
+            method: 'post',
+        })
+    
+    duplicates.form = duplicatesForm
 /**
 * @see \App\Http\Controllers\BusinessAdvisorController::pending
  * @see app/Http/Controllers/BusinessAdvisorController.php:55
@@ -119,6 +175,41 @@ pending.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\BusinessAdvisorController::pending
+ * @see app/Http/Controllers/BusinessAdvisorController.php:55
+ * @route '/business-advisors/pending'
+ */
+    const pendingForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: pending.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\BusinessAdvisorController::pending
+ * @see app/Http/Controllers/BusinessAdvisorController.php:55
+ * @route '/business-advisors/pending'
+ */
+        pendingForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: pending.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\BusinessAdvisorController::pending
+ * @see app/Http/Controllers/BusinessAdvisorController.php:55
+ * @route '/business-advisors/pending'
+ */
+        pendingForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: pending.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    pending.form = pendingForm
 /**
 * @see \App\Http\Controllers\BusinessAdvisorController::verify
  * @see app/Http/Controllers/BusinessAdvisorController.php:90
@@ -177,6 +268,27 @@ verify.post = (args: { business_advisor: number | { id: number } } | [business_a
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\BusinessAdvisorController::verify
+ * @see app/Http/Controllers/BusinessAdvisorController.php:90
+ * @route '/business-advisors/{business_advisor}/verify'
+ */
+    const verifyForm = (args: { business_advisor: number | { id: number } } | [business_advisor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: verify.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\BusinessAdvisorController::verify
+ * @see app/Http/Controllers/BusinessAdvisorController.php:90
+ * @route '/business-advisors/{business_advisor}/verify'
+ */
+        verifyForm.post = (args: { business_advisor: number | { id: number } } | [business_advisor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: verify.url(args, options),
+            method: 'post',
+        })
+    
+    verify.form = verifyForm
 /**
 * @see \App\Http\Controllers\BusinessAdvisorController::reject
  * @see app/Http/Controllers/BusinessAdvisorController.php:98
@@ -235,6 +347,27 @@ reject.post = (args: { business_advisor: number | { id: number } } | [business_a
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\BusinessAdvisorController::reject
+ * @see app/Http/Controllers/BusinessAdvisorController.php:98
+ * @route '/business-advisors/{business_advisor}/reject'
+ */
+    const rejectForm = (args: { business_advisor: number | { id: number } } | [business_advisor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: reject.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\BusinessAdvisorController::reject
+ * @see app/Http/Controllers/BusinessAdvisorController.php:98
+ * @route '/business-advisors/{business_advisor}/reject'
+ */
+        rejectForm.post = (args: { business_advisor: number | { id: number } } | [business_advisor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: reject.url(args, options),
+            method: 'post',
+        })
+    
+    reject.form = rejectForm
 /**
 * @see \App\Http\Controllers\BusinessAdvisorController::merge
  * @see app/Http/Controllers/BusinessAdvisorController.php:111
@@ -293,6 +426,27 @@ merge.post = (args: { business_advisor: number | { id: number } } | [business_ad
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\BusinessAdvisorController::merge
+ * @see app/Http/Controllers/BusinessAdvisorController.php:111
+ * @route '/business-advisors/{business_advisor}/merge'
+ */
+    const mergeForm = (args: { business_advisor: number | { id: number } } | [business_advisor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: merge.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\BusinessAdvisorController::merge
+ * @see app/Http/Controllers/BusinessAdvisorController.php:111
+ * @route '/business-advisors/{business_advisor}/merge'
+ */
+        mergeForm.post = (args: { business_advisor: number | { id: number } } | [business_advisor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: merge.url(args, options),
+            method: 'post',
+        })
+    
+    merge.form = mergeForm
 /**
 * @see \App\Http\Controllers\BusinessAdvisorController::storeAffiliation
  * @see app/Http/Controllers/BusinessAdvisorController.php:125
@@ -350,6 +504,28 @@ storeAffiliation.post = (args: { business_advisor: number | { id: number } } | [
     url: storeAffiliation.url(args, options),
     method: 'post',
 })
+
+    /**
+* @see \App\Http\Controllers\BusinessAdvisorController::storeAffiliation
+ * @see app/Http/Controllers/BusinessAdvisorController.php:125
+ * @route '/business-advisors/{business_advisor}/affiliations'
+ */
+    const storeAffiliationForm = (args: { business_advisor: number | { id: number } } | [business_advisor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: storeAffiliation.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\BusinessAdvisorController::storeAffiliation
+ * @see app/Http/Controllers/BusinessAdvisorController.php:125
+ * @route '/business-advisors/{business_advisor}/affiliations'
+ */
+        storeAffiliationForm.post = (args: { business_advisor: number | { id: number } } | [business_advisor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: storeAffiliation.url(args, options),
+            method: 'post',
+        })
+    
+    storeAffiliation.form = storeAffiliationForm
 const BusinessAdvisorController = { search, duplicates, pending, verify, reject, merge, storeAffiliation }
 
 export default BusinessAdvisorController

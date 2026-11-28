@@ -1,3 +1,16 @@
+export type RepositoryAdditionalCareer = {
+  id: number;
+  career_id: number;
+  code: string;
+  name: string;
+};
+
+export type RepositoryCareerOption = {
+  id: number;
+  code: string;
+  name: string;
+};
+
 export type RepositoryMember = {
   id: number;
   first_name: string;
@@ -87,6 +100,7 @@ export type Repository = {
   keywords: string;
   is_public: boolean;
   career: string;
+  additional_careers?: RepositoryAdditionalCareer[];
   project_period_id?: number | null;
   project_period?: {
     id: number;

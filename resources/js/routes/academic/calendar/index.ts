@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AcademicCalendarController::index
  * @see app/Http/Controllers/AcademicCalendarController.php:28
@@ -42,6 +42,41 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\AcademicCalendarController::index
+ * @see app/Http/Controllers/AcademicCalendarController.php:28
+ * @route '/academic/calendar'
+ */
+    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: index.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\AcademicCalendarController::index
+ * @see app/Http/Controllers/AcademicCalendarController.php:28
+ * @route '/academic/calendar'
+ */
+        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\AcademicCalendarController::index
+ * @see app/Http/Controllers/AcademicCalendarController.php:28
+ * @route '/academic/calendar'
+ */
+        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    index.form = indexForm
 /**
 * @see \App\Http\Controllers\AcademicCalendarController::institutionalTimeline
  * @see app/Http/Controllers/AcademicCalendarController.php:59
@@ -85,6 +120,41 @@ institutionalTimeline.head = (options?: RouteQueryOptions): RouteDefinition<'hea
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\AcademicCalendarController::institutionalTimeline
+ * @see app/Http/Controllers/AcademicCalendarController.php:59
+ * @route '/api/academic/calendar'
+ */
+    const institutionalTimelineForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: institutionalTimeline.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\AcademicCalendarController::institutionalTimeline
+ * @see app/Http/Controllers/AcademicCalendarController.php:59
+ * @route '/api/academic/calendar'
+ */
+        institutionalTimelineForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: institutionalTimeline.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\AcademicCalendarController::institutionalTimeline
+ * @see app/Http/Controllers/AcademicCalendarController.php:59
+ * @route '/api/academic/calendar'
+ */
+        institutionalTimelineForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: institutionalTimeline.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    institutionalTimeline.form = institutionalTimelineForm
 /**
 * @see \App\Http\Controllers\AcademicCalendarController::careerCurriculumTimeline
  * @see app/Http/Controllers/AcademicCalendarController.php:84
@@ -151,6 +221,42 @@ careerCurriculumTimeline.head = (args: { career: number | { id: number } } | [ca
     url: careerCurriculumTimeline.url(args, options),
     method: 'head',
 })
+
+    /**
+* @see \App\Http\Controllers\AcademicCalendarController::careerCurriculumTimeline
+ * @see app/Http/Controllers/AcademicCalendarController.php:84
+ * @route '/careers/{career}/curriculum'
+ */
+    const careerCurriculumTimelineForm = (args: { career: number | { id: number } } | [career: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: careerCurriculumTimeline.url(args, options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\AcademicCalendarController::careerCurriculumTimeline
+ * @see app/Http/Controllers/AcademicCalendarController.php:84
+ * @route '/careers/{career}/curriculum'
+ */
+        careerCurriculumTimelineForm.get = (args: { career: number | { id: number } } | [career: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: careerCurriculumTimeline.url(args, options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\AcademicCalendarController::careerCurriculumTimeline
+ * @see app/Http/Controllers/AcademicCalendarController.php:84
+ * @route '/careers/{career}/curriculum'
+ */
+        careerCurriculumTimelineForm.head = (args: { career: number | { id: number } } | [career: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: careerCurriculumTimeline.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    careerCurriculumTimeline.form = careerCurriculumTimelineForm
 const calendar = {
     index: Object.assign(index, index),
 institutionalTimeline: Object.assign(institutionalTimeline, institutionalTimeline),

@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\EducationLevelController::index
  * @see app/Http/Controllers/EducationLevelController.php:32
@@ -42,6 +42,41 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\EducationLevelController::index
+ * @see app/Http/Controllers/EducationLevelController.php:32
+ * @route '/education-levels'
+ */
+    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: index.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\EducationLevelController::index
+ * @see app/Http/Controllers/EducationLevelController.php:32
+ * @route '/education-levels'
+ */
+        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\EducationLevelController::index
+ * @see app/Http/Controllers/EducationLevelController.php:32
+ * @route '/education-levels'
+ */
+        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    index.form = indexForm
 /**
 * @see \App\Http\Controllers\EducationLevelController::store
  * @see app/Http/Controllers/EducationLevelController.php:44
@@ -76,6 +111,27 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\EducationLevelController::store
+ * @see app/Http/Controllers/EducationLevelController.php:44
+ * @route '/education-levels'
+ */
+    const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: store.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\EducationLevelController::store
+ * @see app/Http/Controllers/EducationLevelController.php:44
+ * @route '/education-levels'
+ */
+        storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: store.url(options),
+            method: 'post',
+        })
+    
+    store.form = storeForm
 /**
 * @see \App\Http\Controllers\EducationLevelController::update
  * @see app/Http/Controllers/EducationLevelController.php:60
@@ -143,6 +199,51 @@ update.patch = (args: { education_level: number | { id: number } } | [education_
     method: 'patch',
 })
 
+    /**
+* @see \App\Http\Controllers\EducationLevelController::update
+ * @see app/Http/Controllers/EducationLevelController.php:60
+ * @route '/education-levels/{education_level}'
+ */
+    const updateForm = (args: { education_level: number | { id: number } } | [education_level: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: update.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'PUT',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\EducationLevelController::update
+ * @see app/Http/Controllers/EducationLevelController.php:60
+ * @route '/education-levels/{education_level}'
+ */
+        updateForm.put = (args: { education_level: number | { id: number } } | [education_level: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PUT',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+            /**
+* @see \App\Http\Controllers\EducationLevelController::update
+ * @see app/Http/Controllers/EducationLevelController.php:60
+ * @route '/education-levels/{education_level}'
+ */
+        updateForm.patch = (args: { education_level: number | { id: number } } | [education_level: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PATCH',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    update.form = updateForm
 /**
 * @see \App\Http\Controllers\EducationLevelController::destroy
  * @see app/Http/Controllers/EducationLevelController.php:89
@@ -201,6 +302,37 @@ destroy.delete = (args: { education_level: number | { id: number } } | [educatio
     method: 'delete',
 })
 
+    /**
+* @see \App\Http\Controllers\EducationLevelController::destroy
+ * @see app/Http/Controllers/EducationLevelController.php:89
+ * @route '/education-levels/{education_level}'
+ */
+    const destroyForm = (args: { education_level: number | { id: number } } | [education_level: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: destroy.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'DELETE',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\EducationLevelController::destroy
+ * @see app/Http/Controllers/EducationLevelController.php:89
+ * @route '/education-levels/{education_level}'
+ */
+        destroyForm.delete = (args: { education_level: number | { id: number } } | [education_level: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: destroy.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'DELETE',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\EducationLevelController::toggleActive
  * @see app/Http/Controllers/EducationLevelController.php:74
@@ -258,6 +390,38 @@ toggleActive.patch = (args: { education_level: number | { id: number } } | [educ
     url: toggleActive.url(args, options),
     method: 'patch',
 })
+
+    /**
+* @see \App\Http\Controllers\EducationLevelController::toggleActive
+ * @see app/Http/Controllers/EducationLevelController.php:74
+ * @route '/education-levels/{education_level}/active'
+ */
+    const toggleActiveForm = (args: { education_level: number | { id: number } } | [education_level: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: toggleActive.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'PATCH',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\EducationLevelController::toggleActive
+ * @see app/Http/Controllers/EducationLevelController.php:74
+ * @route '/education-levels/{education_level}/active'
+ */
+        toggleActiveForm.patch = (args: { education_level: number | { id: number } } | [education_level: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: toggleActive.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PATCH',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    toggleActive.form = toggleActiveForm
 const EducationLevelController = { index, store, update, destroy, toggleActive }
 
 export default EducationLevelController

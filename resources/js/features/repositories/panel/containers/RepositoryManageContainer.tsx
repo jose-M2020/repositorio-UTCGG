@@ -1,6 +1,10 @@
 import { usePage } from '@inertiajs/react';
 import { AUTH_ABILITIES } from '@/features/auth';
-import type { EligibleAdvisorOption, Repository } from '../../shared/types';
+import type {
+  EligibleAdvisorOption,
+  Repository,
+  RepositoryCareerOption,
+} from '../../shared/types';
 import { RepositoryAdvisorSection } from '../components/detail/RepositoryAdvisorSection';
 import { RepositoryBusinessAdvisorSection } from '../components/detail/RepositoryBusinessAdvisorSection';
 import { RepositoryDetails } from '../components/detail/RepositoryDetails';
@@ -8,11 +12,13 @@ import { RepositoryDetails } from '../components/detail/RepositoryDetails';
 type RepositoryManageContainerProps = {
   repository: Repository;
   eligibleAdvisors?: EligibleAdvisorOption[];
+  careerOptions?: RepositoryCareerOption[];
 };
 
 export const RepositoryManageContainer = ({
   repository,
   eligibleAdvisors = [],
+  careerOptions = [],
 }: RepositoryManageContainerProps) => {
   const { flash, auth } = usePage().props;
   const canManageAdvisors =
@@ -61,7 +67,10 @@ export const RepositoryManageContainer = ({
         </div>
       ) : null}
 
-      <RepositoryDetails repository={repository} />
+      <RepositoryDetails
+        repository={repository}
+        careerOptions={careerOptions}
+      />
     </main>
   );
 };

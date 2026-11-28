@@ -95,8 +95,8 @@ export const ProjectTypeFormFields = ({
         <CheckboxField
           id="requires_term"
           name="requires_term"
-          label="Requiere cuatrimestre"
-          description="El proyecto debe vincularse a un periodo o cuatrimestre academico."
+          label="Se rige por el plan"
+          description="Inscribir fuera del plan de estudios exige motivo; false permite inscripción libre (p. ej. proyecto especial)."
           defaultChecked={defaults?.requires_term}
           error={errors.requires_term}
         />

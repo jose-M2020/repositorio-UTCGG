@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StudentLifecycleController::graduateStage
  * @see app/Http/Controllers/StudentLifecycleController.php:24
@@ -57,6 +57,27 @@ graduateStage.post = (args: { user: number | { id: number } } | [user: number | 
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\StudentLifecycleController::graduateStage
+ * @see app/Http/Controllers/StudentLifecycleController.php:24
+ * @route '/users/{user}/student-lifecycle/graduate-stage'
+ */
+    const graduateStageForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: graduateStage.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\StudentLifecycleController::graduateStage
+ * @see app/Http/Controllers/StudentLifecycleController.php:24
+ * @route '/users/{user}/student-lifecycle/graduate-stage'
+ */
+        graduateStageForm.post = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: graduateStage.url(args, options),
+            method: 'post',
+        })
+    
+    graduateStage.form = graduateStageForm
 /**
 * @see \App\Http\Controllers\StudentLifecycleController::titleStage
  * @see app/Http/Controllers/StudentLifecycleController.php:39
@@ -115,6 +136,27 @@ titleStage.post = (args: { user: number | { id: number } } | [user: number | { i
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\StudentLifecycleController::titleStage
+ * @see app/Http/Controllers/StudentLifecycleController.php:39
+ * @route '/users/{user}/student-lifecycle/title-stage'
+ */
+    const titleStageForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: titleStage.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\StudentLifecycleController::titleStage
+ * @see app/Http/Controllers/StudentLifecycleController.php:39
+ * @route '/users/{user}/student-lifecycle/title-stage'
+ */
+        titleStageForm.post = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: titleStage.url(args, options),
+            method: 'post',
+        })
+    
+    titleStage.form = titleStageForm
 /**
 * @see \App\Http\Controllers\StudentLifecycleController::temporaryLeave
  * @see app/Http/Controllers/StudentLifecycleController.php:54
@@ -173,6 +215,27 @@ temporaryLeave.post = (args: { user: number | { id: number } } | [user: number |
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\StudentLifecycleController::temporaryLeave
+ * @see app/Http/Controllers/StudentLifecycleController.php:54
+ * @route '/users/{user}/student-lifecycle/temporary-leave'
+ */
+    const temporaryLeaveForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: temporaryLeave.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\StudentLifecycleController::temporaryLeave
+ * @see app/Http/Controllers/StudentLifecycleController.php:54
+ * @route '/users/{user}/student-lifecycle/temporary-leave'
+ */
+        temporaryLeaveForm.post = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: temporaryLeave.url(args, options),
+            method: 'post',
+        })
+    
+    temporaryLeave.form = temporaryLeaveForm
 /**
 * @see \App\Http\Controllers\StudentLifecycleController::drop
  * @see app/Http/Controllers/StudentLifecycleController.php:74
@@ -231,6 +294,27 @@ drop.post = (args: { user: number | { id: number } } | [user: number | { id: num
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\StudentLifecycleController::drop
+ * @see app/Http/Controllers/StudentLifecycleController.php:74
+ * @route '/users/{user}/student-lifecycle/drop'
+ */
+    const dropForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: drop.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\StudentLifecycleController::drop
+ * @see app/Http/Controllers/StudentLifecycleController.php:74
+ * @route '/users/{user}/student-lifecycle/drop'
+ */
+        dropForm.post = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: drop.url(args, options),
+            method: 'post',
+        })
+    
+    drop.form = dropForm
 /**
 * @see \App\Http\Controllers\StudentLifecycleController::resume
  * @see app/Http/Controllers/StudentLifecycleController.php:94
@@ -288,6 +372,28 @@ resume.post = (args: { user: number | { id: number } } | [user: number | { id: n
     url: resume.url(args, options),
     method: 'post',
 })
+
+    /**
+* @see \App\Http\Controllers\StudentLifecycleController::resume
+ * @see app/Http/Controllers/StudentLifecycleController.php:94
+ * @route '/users/{user}/student-lifecycle/resume'
+ */
+    const resumeForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: resume.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\StudentLifecycleController::resume
+ * @see app/Http/Controllers/StudentLifecycleController.php:94
+ * @route '/users/{user}/student-lifecycle/resume'
+ */
+        resumeForm.post = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: resume.url(args, options),
+            method: 'post',
+        })
+    
+    resume.form = resumeForm
 const studentLifecycle = {
     graduateStage: Object.assign(graduateStage, graduateStage),
 titleStage: Object.assign(titleStage, titleStage),

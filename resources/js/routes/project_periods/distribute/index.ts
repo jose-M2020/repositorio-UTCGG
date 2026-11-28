@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::propose
  * @see app/Http/Controllers/ProjectPeriodController.php:223
@@ -57,6 +57,27 @@ propose.post = (args: { project_period: number | { id: number } } | [project_per
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\ProjectPeriodController::propose
+ * @see app/Http/Controllers/ProjectPeriodController.php:223
+ * @route '/project-periods/{project_period}/distribute/propose'
+ */
+    const proposeForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: propose.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\ProjectPeriodController::propose
+ * @see app/Http/Controllers/ProjectPeriodController.php:223
+ * @route '/project-periods/{project_period}/distribute/propose'
+ */
+        proposeForm.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: propose.url(args, options),
+            method: 'post',
+        })
+    
+    propose.form = proposeForm
 /**
 * @see \App\Http\Controllers\RepositoryAdvisorController::apply
  * @see app/Http/Controllers/RepositoryAdvisorController.php:82
@@ -114,6 +135,28 @@ apply.post = (args: { project_period: number | { id: number } } | [project_perio
     url: apply.url(args, options),
     method: 'post',
 })
+
+    /**
+* @see \App\Http\Controllers\RepositoryAdvisorController::apply
+ * @see app/Http/Controllers/RepositoryAdvisorController.php:82
+ * @route '/project-periods/{project_period}/distribute/apply'
+ */
+    const applyForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: apply.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\RepositoryAdvisorController::apply
+ * @see app/Http/Controllers/RepositoryAdvisorController.php:82
+ * @route '/project-periods/{project_period}/distribute/apply'
+ */
+        applyForm.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: apply.url(args, options),
+            method: 'post',
+        })
+    
+    apply.form = applyForm
 const distribute = {
     propose: Object.assign(propose, propose),
 apply: Object.assign(apply, apply),

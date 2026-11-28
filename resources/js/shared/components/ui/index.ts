@@ -126,3 +126,6 @@ export {
     TooltipProvider,
     TooltipTrigger,
 } from './tooltip';
+export {
+    Badge
+} from './badge';

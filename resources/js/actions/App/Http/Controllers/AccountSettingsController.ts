@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountSettingsController::edit
  * @see app/Http/Controllers/AccountSettingsController.php:15
@@ -42,6 +42,41 @@ edit.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\AccountSettingsController::edit
+ * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @route '/account/settings'
+ */
+    const editForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: edit.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\AccountSettingsController::edit
+ * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @route '/account/settings'
+ */
+        editForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: edit.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\AccountSettingsController::edit
+ * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @route '/account/settings'
+ */
+        editForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: edit.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    edit.form = editForm
 /**
 * @see \App\Http\Controllers\AccountSettingsController::updateProfile
  * @see app/Http/Controllers/AccountSettingsController.php:34
@@ -75,6 +110,38 @@ updateProfile.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> =>
     url: updateProfile.url(options),
     method: 'patch',
 })
+
+    /**
+* @see \App\Http\Controllers\AccountSettingsController::updateProfile
+ * @see app/Http/Controllers/AccountSettingsController.php:34
+ * @route '/account/settings/profile'
+ */
+    const updateProfileForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: updateProfile.url({
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'PATCH',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\AccountSettingsController::updateProfile
+ * @see app/Http/Controllers/AccountSettingsController.php:34
+ * @route '/account/settings/profile'
+ */
+        updateProfileForm.patch = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: updateProfile.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PATCH',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    updateProfile.form = updateProfileForm
 const AccountSettingsController = { edit, updateProfile }
 
 export default AccountSettingsController

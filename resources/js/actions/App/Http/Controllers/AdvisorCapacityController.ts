@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AdvisorCapacityController::upsert
  * @see app/Http/Controllers/AdvisorCapacityController.php:23
@@ -56,6 +56,38 @@ upsert.put = (args: { project_period: number | { id: number } } | [project_perio
     url: upsert.url(args, options),
     method: 'put',
 })
+
+    /**
+* @see \App\Http\Controllers\AdvisorCapacityController::upsert
+ * @see app/Http/Controllers/AdvisorCapacityController.php:23
+ * @route '/project-periods/{project_period}/capacities'
+ */
+    const upsertForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: upsert.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'PUT',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\AdvisorCapacityController::upsert
+ * @see app/Http/Controllers/AdvisorCapacityController.php:23
+ * @route '/project-periods/{project_period}/capacities'
+ */
+        upsertForm.put = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: upsert.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PUT',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    upsert.form = upsertForm
 const AdvisorCapacityController = { upsert }
 
 export default AdvisorCapacityController

@@ -1,6 +1,7 @@
 export { ProjectPeriodsIndexContainer } from './containers/ProjectPeriodsIndexContainer';
 export { ProjectPeriodShowContainer } from './containers/ProjectPeriodShowContainer';
 export type {
+  AcademicPeriodOption,
   CareerOption,
   DistributionAssignment,
   EligibleAdvisor,

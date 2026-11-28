@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\AcademicPeriodController::generate
  * @see app/Http/Controllers/AcademicPeriodController.php:72
@@ -33,6 +33,27 @@ generate.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\AcademicPeriodController::generate
+ * @see app/Http/Controllers/AcademicPeriodController.php:72
+ * @route '/academic-periods/generate'
+ */
+    const generateForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: generate.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\AcademicPeriodController::generate
+ * @see app/Http/Controllers/AcademicPeriodController.php:72
+ * @route '/academic-periods/generate'
+ */
+        generateForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: generate.url(options),
+            method: 'post',
+        })
+    
+    generate.form = generateForm
 /**
 * @see \App\Http\Controllers\AcademicPeriodController::index
  * @see app/Http/Controllers/AcademicPeriodController.php:33
@@ -76,6 +97,41 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\AcademicPeriodController::index
+ * @see app/Http/Controllers/AcademicPeriodController.php:33
+ * @route '/academic-periods'
+ */
+    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: index.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\AcademicPeriodController::index
+ * @see app/Http/Controllers/AcademicPeriodController.php:33
+ * @route '/academic-periods'
+ */
+        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\AcademicPeriodController::index
+ * @see app/Http/Controllers/AcademicPeriodController.php:33
+ * @route '/academic-periods'
+ */
+        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    index.form = indexForm
 /**
 * @see \App\Http\Controllers\AcademicPeriodController::store
  * @see app/Http/Controllers/AcademicPeriodController.php:45
@@ -110,6 +166,27 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\AcademicPeriodController::store
+ * @see app/Http/Controllers/AcademicPeriodController.php:45
+ * @route '/academic-periods'
+ */
+    const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: store.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\AcademicPeriodController::store
+ * @see app/Http/Controllers/AcademicPeriodController.php:45
+ * @route '/academic-periods'
+ */
+        storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: store.url(options),
+            method: 'post',
+        })
+    
+    store.form = storeForm
 /**
 * @see \App\Http\Controllers\AcademicPeriodController::update
  * @see app/Http/Controllers/AcademicPeriodController.php:54
@@ -177,6 +254,51 @@ update.patch = (args: { academic_period: number | { id: number } } | [academic_p
     method: 'patch',
 })
 
+    /**
+* @see \App\Http\Controllers\AcademicPeriodController::update
+ * @see app/Http/Controllers/AcademicPeriodController.php:54
+ * @route '/academic-periods/{academic_period}'
+ */
+    const updateForm = (args: { academic_period: number | { id: number } } | [academic_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: update.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'PUT',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\AcademicPeriodController::update
+ * @see app/Http/Controllers/AcademicPeriodController.php:54
+ * @route '/academic-periods/{academic_period}'
+ */
+        updateForm.put = (args: { academic_period: number | { id: number } } | [academic_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PUT',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+            /**
+* @see \App\Http\Controllers\AcademicPeriodController::update
+ * @see app/Http/Controllers/AcademicPeriodController.php:54
+ * @route '/academic-periods/{academic_period}'
+ */
+        updateForm.patch = (args: { academic_period: number | { id: number } } | [academic_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PATCH',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    update.form = updateForm
 /**
 * @see \App\Http\Controllers\AcademicPeriodController::destroy
  * @see app/Http/Controllers/AcademicPeriodController.php:89
@@ -235,6 +357,37 @@ destroy.delete = (args: { academic_period: number | { id: number } } | [academic
     method: 'delete',
 })
 
+    /**
+* @see \App\Http\Controllers\AcademicPeriodController::destroy
+ * @see app/Http/Controllers/AcademicPeriodController.php:89
+ * @route '/academic-periods/{academic_period}'
+ */
+    const destroyForm = (args: { academic_period: number | { id: number } } | [academic_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: destroy.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'DELETE',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\AcademicPeriodController::destroy
+ * @see app/Http/Controllers/AcademicPeriodController.php:89
+ * @route '/academic-periods/{academic_period}'
+ */
+        destroyForm.delete = (args: { academic_period: number | { id: number } } | [academic_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: destroy.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'DELETE',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\AcademicPeriodController::markCurrent
  * @see app/Http/Controllers/AcademicPeriodController.php:63
@@ -293,6 +446,27 @@ markCurrent.post = (args: { academic_period: number | { id: number } } | [academ
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\AcademicPeriodController::markCurrent
+ * @see app/Http/Controllers/AcademicPeriodController.php:63
+ * @route '/academic-periods/{academic_period}/mark-current'
+ */
+    const markCurrentForm = (args: { academic_period: number | { id: number } } | [academic_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: markCurrent.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\AcademicPeriodController::markCurrent
+ * @see app/Http/Controllers/AcademicPeriodController.php:63
+ * @route '/academic-periods/{academic_period}/mark-current'
+ */
+        markCurrentForm.post = (args: { academic_period: number | { id: number } } | [academic_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: markCurrent.url(args, options),
+            method: 'post',
+        })
+    
+    markCurrent.form = markCurrentForm
 /**
 * @see \App\Http\Controllers\AcademicPeriodController::generateProjectPeriods
  * @see app/Http/Controllers/AcademicPeriodController.php:98
@@ -350,6 +524,28 @@ generateProjectPeriods.post = (args: { academic_period: number | { id: number } 
     url: generateProjectPeriods.url(args, options),
     method: 'post',
 })
+
+    /**
+* @see \App\Http\Controllers\AcademicPeriodController::generateProjectPeriods
+ * @see app/Http/Controllers/AcademicPeriodController.php:98
+ * @route '/academic-periods/{academic_period}/generate-project-periods'
+ */
+    const generateProjectPeriodsForm = (args: { academic_period: number | { id: number } } | [academic_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: generateProjectPeriods.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\AcademicPeriodController::generateProjectPeriods
+ * @see app/Http/Controllers/AcademicPeriodController.php:98
+ * @route '/academic-periods/{academic_period}/generate-project-periods'
+ */
+        generateProjectPeriodsForm.post = (args: { academic_period: number | { id: number } } | [academic_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: generateProjectPeriods.url(args, options),
+            method: 'post',
+        })
+    
+    generateProjectPeriods.form = generateProjectPeriodsForm
 const academic_periods = {
     generate: Object.assign(generate, generate),
 index: Object.assign(index, index),

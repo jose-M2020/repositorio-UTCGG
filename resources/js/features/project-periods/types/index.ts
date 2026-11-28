@@ -4,14 +4,28 @@ export type ProjectTypeOption = {
   name: string;
 };
 
+export type AcademicPeriodOption = {
+  id: number;
+  code: string;
+  name: string;
+};
+
 export type ProjectPeriodItem = {
   id: number;
-  name: string;
+  name: string | null;
+  display_name: string;
+  academic_period_id: number;
+  academic_period?: string | null;
+  academic_period_code?: string | null;
   project_type_id: number;
   project_type?: string | null;
   project_type_code?: string | null;
-  starts_at: string;
-  ends_at: string;
+  starts_at: string | null;
+  ends_at: string | null;
+  effective_starts_at: string | null;
+  effective_ends_at: string | null;
+  enrollment_opens_at: string | null;
+  enrollment_closes_at: string | null;
   status: 'draft' | 'open' | 'closed';
   status_label: string;
   advisor_default_capacity: number | null;
@@ -41,6 +55,8 @@ export type PeriodParticipant = {
   email: string;
   career: string | null;
   status: string;
+  term_number?: number | null;
+  override_reason?: string | null;
 };
 
 export type PeriodCapacity = {

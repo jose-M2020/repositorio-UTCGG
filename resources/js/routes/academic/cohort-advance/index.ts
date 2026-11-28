@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CohortAdvanceController::index
  * @see app/Http/Controllers/CohortAdvanceController.php:28
@@ -42,6 +42,41 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\CohortAdvanceController::index
+ * @see app/Http/Controllers/CohortAdvanceController.php:28
+ * @route '/academic/cohort-advance'
+ */
+    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: index.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\CohortAdvanceController::index
+ * @see app/Http/Controllers/CohortAdvanceController.php:28
+ * @route '/academic/cohort-advance'
+ */
+        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\CohortAdvanceController::index
+ * @see app/Http/Controllers/CohortAdvanceController.php:28
+ * @route '/academic/cohort-advance'
+ */
+        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    index.form = indexForm
 /**
 * @see \App\Http\Controllers\CohortAdvanceController::store
  * @see app/Http/Controllers/CohortAdvanceController.php:57
@@ -75,6 +110,28 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
 })
+
+    /**
+* @see \App\Http\Controllers\CohortAdvanceController::store
+ * @see app/Http/Controllers/CohortAdvanceController.php:57
+ * @route '/academic/cohort-advance'
+ */
+    const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: store.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\CohortAdvanceController::store
+ * @see app/Http/Controllers/CohortAdvanceController.php:57
+ * @route '/academic/cohort-advance'
+ */
+        storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: store.url(options),
+            method: 'post',
+        })
+    
+    store.form = storeForm
 const cohortAdvance = {
     index: Object.assign(index, index),
 store: Object.assign(store, store),

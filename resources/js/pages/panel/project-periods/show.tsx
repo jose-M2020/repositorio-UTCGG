@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import {
   ProjectPeriodShowContainer,
+  type AcademicPeriodOption,
   type CareerOption,
   type EligibleAdvisor,
   type PeriodCapacity,
@@ -16,13 +17,14 @@ type PageProps = {
   eligibleAdvisors: EligibleAdvisor[];
   coverage: PeriodCoverage;
   careers: CareerOption[];
+  academicPeriods: AcademicPeriodOption[];
   defaultAdvisorCapacity: number;
 };
 
 const ProjectPeriodShowPage = (props: PageProps) => {
   return (
     <>
-      <Head title={`Periodo · ${props.period.name}`} />
+      <Head title={`Periodo · ${props.period.display_name}`} />
       <ProjectPeriodShowContainer {...props} />
     </>
   );

@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RepositoryCareerController::store
  * @see app/Http/Controllers/RepositoryCareerController.php:23
@@ -57,6 +57,27 @@ store.post = (args: { repository: string | { slug: string } } | [repository: str
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\RepositoryCareerController::store
+ * @see app/Http/Controllers/RepositoryCareerController.php:23
+ * @route '/account/repositories/{repository}/careers'
+ */
+    const storeForm = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: store.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\RepositoryCareerController::store
+ * @see app/Http/Controllers/RepositoryCareerController.php:23
+ * @route '/account/repositories/{repository}/careers'
+ */
+        storeForm.post = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: store.url(args, options),
+            method: 'post',
+        })
+    
+    store.form = storeForm
 /**
 * @see \App\Http\Controllers\RepositoryCareerController::destroy
  * @see app/Http/Controllers/RepositoryCareerController.php:35
@@ -111,6 +132,38 @@ destroy.delete = (args: { repository: string | { slug: string }, repository_care
     url: destroy.url(args, options),
     method: 'delete',
 })
+
+    /**
+* @see \App\Http\Controllers\RepositoryCareerController::destroy
+ * @see app/Http/Controllers/RepositoryCareerController.php:35
+ * @route '/account/repositories/{repository}/careers/{repository_career}'
+ */
+    const destroyForm = (args: { repository: string | { slug: string }, repository_career: string | number | { id: string | number } } | [repository: string | { slug: string }, repository_career: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: destroy.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'DELETE',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\RepositoryCareerController::destroy
+ * @see app/Http/Controllers/RepositoryCareerController.php:35
+ * @route '/account/repositories/{repository}/careers/{repository_career}'
+ */
+        destroyForm.delete = (args: { repository: string | { slug: string }, repository_career: string | number | { id: string | number } } | [repository: string | { slug: string }, repository_career: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: destroy.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'DELETE',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    destroy.form = destroyForm
 const careers = {
     store: Object.assign(store, store),
 destroy: Object.assign(destroy, destroy),

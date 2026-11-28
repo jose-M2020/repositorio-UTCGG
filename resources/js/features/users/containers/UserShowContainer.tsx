@@ -2,14 +2,19 @@ import { Link } from '@inertiajs/react';
 import { show as showRepository } from '@/actions/App/Http/Controllers/RepositoryController';
 import { index } from '@/actions/App/Http/Controllers/UserController';
 import { Button } from '@/shared/components/ui';
+import { StudentLifecyclePanel } from '../components/StudentLifecyclePanel';
 import { UserDetails } from '../components/UserDetails';
+import { USER_TYPE } from '@/shared/types';
 import type {
+  AcademicPeriodOption,
   UserDetails as UserDetailsType,
   UserRepositorySummary,
 } from '../types';
 
 type UserShowContainerProps = {
   user: UserDetailsType;
+  academicPeriodOptions: AcademicPeriodOption[];
+  defaultAcademicPeriodId: number | null;
   publicRepositories: UserRepositorySummary[];
   privateRepositories: UserRepositorySummary[];
 };
@@ -48,6 +53,8 @@ const RepositoryGroup = ({
 
 export const UserShowContainer = ({
   user,
+  academicPeriodOptions,
+  defaultAcademicPeriodId,
   publicRepositories,
   privateRepositories,
 }: UserShowContainerProps) => {
@@ -74,6 +81,15 @@ export const UserShowContainer = ({
       <section className="rounded-xl border border-border bg-card p-6">
         <UserDetails user={user} />
       </section>
+
+      {user.user_type === USER_TYPE.ACADEMIC && user.student_profile ? (
+        <StudentLifecyclePanel
+          userId={user.id}
+          academicStatus={user.student_profile.academic_status}
+          academicPeriodOptions={academicPeriodOptions}
+          defaultAcademicPeriodId={defaultAcademicPeriodId}
+        />
+      ) : null}
 
       {!isAdmin ? (
         <div className="space-y-6">

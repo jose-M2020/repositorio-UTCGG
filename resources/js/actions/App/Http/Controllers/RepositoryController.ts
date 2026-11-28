@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RepositoryController::index
  * @see app/Http/Controllers/RepositoryController.php:44
@@ -42,6 +42,41 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\RepositoryController::index
+ * @see app/Http/Controllers/RepositoryController.php:44
+ * @route '/repositories'
+ */
+    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: index.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\RepositoryController::index
+ * @see app/Http/Controllers/RepositoryController.php:44
+ * @route '/repositories'
+ */
+        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\RepositoryController::index
+ * @see app/Http/Controllers/RepositoryController.php:44
+ * @route '/repositories'
+ */
+        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    index.form = indexForm
 /**
 * @see \App\Http\Controllers\RepositoryController::create
  * @see app/Http/Controllers/RepositoryController.php:137
@@ -85,6 +120,41 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\RepositoryController::create
+ * @see app/Http/Controllers/RepositoryController.php:137
+ * @route '/repositories/create'
+ */
+    const createForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: create.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\RepositoryController::create
+ * @see app/Http/Controllers/RepositoryController.php:137
+ * @route '/repositories/create'
+ */
+        createForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: create.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\RepositoryController::create
+ * @see app/Http/Controllers/RepositoryController.php:137
+ * @route '/repositories/create'
+ */
+        createForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: create.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    create.form = createForm
 /**
 * @see \App\Http\Controllers\RepositoryController::store
  * @see app/Http/Controllers/RepositoryController.php:144
@@ -119,6 +189,27 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\RepositoryController::store
+ * @see app/Http/Controllers/RepositoryController.php:144
+ * @route '/repositories'
+ */
+    const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: store.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\RepositoryController::store
+ * @see app/Http/Controllers/RepositoryController.php:144
+ * @route '/repositories'
+ */
+        storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: store.url(options),
+            method: 'post',
+        })
+    
+    store.form = storeForm
 /**
 * @see \App\Http\Controllers\RepositoryController::edit
  * @see app/Http/Controllers/RepositoryController.php:300
@@ -186,6 +277,41 @@ edit.head = (args: { repository: string | { slug: string } } | [repository: stri
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\RepositoryController::edit
+ * @see app/Http/Controllers/RepositoryController.php:300
+ * @route '/repositories/{repository}/edit'
+ */
+    const editForm = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: edit.url(args, options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\RepositoryController::edit
+ * @see app/Http/Controllers/RepositoryController.php:300
+ * @route '/repositories/{repository}/edit'
+ */
+        editForm.get = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: edit.url(args, options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\RepositoryController::edit
+ * @see app/Http/Controllers/RepositoryController.php:300
+ * @route '/repositories/{repository}/edit'
+ */
+        editForm.head = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: edit.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    edit.form = editForm
 /**
 * @see \App\Http\Controllers\RepositoryController::update
  * @see app/Http/Controllers/RepositoryController.php:311
@@ -253,6 +379,51 @@ update.patch = (args: { repository: string | { slug: string } } | [repository: s
     method: 'patch',
 })
 
+    /**
+* @see \App\Http\Controllers\RepositoryController::update
+ * @see app/Http/Controllers/RepositoryController.php:311
+ * @route '/repositories/{repository}'
+ */
+    const updateForm = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: update.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'PUT',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\RepositoryController::update
+ * @see app/Http/Controllers/RepositoryController.php:311
+ * @route '/repositories/{repository}'
+ */
+        updateForm.put = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PUT',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+            /**
+* @see \App\Http\Controllers\RepositoryController::update
+ * @see app/Http/Controllers/RepositoryController.php:311
+ * @route '/repositories/{repository}'
+ */
+        updateForm.patch = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PATCH',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    update.form = updateForm
 /**
 * @see \App\Http\Controllers\RepositoryController::destroy
  * @see app/Http/Controllers/RepositoryController.php:354
@@ -311,6 +482,37 @@ destroy.delete = (args: { repository: string | { slug: string } } | [repository:
     method: 'delete',
 })
 
+    /**
+* @see \App\Http\Controllers\RepositoryController::destroy
+ * @see app/Http/Controllers/RepositoryController.php:354
+ * @route '/repositories/{repository}'
+ */
+    const destroyForm = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: destroy.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'DELETE',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\RepositoryController::destroy
+ * @see app/Http/Controllers/RepositoryController.php:354
+ * @route '/repositories/{repository}'
+ */
+        destroyForm.delete = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: destroy.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'DELETE',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\RepositoryController::mine
  * @see app/Http/Controllers/RepositoryController.php:236
@@ -354,6 +556,41 @@ mine.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\RepositoryController::mine
+ * @see app/Http/Controllers/RepositoryController.php:236
+ * @route '/account/repositories'
+ */
+    const mineForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: mine.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\RepositoryController::mine
+ * @see app/Http/Controllers/RepositoryController.php:236
+ * @route '/account/repositories'
+ */
+        mineForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: mine.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\RepositoryController::mine
+ * @see app/Http/Controllers/RepositoryController.php:236
+ * @route '/account/repositories'
+ */
+        mineForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: mine.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    mine.form = mineForm
 /**
 * @see \App\Http\Controllers\RepositoryController::showByUser
  * @see app/Http/Controllers/RepositoryController.php:249
@@ -421,6 +658,41 @@ showByUser.head = (args: { repository: string | { slug: string } } | [repository
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\RepositoryController::showByUser
+ * @see app/Http/Controllers/RepositoryController.php:249
+ * @route '/account/repositories/{repository}'
+ */
+    const showByUserForm = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: showByUser.url(args, options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\RepositoryController::showByUser
+ * @see app/Http/Controllers/RepositoryController.php:249
+ * @route '/account/repositories/{repository}'
+ */
+        showByUserForm.get = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: showByUser.url(args, options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\RepositoryController::showByUser
+ * @see app/Http/Controllers/RepositoryController.php:249
+ * @route '/account/repositories/{repository}'
+ */
+        showByUserForm.head = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: showByUser.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    showByUser.form = showByUserForm
 /**
 * @see \App\Http\Controllers\RepositoryController::show
  * @see app/Http/Controllers/RepositoryController.php:197
@@ -487,6 +759,42 @@ show.head = (args: { repository: string | { slug: string } } | [repository: stri
     url: show.url(args, options),
     method: 'head',
 })
+
+    /**
+* @see \App\Http\Controllers\RepositoryController::show
+ * @see app/Http/Controllers/RepositoryController.php:197
+ * @route '/repositories/{repository}'
+ */
+    const showForm = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: show.url(args, options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\RepositoryController::show
+ * @see app/Http/Controllers/RepositoryController.php:197
+ * @route '/repositories/{repository}'
+ */
+        showForm.get = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: show.url(args, options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\RepositoryController::show
+ * @see app/Http/Controllers/RepositoryController.php:197
+ * @route '/repositories/{repository}'
+ */
+        showForm.head = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: show.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    show.form = showForm
 const RepositoryController = { index, create, store, edit, update, destroy, mine, showByUser, show }
 
 export default RepositoryController

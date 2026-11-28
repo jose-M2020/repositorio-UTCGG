@@ -17,4 +17,6 @@ export type {
   RepositoryFilters,
   RepositoryListItem,
   RepositoryLookups,
+  RepositoryCareerOption,
+  RepositoryAdditionalCareer,
 } from './shared';

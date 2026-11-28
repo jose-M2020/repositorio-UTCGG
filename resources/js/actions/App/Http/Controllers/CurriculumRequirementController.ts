@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CurriculumRequirementController::store
  * @see app/Http/Controllers/CurriculumRequirementController.php:30
@@ -54,6 +54,27 @@ store.post = (args: { career: number | { id: number }, curriculum: number | { id
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\CurriculumRequirementController::store
+ * @see app/Http/Controllers/CurriculumRequirementController.php:30
+ * @route '/careers/{career}/curricula/{curriculum}/requirements'
+ */
+    const storeForm = (args: { career: number | { id: number }, curriculum: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: store.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\CurriculumRequirementController::store
+ * @see app/Http/Controllers/CurriculumRequirementController.php:30
+ * @route '/careers/{career}/curricula/{curriculum}/requirements'
+ */
+        storeForm.post = (args: { career: number | { id: number }, curriculum: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: store.url(args, options),
+            method: 'post',
+        })
+    
+    store.form = storeForm
 /**
 * @see \App\Http\Controllers\CurriculumRequirementController::update
  * @see app/Http/Controllers/CurriculumRequirementController.php:52
@@ -114,6 +135,37 @@ update.put = (args: { career: number | { id: number }, curriculum: number | { id
     method: 'put',
 })
 
+    /**
+* @see \App\Http\Controllers\CurriculumRequirementController::update
+ * @see app/Http/Controllers/CurriculumRequirementController.php:52
+ * @route '/careers/{career}/curricula/{curriculum}/requirements/{requirement}'
+ */
+    const updateForm = (args: { career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: update.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'PUT',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\CurriculumRequirementController::update
+ * @see app/Http/Controllers/CurriculumRequirementController.php:52
+ * @route '/careers/{career}/curricula/{curriculum}/requirements/{requirement}'
+ */
+        updateForm.put = (args: { career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PUT',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    update.form = updateForm
 /**
 * @see \App\Http\Controllers\CurriculumRequirementController::destroy
  * @see app/Http/Controllers/CurriculumRequirementController.php:78
@@ -173,6 +225,38 @@ destroy.delete = (args: { career: number | { id: number }, curriculum: number | 
     url: destroy.url(args, options),
     method: 'delete',
 })
+
+    /**
+* @see \App\Http\Controllers\CurriculumRequirementController::destroy
+ * @see app/Http/Controllers/CurriculumRequirementController.php:78
+ * @route '/careers/{career}/curricula/{curriculum}/requirements/{requirement}'
+ */
+    const destroyForm = (args: { career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: destroy.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'DELETE',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\CurriculumRequirementController::destroy
+ * @see app/Http/Controllers/CurriculumRequirementController.php:78
+ * @route '/careers/{career}/curricula/{curriculum}/requirements/{requirement}'
+ */
+        destroyForm.delete = (args: { career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: destroy.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'DELETE',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    destroy.form = destroyForm
 const CurriculumRequirementController = { store, update, destroy }
 
 export default CurriculumRequirementController

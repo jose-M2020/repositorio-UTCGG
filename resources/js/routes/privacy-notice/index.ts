@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\PrivacyNoticeController::__invoke
  * @see app/Http/Controllers/PrivacyNoticeController.php:10
@@ -41,6 +41,42 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: show.url(options),
     method: 'head',
 })
+
+    /**
+* @see \App\Http\Controllers\PrivacyNoticeController::__invoke
+ * @see app/Http/Controllers/PrivacyNoticeController.php:10
+ * @route '/aviso-de-privacidad'
+ */
+    const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: show.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\PrivacyNoticeController::__invoke
+ * @see app/Http/Controllers/PrivacyNoticeController.php:10
+ * @route '/aviso-de-privacidad'
+ */
+        showForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: show.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\PrivacyNoticeController::__invoke
+ * @see app/Http/Controllers/PrivacyNoticeController.php:10
+ * @route '/aviso-de-privacidad'
+ */
+        showForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: show.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    show.form = showForm
 const privacyNotice = {
     show: Object.assign(show, show),
 }

@@ -16,12 +16,17 @@ import {
   DialogTrigger,
 } from '@/shared/components/ui';
 import { ProjectPeriodFormFields } from './ProjectPeriodFormFields';
-import type { ProjectPeriodItem, ProjectTypeOption } from '../../types';
+import type {
+  AcademicPeriodOption,
+  ProjectPeriodItem,
+  ProjectTypeOption,
+} from '../../types';
 
 type ProjectPeriodFormDialogProps = {
   trigger: ReactElement;
   triggerContent: ReactNode;
   projectTypes: ProjectTypeOption[];
+  academicPeriods: AcademicPeriodOption[];
   defaultAdvisorCapacity: number;
 } & ({ mode: 'create' } | { mode: 'edit'; period: ProjectPeriodItem });
 
@@ -32,6 +37,7 @@ export const ProjectPeriodFormDialog = (
     trigger,
     triggerContent,
     projectTypes,
+    academicPeriods,
     defaultAdvisorCapacity,
     mode,
   } = props;
@@ -62,6 +68,7 @@ export const ProjectPeriodFormDialog = (
               <ProjectPeriodFormFields
                 errors={errors}
                 projectTypes={projectTypes}
+                academicPeriods={academicPeriods}
                 defaults={period ?? undefined}
                 isEdit={isEdit}
                 defaultAdvisorCapacity={defaultAdvisorCapacity}

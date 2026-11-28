@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CareerController::index
  * @see app/Http/Controllers/CareerController.php:36
@@ -42,6 +42,41 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\CareerController::index
+ * @see app/Http/Controllers/CareerController.php:36
+ * @route '/careers'
+ */
+    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: index.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\CareerController::index
+ * @see app/Http/Controllers/CareerController.php:36
+ * @route '/careers'
+ */
+        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\CareerController::index
+ * @see app/Http/Controllers/CareerController.php:36
+ * @route '/careers'
+ */
+        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    index.form = indexForm
 /**
 * @see \App\Http\Controllers\CareerController::store
  * @see app/Http/Controllers/CareerController.php:48
@@ -76,6 +111,27 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\CareerController::store
+ * @see app/Http/Controllers/CareerController.php:48
+ * @route '/careers'
+ */
+    const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: store.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\CareerController::store
+ * @see app/Http/Controllers/CareerController.php:48
+ * @route '/careers'
+ */
+        storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: store.url(options),
+            method: 'post',
+        })
+    
+    store.form = storeForm
 /**
 * @see \App\Http\Controllers\CareerController::update
  * @see app/Http/Controllers/CareerController.php:76
@@ -143,6 +199,51 @@ update.patch = (args: { career: number | { id: number } } | [career: number | { 
     method: 'patch',
 })
 
+    /**
+* @see \App\Http\Controllers\CareerController::update
+ * @see app/Http/Controllers/CareerController.php:76
+ * @route '/careers/{career}'
+ */
+    const updateForm = (args: { career: number | { id: number } } | [career: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: update.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'PUT',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\CareerController::update
+ * @see app/Http/Controllers/CareerController.php:76
+ * @route '/careers/{career}'
+ */
+        updateForm.put = (args: { career: number | { id: number } } | [career: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PUT',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+            /**
+* @see \App\Http\Controllers\CareerController::update
+ * @see app/Http/Controllers/CareerController.php:76
+ * @route '/careers/{career}'
+ */
+        updateForm.patch = (args: { career: number | { id: number } } | [career: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PATCH',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    update.form = updateForm
 /**
 * @see \App\Http\Controllers\CareerController::destroy
  * @see app/Http/Controllers/CareerController.php:121
@@ -201,6 +302,37 @@ destroy.delete = (args: { career: number | { id: number } } | [career: number | 
     method: 'delete',
 })
 
+    /**
+* @see \App\Http\Controllers\CareerController::destroy
+ * @see app/Http/Controllers/CareerController.php:121
+ * @route '/careers/{career}'
+ */
+    const destroyForm = (args: { career: number | { id: number } } | [career: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: destroy.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'DELETE',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\CareerController::destroy
+ * @see app/Http/Controllers/CareerController.php:121
+ * @route '/careers/{career}'
+ */
+        destroyForm.delete = (args: { career: number | { id: number } } | [career: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: destroy.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'DELETE',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\CareerController::toggleActive
  * @see app/Http/Controllers/CareerController.php:106
@@ -258,6 +390,38 @@ toggleActive.patch = (args: { career: number | { id: number } } | [career: numbe
     url: toggleActive.url(args, options),
     method: 'patch',
 })
+
+    /**
+* @see \App\Http\Controllers\CareerController::toggleActive
+ * @see app/Http/Controllers/CareerController.php:106
+ * @route '/careers/{career}/active'
+ */
+    const toggleActiveForm = (args: { career: number | { id: number } } | [career: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: toggleActive.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'PATCH',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\CareerController::toggleActive
+ * @see app/Http/Controllers/CareerController.php:106
+ * @route '/careers/{career}/active'
+ */
+        toggleActiveForm.patch = (args: { career: number | { id: number } } | [career: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: toggleActive.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PATCH',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    toggleActive.form = toggleActiveForm
 const CareerController = { index, store, update, destroy, toggleActive }
 
 export default CareerController

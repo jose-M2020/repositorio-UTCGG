@@ -9,10 +9,11 @@ import { store as enroll } from '@/actions/App/Http/Controllers/ProjectPeriodPar
 import { upsert as upsertCapacity } from '@/actions/App/Http/Controllers/AdvisorCapacityController';
 import { applyDistribution } from '@/actions/App/Http/Controllers/RepositoryAdvisorController';
 import { AUTH_ABILITIES } from '@/features/auth';
-import { InputField, SelectField } from '@/shared/components/form';
+import { InputField, SelectField, TextareaField } from '@/shared/components/form';
 import { Button } from '@/shared/components/ui';
 import { ProjectPeriodFormDialog } from '../components/form/ProjectPeriodFormDialog';
 import type {
+  AcademicPeriodOption,
   CareerOption,
   DistributionAssignment,
   EligibleAdvisor,
@@ -30,6 +31,7 @@ type ProjectPeriodShowContainerProps = {
   eligibleAdvisors: EligibleAdvisor[];
   coverage: PeriodCoverage;
   careers: CareerOption[];
+  academicPeriods: AcademicPeriodOption[];
   defaultAdvisorCapacity: number;
 };
 
@@ -40,6 +42,7 @@ export const ProjectPeriodShowContainer = ({
   eligibleAdvisors,
   coverage,
   careers,
+  academicPeriods,
   defaultAdvisorCapacity,
 }: ProjectPeriodShowContainerProps) => {
   const { auth, flash } = usePage().props;
@@ -75,10 +78,10 @@ export const ProjectPeriodShowContainer = ({
     <main className="page-container space-y-8 py-8">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">{period.name}</h1>
+          <h1 className="text-2xl font-semibold">{period.display_name}</h1>
           <p className="text-sm text-muted-foreground">
-            {period.project_type} · {period.status_label} · {period.starts_at} —{' '}
-            {period.ends_at}
+            {period.project_type} · {period.status_label} ·{' '}
+            {period.effective_starts_at ?? '—'} — {period.effective_ends_at ?? '—'}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -95,6 +98,7 @@ export const ProjectPeriodShowContainer = ({
                   },
                 ] satisfies ProjectTypeOption[]
               }
+              academicPeriods={academicPeriods}
               defaultAdvisorCapacity={defaultAdvisorCapacity}
               trigger={<Button type="button" variant="outline" />}
               triggerContent="Editar"
@@ -202,6 +206,15 @@ export const ProjectPeriodShowContainer = ({
                   error={errors.user_ids}
                   hint="Inscripcion individual por ID. Usa varios campos en el futuro para lote."
                 />
+                <TextareaField
+                  id="override_reason"
+                  name="override_reason"
+                  label="Motivo de excepcion (opcional)"
+                  error={errors.override_reason ?? errors.participants}
+                  hint="Obligatorio si el alumno se inscribe fuera del cuatrimestre del plan o sin requisito."
+                  className="sm:col-span-2"
+                  rows={3}
+                />
                 <div className="sm:col-span-2">
                   <Button type="submit" disabled={processing}>
                     Inscribir alumno
@@ -222,6 +235,10 @@ export const ProjectPeriodShowContainer = ({
               </span>
               <span className="text-muted-foreground">
                 {participant.career}
+                {participant.term_number != null
+                  ? ` · cua. ${participant.term_number}`
+                  : ''}
+                {participant.override_reason ? ' · excepcion' : ''}
               </span>
             </li>
           ))}

@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { RepositoryPublicView } from '../../../public/components/show/RepositoryPublicView';
-import type { Repository } from '../../../shared/types';
+import type {
+  Repository,
+  RepositoryCareerOption,
+} from '../../../shared/types';
 import { RepositoryFilesPanel } from './RepositoryFilesPanel';
 import { RepositorySettingsSection } from './RepositorySettingsSection';
 
@@ -31,9 +34,13 @@ const SECTION_ITEMS = [
 
 type RepositoryDetailsProps = {
   repository: Repository;
+  careerOptions?: RepositoryCareerOption[];
 };
 
-export const RepositoryDetails = ({ repository }: RepositoryDetailsProps) => {
+export const RepositoryDetails = ({
+  repository,
+  careerOptions = [],
+}: RepositoryDetailsProps) => {
   const [section, setSection] = useState<RepositoryDetailSection>(
     REPOSITORY_DETAIL_SECTIONS.PREVIEW,
   );
@@ -100,7 +107,10 @@ export const RepositoryDetails = ({ repository }: RepositoryDetailsProps) => {
         aria-labelledby={`repo-tab-${REPOSITORY_DETAIL_SECTIONS.SETTINGS}`}
         hidden={section !== REPOSITORY_DETAIL_SECTIONS.SETTINGS}
       >
-        <RepositorySettingsSection repository={repository} />
+        <RepositorySettingsSection
+          repository={repository}
+          careerOptions={careerOptions}
+        />
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CompanyCatalogController::search
  * @see app/Http/Controllers/CompanyCatalogController.php:16
@@ -42,6 +42,41 @@ search.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\CompanyCatalogController::search
+ * @see app/Http/Controllers/CompanyCatalogController.php:16
+ * @route '/companies/search'
+ */
+    const searchForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: search.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\CompanyCatalogController::search
+ * @see app/Http/Controllers/CompanyCatalogController.php:16
+ * @route '/companies/search'
+ */
+        searchForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: search.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\CompanyCatalogController::search
+ * @see app/Http/Controllers/CompanyCatalogController.php:16
+ * @route '/companies/search'
+ */
+        searchForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: search.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    search.form = searchForm
 /**
 * @see \App\Http\Controllers\CompanyCatalogController::duplicates
  * @see app/Http/Controllers/CompanyCatalogController.php:27
@@ -76,6 +111,27 @@ duplicates.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\CompanyCatalogController::duplicates
+ * @see app/Http/Controllers/CompanyCatalogController.php:27
+ * @route '/companies/duplicates'
+ */
+    const duplicatesForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: duplicates.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\CompanyCatalogController::duplicates
+ * @see app/Http/Controllers/CompanyCatalogController.php:27
+ * @route '/companies/duplicates'
+ */
+        duplicatesForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: duplicates.url(options),
+            method: 'post',
+        })
+    
+    duplicates.form = duplicatesForm
 /**
 * @see \App\Http\Controllers\CompanyCatalogController::verify
  * @see app/Http/Controllers/CompanyCatalogController.php:41
@@ -134,6 +190,27 @@ verify.post = (args: { company: number | { id: number } } | [company: number | {
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\CompanyCatalogController::verify
+ * @see app/Http/Controllers/CompanyCatalogController.php:41
+ * @route '/companies/{company}/verify'
+ */
+    const verifyForm = (args: { company: number | { id: number } } | [company: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: verify.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\CompanyCatalogController::verify
+ * @see app/Http/Controllers/CompanyCatalogController.php:41
+ * @route '/companies/{company}/verify'
+ */
+        verifyForm.post = (args: { company: number | { id: number } } | [company: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: verify.url(args, options),
+            method: 'post',
+        })
+    
+    verify.form = verifyForm
 /**
 * @see \App\Http\Controllers\CompanyCatalogController::reject
  * @see app/Http/Controllers/CompanyCatalogController.php:49
@@ -192,6 +269,27 @@ reject.post = (args: { company: number | { id: number } } | [company: number | {
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\CompanyCatalogController::reject
+ * @see app/Http/Controllers/CompanyCatalogController.php:49
+ * @route '/companies/{company}/reject'
+ */
+    const rejectForm = (args: { company: number | { id: number } } | [company: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: reject.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\CompanyCatalogController::reject
+ * @see app/Http/Controllers/CompanyCatalogController.php:49
+ * @route '/companies/{company}/reject'
+ */
+        rejectForm.post = (args: { company: number | { id: number } } | [company: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: reject.url(args, options),
+            method: 'post',
+        })
+    
+    reject.form = rejectForm
 /**
 * @see \App\Http\Controllers\CompanyCatalogController::merge
  * @see app/Http/Controllers/CompanyCatalogController.php:62
@@ -249,6 +347,28 @@ merge.post = (args: { company: number | { id: number } } | [company: number | { 
     url: merge.url(args, options),
     method: 'post',
 })
+
+    /**
+* @see \App\Http\Controllers\CompanyCatalogController::merge
+ * @see app/Http/Controllers/CompanyCatalogController.php:62
+ * @route '/companies/{company}/merge'
+ */
+    const mergeForm = (args: { company: number | { id: number } } | [company: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: merge.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\CompanyCatalogController::merge
+ * @see app/Http/Controllers/CompanyCatalogController.php:62
+ * @route '/companies/{company}/merge'
+ */
+        mergeForm.post = (args: { company: number | { id: number } } | [company: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: merge.url(args, options),
+            method: 'post',
+        })
+    
+    merge.form = mergeForm
 const CompanyCatalogController = { search, duplicates, verify, reject, merge }
 
 export default CompanyCatalogController

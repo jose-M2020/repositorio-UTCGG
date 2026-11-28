@@ -13,4 +13,6 @@ export type {
   RepositoryLookups,
   RepositoryMember,
   RepositoryFileItem,
+  RepositoryCareerOption,
+  RepositoryAdditionalCareer,
 } from './types';

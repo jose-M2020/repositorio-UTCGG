@@ -3,17 +3,23 @@ import { show } from '@/actions/App/Http/Controllers/ProjectPeriodController';
 import { AUTH_ABILITIES } from '@/features/auth';
 import { Button } from '@/shared/components/ui';
 import { ProjectPeriodFormDialog } from '../components/form/ProjectPeriodFormDialog';
-import type { PaginatedProjectPeriods, ProjectTypeOption } from '../types';
+import type {
+  AcademicPeriodOption,
+  PaginatedProjectPeriods,
+  ProjectTypeOption,
+} from '../types';
 
 type ProjectPeriodsIndexContainerProps = {
   periods: PaginatedProjectPeriods;
   projectTypes: ProjectTypeOption[];
+  academicPeriods: AcademicPeriodOption[];
   defaultAdvisorCapacity: number;
 };
 
 export const ProjectPeriodsIndexContainer = ({
   periods,
   projectTypes,
+  academicPeriods,
   defaultAdvisorCapacity,
 }: ProjectPeriodsIndexContainerProps) => {
   const { auth, flash } = usePage().props;
@@ -34,6 +40,7 @@ export const ProjectPeriodsIndexContainer = ({
           <ProjectPeriodFormDialog
             mode="create"
             projectTypes={projectTypes}
+            academicPeriods={academicPeriods}
             defaultAdvisorCapacity={defaultAdvisorCapacity}
             trigger={<Button type="button" />}
             triggerContent="Nuevo periodo"
@@ -61,10 +68,11 @@ export const ProjectPeriodsIndexContainer = ({
           <tbody className="divide-y divide-border bg-background">
             {periods.data.map((period) => (
               <tr key={period.id}>
-                <td className="px-4 py-3">{period.name}</td>
+                <td className="px-4 py-3">{period.display_name}</td>
                 <td className="px-4 py-3">{period.project_type}</td>
                 <td className="px-4 py-3">
-                  {period.starts_at} — {period.ends_at}
+                  {period.effective_starts_at ?? '—'} —{' '}
+                  {period.effective_ends_at ?? '—'}
                 </td>
                 <td className="px-4 py-3">{period.status_label}</td>
                 <td className="px-4 py-3 text-right">

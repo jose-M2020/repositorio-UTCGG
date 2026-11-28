@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ProjectTypeController::index
  * @see app/Http/Controllers/ProjectTypeController.php:32
@@ -42,6 +42,41 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\ProjectTypeController::index
+ * @see app/Http/Controllers/ProjectTypeController.php:32
+ * @route '/project-types'
+ */
+    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: index.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\ProjectTypeController::index
+ * @see app/Http/Controllers/ProjectTypeController.php:32
+ * @route '/project-types'
+ */
+        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\ProjectTypeController::index
+ * @see app/Http/Controllers/ProjectTypeController.php:32
+ * @route '/project-types'
+ */
+        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    index.form = indexForm
 /**
 * @see \App\Http\Controllers\ProjectTypeController::store
  * @see app/Http/Controllers/ProjectTypeController.php:44
@@ -76,6 +111,27 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\ProjectTypeController::store
+ * @see app/Http/Controllers/ProjectTypeController.php:44
+ * @route '/project-types'
+ */
+    const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: store.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\ProjectTypeController::store
+ * @see app/Http/Controllers/ProjectTypeController.php:44
+ * @route '/project-types'
+ */
+        storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: store.url(options),
+            method: 'post',
+        })
+    
+    store.form = storeForm
 /**
 * @see \App\Http\Controllers\ProjectTypeController::update
  * @see app/Http/Controllers/ProjectTypeController.php:53
@@ -143,6 +199,51 @@ update.patch = (args: { project_type: number | { id: number } } | [project_type:
     method: 'patch',
 })
 
+    /**
+* @see \App\Http\Controllers\ProjectTypeController::update
+ * @see app/Http/Controllers/ProjectTypeController.php:53
+ * @route '/project-types/{project_type}'
+ */
+    const updateForm = (args: { project_type: number | { id: number } } | [project_type: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: update.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'PUT',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\ProjectTypeController::update
+ * @see app/Http/Controllers/ProjectTypeController.php:53
+ * @route '/project-types/{project_type}'
+ */
+        updateForm.put = (args: { project_type: number | { id: number } } | [project_type: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PUT',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+            /**
+* @see \App\Http\Controllers\ProjectTypeController::update
+ * @see app/Http/Controllers/ProjectTypeController.php:53
+ * @route '/project-types/{project_type}'
+ */
+        updateForm.patch = (args: { project_type: number | { id: number } } | [project_type: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: update.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PATCH',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    update.form = updateForm
 /**
 * @see \App\Http\Controllers\ProjectTypeController::destroy
  * @see app/Http/Controllers/ProjectTypeController.php:77
@@ -201,6 +302,37 @@ destroy.delete = (args: { project_type: number | { id: number } } | [project_typ
     method: 'delete',
 })
 
+    /**
+* @see \App\Http\Controllers\ProjectTypeController::destroy
+ * @see app/Http/Controllers/ProjectTypeController.php:77
+ * @route '/project-types/{project_type}'
+ */
+    const destroyForm = (args: { project_type: number | { id: number } } | [project_type: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: destroy.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'DELETE',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\ProjectTypeController::destroy
+ * @see app/Http/Controllers/ProjectTypeController.php:77
+ * @route '/project-types/{project_type}'
+ */
+        destroyForm.delete = (args: { project_type: number | { id: number } } | [project_type: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: destroy.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'DELETE',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\ProjectTypeController::toggleActive
  * @see app/Http/Controllers/ProjectTypeController.php:62
@@ -258,6 +390,38 @@ toggleActive.patch = (args: { project_type: number | { id: number } } | [project
     url: toggleActive.url(args, options),
     method: 'patch',
 })
+
+    /**
+* @see \App\Http\Controllers\ProjectTypeController::toggleActive
+ * @see app/Http/Controllers/ProjectTypeController.php:62
+ * @route '/project-types/{project_type}/active'
+ */
+    const toggleActiveForm = (args: { project_type: number | { id: number } } | [project_type: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: toggleActive.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'PATCH',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\ProjectTypeController::toggleActive
+ * @see app/Http/Controllers/ProjectTypeController.php:62
+ * @route '/project-types/{project_type}/active'
+ */
+        toggleActiveForm.patch = (args: { project_type: number | { id: number } } | [project_type: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: toggleActive.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'PATCH',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    toggleActive.form = toggleActiveForm
 const ProjectTypeController = { index, store, update, destroy, toggleActive }
 
 export default ProjectTypeController

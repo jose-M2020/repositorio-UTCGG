@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RepositoryMemberController::store
  * @see app/Http/Controllers/RepositoryMemberController.php:23
@@ -57,6 +57,27 @@ store.post = (args: { repository: string | { slug: string } } | [repository: str
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\RepositoryMemberController::store
+ * @see app/Http/Controllers/RepositoryMemberController.php:23
+ * @route '/account/repositories/{repository}/members'
+ */
+    const storeForm = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: store.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\RepositoryMemberController::store
+ * @see app/Http/Controllers/RepositoryMemberController.php:23
+ * @route '/account/repositories/{repository}/members'
+ */
+        storeForm.post = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: store.url(args, options),
+            method: 'post',
+        })
+    
+    store.form = storeForm
 /**
 * @see \App\Http\Controllers\RepositoryMemberController::destroy
  * @see app/Http/Controllers/RepositoryMemberController.php:37
@@ -111,6 +132,38 @@ destroy.delete = (args: { repository: string | { slug: string }, user: number | 
     url: destroy.url(args, options),
     method: 'delete',
 })
+
+    /**
+* @see \App\Http\Controllers\RepositoryMemberController::destroy
+ * @see app/Http/Controllers/RepositoryMemberController.php:37
+ * @route '/account/repositories/{repository}/members/{user}'
+ */
+    const destroyForm = (args: { repository: string | { slug: string }, user: number | { id: number } } | [repository: string | { slug: string }, user: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: destroy.url(args, {
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'DELETE',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\RepositoryMemberController::destroy
+ * @see app/Http/Controllers/RepositoryMemberController.php:37
+ * @route '/account/repositories/{repository}/members/{user}'
+ */
+        destroyForm.delete = (args: { repository: string | { slug: string }, user: number | { id: number } } | [repository: string | { slug: string }, user: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: destroy.url(args, {
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'DELETE',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    destroy.form = destroyForm
 const RepositoryMemberController = { store, destroy }
 
 export default RepositoryMemberController

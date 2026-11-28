@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\StudentTermImportController::index
  * @see app/Http/Controllers/StudentTermImportController.php:26
@@ -42,6 +42,41 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+    /**
+* @see \App\Http\Controllers\StudentTermImportController::index
+ * @see app/Http/Controllers/StudentTermImportController.php:26
+ * @route '/academic/term-import'
+ */
+    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: index.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\StudentTermImportController::index
+ * @see app/Http/Controllers/StudentTermImportController.php:26
+ * @route '/academic/term-import'
+ */
+        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\StudentTermImportController::index
+ * @see app/Http/Controllers/StudentTermImportController.php:26
+ * @route '/academic/term-import'
+ */
+        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: index.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    index.form = indexForm
 /**
 * @see \App\Http\Controllers\StudentTermImportController::preview
  * @see app/Http/Controllers/StudentTermImportController.php:31
@@ -76,6 +111,27 @@ preview.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\StudentTermImportController::preview
+ * @see app/Http/Controllers/StudentTermImportController.php:31
+ * @route '/academic/term-import/preview'
+ */
+    const previewForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: preview.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\StudentTermImportController::preview
+ * @see app/Http/Controllers/StudentTermImportController.php:31
+ * @route '/academic/term-import/preview'
+ */
+        previewForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: preview.url(options),
+            method: 'post',
+        })
+    
+    preview.form = previewForm
 /**
 * @see \App\Http\Controllers\StudentTermImportController::apply
  * @see app/Http/Controllers/StudentTermImportController.php:46
@@ -110,6 +166,27 @@ apply.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
+    /**
+* @see \App\Http\Controllers\StudentTermImportController::apply
+ * @see app/Http/Controllers/StudentTermImportController.php:46
+ * @route '/academic/term-import/apply'
+ */
+    const applyForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: apply.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\StudentTermImportController::apply
+ * @see app/Http/Controllers/StudentTermImportController.php:46
+ * @route '/academic/term-import/apply'
+ */
+        applyForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: apply.url(options),
+            method: 'post',
+        })
+    
+    apply.form = applyForm
 /**
 * @see \App\Http\Controllers\StudentTermImportController::rejections
  * @see app/Http/Controllers/StudentTermImportController.php:61
@@ -143,6 +220,28 @@ rejections.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: rejections.url(options),
     method: 'post',
 })
+
+    /**
+* @see \App\Http\Controllers\StudentTermImportController::rejections
+ * @see app/Http/Controllers/StudentTermImportController.php:61
+ * @route '/academic/term-import/rejections'
+ */
+    const rejectionsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: rejections.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\StudentTermImportController::rejections
+ * @see app/Http/Controllers/StudentTermImportController.php:61
+ * @route '/academic/term-import/rejections'
+ */
+        rejectionsForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: rejections.url(options),
+            method: 'post',
+        })
+    
+    rejections.form = rejectionsForm
 const termImport = {
     index: Object.assign(index, index),
 preview: Object.assign(preview, preview),
