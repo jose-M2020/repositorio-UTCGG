@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\HomeController::index
  * @see app/Http/Controllers/HomeController.php:12
@@ -42,41 +42,6 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
-    /**
-* @see \App\Http\Controllers\HomeController::index
- * @see app/Http/Controllers/HomeController.php:12
- * @route '/'
- */
-    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: index.url(options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\HomeController::index
- * @see app/Http/Controllers/HomeController.php:12
- * @route '/'
- */
-        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url(options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\HomeController::index
- * @see app/Http/Controllers/HomeController.php:12
- * @route '/'
- */
-        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    index.form = indexForm
 /**
 * @see \App\Http\Controllers\HomeController::about
  * @see app/Http/Controllers/HomeController.php:55
@@ -119,42 +84,6 @@ about.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: about.url(options),
     method: 'head',
 })
-
-    /**
-* @see \App\Http\Controllers\HomeController::about
- * @see app/Http/Controllers/HomeController.php:55
- * @route '/acerca'
- */
-    const aboutForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: about.url(options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\HomeController::about
- * @see app/Http/Controllers/HomeController.php:55
- * @route '/acerca'
- */
-        aboutForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: about.url(options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\HomeController::about
- * @see app/Http/Controllers/HomeController.php:55
- * @route '/acerca'
- */
-        aboutForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: about.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    about.form = aboutForm
 const HomeController = { index, about }
 
 export default HomeController

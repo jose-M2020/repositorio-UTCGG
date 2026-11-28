@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ProjectPeriodParticipantController::preview
  * @see app/Http/Controllers/ProjectPeriodParticipantController.php:25
@@ -57,27 +57,6 @@ preview.post = (args: { project_period: number | { id: number } } | [project_per
     method: 'post',
 })
 
-    /**
-* @see \App\Http\Controllers\ProjectPeriodParticipantController::preview
- * @see app/Http/Controllers/ProjectPeriodParticipantController.php:25
- * @route '/project-periods/{project_period}/participants/preview'
- */
-    const previewForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: preview.url(args, options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\ProjectPeriodParticipantController::preview
- * @see app/Http/Controllers/ProjectPeriodParticipantController.php:25
- * @route '/project-periods/{project_period}/participants/preview'
- */
-        previewForm.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: preview.url(args, options),
-            method: 'post',
-        })
-    
-    preview.form = previewForm
 /**
 * @see \App\Http\Controllers\ProjectPeriodParticipantController::store
  * @see app/Http/Controllers/ProjectPeriodParticipantController.php:44
@@ -135,28 +114,6 @@ store.post = (args: { project_period: number | { id: number } } | [project_perio
     url: store.url(args, options),
     method: 'post',
 })
-
-    /**
-* @see \App\Http\Controllers\ProjectPeriodParticipantController::store
- * @see app/Http/Controllers/ProjectPeriodParticipantController.php:44
- * @route '/project-periods/{project_period}/participants'
- */
-    const storeForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: store.url(args, options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\ProjectPeriodParticipantController::store
- * @see app/Http/Controllers/ProjectPeriodParticipantController.php:44
- * @route '/project-periods/{project_period}/participants'
- */
-        storeForm.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: store.url(args, options),
-            method: 'post',
-        })
-    
-    store.form = storeForm
 const ProjectPeriodParticipantController = { preview, store }
 
 export default ProjectPeriodParticipantController

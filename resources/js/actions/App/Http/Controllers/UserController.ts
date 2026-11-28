@@ -1,7 +1,7 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults, validateParameters } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults, validateParameters } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\UserController::index
- * @see app/Http/Controllers/UserController.php:49
+ * @see app/Http/Controllers/UserController.php:50
  * @route '/users'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\UserController::index
- * @see app/Http/Controllers/UserController.php:49
+ * @see app/Http/Controllers/UserController.php:50
  * @route '/users'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\UserController::index
- * @see app/Http/Controllers/UserController.php:49
+ * @see app/Http/Controllers/UserController.php:50
  * @route '/users'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\UserController::index
- * @see app/Http/Controllers/UserController.php:49
+ * @see app/Http/Controllers/UserController.php:50
  * @route '/users'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -42,44 +42,9 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
-    /**
-* @see \App\Http\Controllers\UserController::index
- * @see app/Http/Controllers/UserController.php:49
- * @route '/users'
- */
-    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: index.url(options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\UserController::index
- * @see app/Http/Controllers/UserController.php:49
- * @route '/users'
- */
-        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url(options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\UserController::index
- * @see app/Http/Controllers/UserController.php:49
- * @route '/users'
- */
-        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    index.form = indexForm
 /**
 * @see \App\Http\Controllers\UserController::store
- * @see app/Http/Controllers/UserController.php:177
+ * @see app/Http/Controllers/UserController.php:178
  * @route '/users'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +59,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\UserController::store
- * @see app/Http/Controllers/UserController.php:177
+ * @see app/Http/Controllers/UserController.php:178
  * @route '/users'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -103,7 +68,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\UserController::store
- * @see app/Http/Controllers/UserController.php:177
+ * @see app/Http/Controllers/UserController.php:178
  * @route '/users'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -111,30 +76,9 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
-    /**
-* @see \App\Http\Controllers\UserController::store
- * @see app/Http/Controllers/UserController.php:177
- * @route '/users'
- */
-    const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: store.url(options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\UserController::store
- * @see app/Http/Controllers/UserController.php:177
- * @route '/users'
- */
-        storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: store.url(options),
-            method: 'post',
-        })
-    
-    store.form = storeForm
 /**
 * @see \App\Http\Controllers\UserController::show
- * @see app/Http/Controllers/UserController.php:200
+ * @see app/Http/Controllers/UserController.php:201
  * @route '/users/{user}'
  */
 export const show = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -149,7 +93,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\UserController::show
- * @see app/Http/Controllers/UserController.php:200
+ * @see app/Http/Controllers/UserController.php:201
  * @route '/users/{user}'
  */
 show.url = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -182,7 +126,7 @@ show.url = (args: { user: number | { id: number } } | [user: number | { id: numb
 
 /**
 * @see \App\Http\Controllers\UserController::show
- * @see app/Http/Controllers/UserController.php:200
+ * @see app/Http/Controllers/UserController.php:201
  * @route '/users/{user}'
  */
 show.get = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -191,7 +135,7 @@ show.get = (args: { user: number | { id: number } } | [user: number | { id: numb
 })
 /**
 * @see \App\Http\Controllers\UserController::show
- * @see app/Http/Controllers/UserController.php:200
+ * @see app/Http/Controllers/UserController.php:201
  * @route '/users/{user}'
  */
 show.head = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -199,44 +143,9 @@ show.head = (args: { user: number | { id: number } } | [user: number | { id: num
     method: 'head',
 })
 
-    /**
-* @see \App\Http\Controllers\UserController::show
- * @see app/Http/Controllers/UserController.php:200
- * @route '/users/{user}'
- */
-    const showForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: show.url(args, options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\UserController::show
- * @see app/Http/Controllers/UserController.php:200
- * @route '/users/{user}'
- */
-        showForm.get = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: show.url(args, options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\UserController::show
- * @see app/Http/Controllers/UserController.php:200
- * @route '/users/{user}'
- */
-        showForm.head = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: show.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    show.form = showForm
 /**
 * @see \App\Http\Controllers\UserController::update
- * @see app/Http/Controllers/UserController.php:270
+ * @see app/Http/Controllers/UserController.php:305
  * @route '/users/{user}'
  */
 export const update = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -251,7 +160,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\UserController::update
- * @see app/Http/Controllers/UserController.php:270
+ * @see app/Http/Controllers/UserController.php:305
  * @route '/users/{user}'
  */
 update.url = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -284,7 +193,7 @@ update.url = (args: { user: number | { id: number } } | [user: number | { id: nu
 
 /**
 * @see \App\Http\Controllers\UserController::update
- * @see app/Http/Controllers/UserController.php:270
+ * @see app/Http/Controllers/UserController.php:305
  * @route '/users/{user}'
  */
 update.put = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -293,7 +202,7 @@ update.put = (args: { user: number | { id: number } } | [user: number | { id: nu
 })
 /**
 * @see \App\Http\Controllers\UserController::update
- * @see app/Http/Controllers/UserController.php:270
+ * @see app/Http/Controllers/UserController.php:305
  * @route '/users/{user}'
  */
 update.patch = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -301,54 +210,9 @@ update.patch = (args: { user: number | { id: number } } | [user: number | { id: 
     method: 'patch',
 })
 
-    /**
-* @see \App\Http\Controllers\UserController::update
- * @see app/Http/Controllers/UserController.php:270
- * @route '/users/{user}'
- */
-    const updateForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: update.url(args, {
-                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                        _method: 'PUT',
-                        ...(options?.query ?? options?.mergeQuery ?? {}),
-                    }
-                }),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\UserController::update
- * @see app/Http/Controllers/UserController.php:270
- * @route '/users/{user}'
- */
-        updateForm.put = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: update.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'PUT',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'post',
-        })
-            /**
-* @see \App\Http\Controllers\UserController::update
- * @see app/Http/Controllers/UserController.php:270
- * @route '/users/{user}'
- */
-        updateForm.patch = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: update.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'PATCH',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'post',
-        })
-    
-    update.form = updateForm
 /**
 * @see \App\Http\Controllers\UserController::destroy
- * @see app/Http/Controllers/UserController.php:342
+ * @see app/Http/Controllers/UserController.php:377
  * @route '/users/{user}'
  */
 export const destroy = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -363,7 +227,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\UserController::destroy
- * @see app/Http/Controllers/UserController.php:342
+ * @see app/Http/Controllers/UserController.php:377
  * @route '/users/{user}'
  */
 destroy.url = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -396,7 +260,7 @@ destroy.url = (args: { user: number | { id: number } } | [user: number | { id: n
 
 /**
 * @see \App\Http\Controllers\UserController::destroy
- * @see app/Http/Controllers/UserController.php:342
+ * @see app/Http/Controllers/UserController.php:377
  * @route '/users/{user}'
  */
 destroy.delete = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -404,40 +268,9 @@ destroy.delete = (args: { user: number | { id: number } } | [user: number | { id
     method: 'delete',
 })
 
-    /**
-* @see \App\Http\Controllers\UserController::destroy
- * @see app/Http/Controllers/UserController.php:342
- * @route '/users/{user}'
- */
-    const destroyForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: destroy.url(args, {
-                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                        _method: 'DELETE',
-                        ...(options?.query ?? options?.mergeQuery ?? {}),
-                    }
-                }),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\UserController::destroy
- * @see app/Http/Controllers/UserController.php:342
- * @route '/users/{user}'
- */
-        destroyForm.delete = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: destroy.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'DELETE',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'post',
-        })
-    
-    destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\UserController::updateRole
- * @see app/Http/Controllers/UserController.php:293
+ * @see app/Http/Controllers/UserController.php:328
  * @route '/users/{user}/role'
  */
 export const updateRole = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -452,7 +285,7 @@ updateRole.definition = {
 
 /**
 * @see \App\Http\Controllers\UserController::updateRole
- * @see app/Http/Controllers/UserController.php:293
+ * @see app/Http/Controllers/UserController.php:328
  * @route '/users/{user}/role'
  */
 updateRole.url = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -485,7 +318,7 @@ updateRole.url = (args: { user: number | { id: number } } | [user: number | { id
 
 /**
 * @see \App\Http\Controllers\UserController::updateRole
- * @see app/Http/Controllers/UserController.php:293
+ * @see app/Http/Controllers/UserController.php:328
  * @route '/users/{user}/role'
  */
 updateRole.patch = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -493,40 +326,9 @@ updateRole.patch = (args: { user: number | { id: number } } | [user: number | { 
     method: 'patch',
 })
 
-    /**
-* @see \App\Http\Controllers\UserController::updateRole
- * @see app/Http/Controllers/UserController.php:293
- * @route '/users/{user}/role'
- */
-    const updateRoleForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: updateRole.url(args, {
-                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                        _method: 'PATCH',
-                        ...(options?.query ?? options?.mergeQuery ?? {}),
-                    }
-                }),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\UserController::updateRole
- * @see app/Http/Controllers/UserController.php:293
- * @route '/users/{user}/role'
- */
-        updateRoleForm.patch = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: updateRole.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'PATCH',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'post',
-        })
-    
-    updateRole.form = updateRoleForm
 /**
 * @see \App\Http\Controllers\UserController::toggleActive
- * @see app/Http/Controllers/UserController.php:309
+ * @see app/Http/Controllers/UserController.php:344
  * @route '/users/{user}/active'
  */
 export const toggleActive = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -541,7 +343,7 @@ toggleActive.definition = {
 
 /**
 * @see \App\Http\Controllers\UserController::toggleActive
- * @see app/Http/Controllers/UserController.php:309
+ * @see app/Http/Controllers/UserController.php:344
  * @route '/users/{user}/active'
  */
 toggleActive.url = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -574,7 +376,7 @@ toggleActive.url = (args: { user: number | { id: number } } | [user: number | { 
 
 /**
 * @see \App\Http\Controllers\UserController::toggleActive
- * @see app/Http/Controllers/UserController.php:309
+ * @see app/Http/Controllers/UserController.php:344
  * @route '/users/{user}/active'
  */
 toggleActive.patch = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -582,40 +384,9 @@ toggleActive.patch = (args: { user: number | { id: number } } | [user: number | 
     method: 'patch',
 })
 
-    /**
-* @see \App\Http\Controllers\UserController::toggleActive
- * @see app/Http/Controllers/UserController.php:309
- * @route '/users/{user}/active'
- */
-    const toggleActiveForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: toggleActive.url(args, {
-                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                        _method: 'PATCH',
-                        ...(options?.query ?? options?.mergeQuery ?? {}),
-                    }
-                }),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\UserController::toggleActive
- * @see app/Http/Controllers/UserController.php:309
- * @route '/users/{user}/active'
- */
-        toggleActiveForm.patch = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: toggleActive.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'PATCH',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'post',
-        })
-    
-    toggleActive.form = toggleActiveForm
 /**
 * @see \App\Http\Controllers\UserController::toggleCanBeAdvisor
- * @see app/Http/Controllers/UserController.php:320
+ * @see app/Http/Controllers/UserController.php:355
  * @route '/users/{user}/can-be-advisor'
  */
 export const toggleCanBeAdvisor = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -630,7 +401,7 @@ toggleCanBeAdvisor.definition = {
 
 /**
 * @see \App\Http\Controllers\UserController::toggleCanBeAdvisor
- * @see app/Http/Controllers/UserController.php:320
+ * @see app/Http/Controllers/UserController.php:355
  * @route '/users/{user}/can-be-advisor'
  */
 toggleCanBeAdvisor.url = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -663,7 +434,7 @@ toggleCanBeAdvisor.url = (args: { user: number | { id: number } } | [user: numbe
 
 /**
 * @see \App\Http\Controllers\UserController::toggleCanBeAdvisor
- * @see app/Http/Controllers/UserController.php:320
+ * @see app/Http/Controllers/UserController.php:355
  * @route '/users/{user}/can-be-advisor'
  */
 toggleCanBeAdvisor.patch = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -671,40 +442,9 @@ toggleCanBeAdvisor.patch = (args: { user: number | { id: number } } | [user: num
     method: 'patch',
 })
 
-    /**
-* @see \App\Http\Controllers\UserController::toggleCanBeAdvisor
- * @see app/Http/Controllers/UserController.php:320
- * @route '/users/{user}/can-be-advisor'
- */
-    const toggleCanBeAdvisorForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: toggleCanBeAdvisor.url(args, {
-                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                        _method: 'PATCH',
-                        ...(options?.query ?? options?.mergeQuery ?? {}),
-                    }
-                }),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\UserController::toggleCanBeAdvisor
- * @see app/Http/Controllers/UserController.php:320
- * @route '/users/{user}/can-be-advisor'
- */
-        toggleCanBeAdvisorForm.patch = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: toggleCanBeAdvisor.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'PATCH',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'post',
-        })
-    
-    toggleCanBeAdvisor.form = toggleCanBeAdvisorForm
 /**
 * @see \App\Http\Controllers\UserController::sendPasswordLink
- * @see app/Http/Controllers/UserController.php:331
+ * @see app/Http/Controllers/UserController.php:366
  * @route '/users/{user}/password-link'
  */
 export const sendPasswordLink = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -719,7 +459,7 @@ sendPasswordLink.definition = {
 
 /**
 * @see \App\Http\Controllers\UserController::sendPasswordLink
- * @see app/Http/Controllers/UserController.php:331
+ * @see app/Http/Controllers/UserController.php:366
  * @route '/users/{user}/password-link'
  */
 sendPasswordLink.url = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -752,7 +492,7 @@ sendPasswordLink.url = (args: { user: number | { id: number } } | [user: number 
 
 /**
 * @see \App\Http\Controllers\UserController::sendPasswordLink
- * @see app/Http/Controllers/UserController.php:331
+ * @see app/Http/Controllers/UserController.php:366
  * @route '/users/{user}/password-link'
  */
 sendPasswordLink.post = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -760,30 +500,9 @@ sendPasswordLink.post = (args: { user: number | { id: number } } | [user: number
     method: 'post',
 })
 
-    /**
-* @see \App\Http\Controllers\UserController::sendPasswordLink
- * @see app/Http/Controllers/UserController.php:331
- * @route '/users/{user}/password-link'
- */
-    const sendPasswordLinkForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: sendPasswordLink.url(args, options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\UserController::sendPasswordLink
- * @see app/Http/Controllers/UserController.php:331
- * @route '/users/{user}/password-link'
- */
-        sendPasswordLinkForm.post = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: sendPasswordLink.url(args, options),
-            method: 'post',
-        })
-    
-    sendPasswordLink.form = sendPasswordLinkForm
 /**
 * @see \App\Http\Controllers\UserController::search
- * @see app/Http/Controllers/UserController.php:231
+ * @see app/Http/Controllers/UserController.php:266
  * @route '/api/users/{repository?}'
  */
 export const search = (args?: { repository?: string | number } | [repository: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -798,7 +517,7 @@ search.definition = {
 
 /**
 * @see \App\Http\Controllers\UserController::search
- * @see app/Http/Controllers/UserController.php:231
+ * @see app/Http/Controllers/UserController.php:266
  * @route '/api/users/{repository?}'
  */
 search.url = (args?: { repository?: string | number } | [repository: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -830,7 +549,7 @@ search.url = (args?: { repository?: string | number } | [repository: string | nu
 
 /**
 * @see \App\Http\Controllers\UserController::search
- * @see app/Http/Controllers/UserController.php:231
+ * @see app/Http/Controllers/UserController.php:266
  * @route '/api/users/{repository?}'
  */
 search.get = (args?: { repository?: string | number } | [repository: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -839,49 +558,13 @@ search.get = (args?: { repository?: string | number } | [repository: string | nu
 })
 /**
 * @see \App\Http\Controllers\UserController::search
- * @see app/Http/Controllers/UserController.php:231
+ * @see app/Http/Controllers/UserController.php:266
  * @route '/api/users/{repository?}'
  */
 search.head = (args?: { repository?: string | number } | [repository: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: search.url(args, options),
     method: 'head',
 })
-
-    /**
-* @see \App\Http\Controllers\UserController::search
- * @see app/Http/Controllers/UserController.php:231
- * @route '/api/users/{repository?}'
- */
-    const searchForm = (args?: { repository?: string | number } | [repository: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: search.url(args, options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\UserController::search
- * @see app/Http/Controllers/UserController.php:231
- * @route '/api/users/{repository?}'
- */
-        searchForm.get = (args?: { repository?: string | number } | [repository: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: search.url(args, options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\UserController::search
- * @see app/Http/Controllers/UserController.php:231
- * @route '/api/users/{repository?}'
- */
-        searchForm.head = (args?: { repository?: string | number } | [repository: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: search.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    search.form = searchForm
 const UserController = { index, store, show, update, destroy, updateRole, toggleActive, toggleCanBeAdvisor, sendPasswordLink, search }
 
 export default UserController

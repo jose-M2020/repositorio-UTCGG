@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\BusinessAdvisorController::store
  * @see app/Http/Controllers/BusinessAdvisorController.php:125
@@ -56,28 +56,6 @@ store.post = (args: { business_advisor: number | { id: number } } | [business_ad
     url: store.url(args, options),
     method: 'post',
 })
-
-    /**
-* @see \App\Http\Controllers\BusinessAdvisorController::store
- * @see app/Http/Controllers/BusinessAdvisorController.php:125
- * @route '/business-advisors/{business_advisor}/affiliations'
- */
-    const storeForm = (args: { business_advisor: number | { id: number } } | [business_advisor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: store.url(args, options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\BusinessAdvisorController::store
- * @see app/Http/Controllers/BusinessAdvisorController.php:125
- * @route '/business-advisors/{business_advisor}/affiliations'
- */
-        storeForm.post = (args: { business_advisor: number | { id: number } } | [business_advisor: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: store.url(args, options),
-            method: 'post',
-        })
-    
-    store.form = storeForm
 const affiliations = {
     store: Object.assign(store, store),
 }

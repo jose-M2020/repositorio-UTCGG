@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\BusinessAdvisorPrivacyRequestController::index
  * @see app/Http/Controllers/BusinessAdvisorPrivacyRequestController.php:19
@@ -42,41 +42,6 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
-    /**
-* @see \App\Http\Controllers\BusinessAdvisorPrivacyRequestController::index
- * @see app/Http/Controllers/BusinessAdvisorPrivacyRequestController.php:19
- * @route '/business-advisors/privacy-requests'
- */
-    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: index.url(options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\BusinessAdvisorPrivacyRequestController::index
- * @see app/Http/Controllers/BusinessAdvisorPrivacyRequestController.php:19
- * @route '/business-advisors/privacy-requests'
- */
-        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url(options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\BusinessAdvisorPrivacyRequestController::index
- * @see app/Http/Controllers/BusinessAdvisorPrivacyRequestController.php:19
- * @route '/business-advisors/privacy-requests'
- */
-        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    index.form = indexForm
 /**
 * @see \App\Http\Controllers\BusinessAdvisorPrivacyRequestController::store
  * @see app/Http/Controllers/BusinessAdvisorPrivacyRequestController.php:53
@@ -111,27 +76,6 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
-    /**
-* @see \App\Http\Controllers\BusinessAdvisorPrivacyRequestController::store
- * @see app/Http/Controllers/BusinessAdvisorPrivacyRequestController.php:53
- * @route '/business-advisors/privacy-requests'
- */
-    const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: store.url(options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\BusinessAdvisorPrivacyRequestController::store
- * @see app/Http/Controllers/BusinessAdvisorPrivacyRequestController.php:53
- * @route '/business-advisors/privacy-requests'
- */
-        storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: store.url(options),
-            method: 'post',
-        })
-    
-    store.form = storeForm
 /**
 * @see \App\Http\Controllers\BusinessAdvisorPrivacyRequestController::resolve
  * @see app/Http/Controllers/BusinessAdvisorPrivacyRequestController.php:88
@@ -190,27 +134,6 @@ resolve.post = (args: { privacy_request: number | { id: number } } | [privacy_re
     method: 'post',
 })
 
-    /**
-* @see \App\Http\Controllers\BusinessAdvisorPrivacyRequestController::resolve
- * @see app/Http/Controllers/BusinessAdvisorPrivacyRequestController.php:88
- * @route '/business-advisors/privacy-requests/{privacy_request}/resolve'
- */
-    const resolveForm = (args: { privacy_request: number | { id: number } } | [privacy_request: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: resolve.url(args, options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\BusinessAdvisorPrivacyRequestController::resolve
- * @see app/Http/Controllers/BusinessAdvisorPrivacyRequestController.php:88
- * @route '/business-advisors/privacy-requests/{privacy_request}/resolve'
- */
-        resolveForm.post = (args: { privacy_request: number | { id: number } } | [privacy_request: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: resolve.url(args, options),
-            method: 'post',
-        })
-    
-    resolve.form = resolveForm
 /**
 * @see \App\Http\Controllers\BusinessAdvisorPrivacyRequestController::reject
  * @see app/Http/Controllers/BusinessAdvisorPrivacyRequestController.php:110
@@ -268,28 +191,6 @@ reject.post = (args: { privacy_request: number | { id: number } } | [privacy_req
     url: reject.url(args, options),
     method: 'post',
 })
-
-    /**
-* @see \App\Http\Controllers\BusinessAdvisorPrivacyRequestController::reject
- * @see app/Http/Controllers/BusinessAdvisorPrivacyRequestController.php:110
- * @route '/business-advisors/privacy-requests/{privacy_request}/reject'
- */
-    const rejectForm = (args: { privacy_request: number | { id: number } } | [privacy_request: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: reject.url(args, options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\BusinessAdvisorPrivacyRequestController::reject
- * @see app/Http/Controllers/BusinessAdvisorPrivacyRequestController.php:110
- * @route '/business-advisors/privacy-requests/{privacy_request}/reject'
- */
-        rejectForm.post = (args: { privacy_request: number | { id: number } } | [privacy_request: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: reject.url(args, options),
-            method: 'post',
-        })
-    
-    reject.form = rejectForm
 const BusinessAdvisorPrivacyRequestController = { index, store, resolve, reject }
 
 export default BusinessAdvisorPrivacyRequestController

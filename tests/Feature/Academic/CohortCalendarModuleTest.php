@@ -1,0 +1,236 @@
+<?php
+
+namespace Tests\Feature\Academic;
+
+use App\Enums\AcademicStatus;
+use App\Enums\ProjectPeriodStatus;
+use App\Enums\StudentTermChangeReason;
+use App\Models\AcademicPeriod;
+use App\Models\Curriculum;
+use App\Models\ProjectPeriod;
+use App\Models\ProjectType;
+use App\Models\StudentProfile;
+use App\Models\User;
+use App\Services\Academic\AdvanceCohortTermService;
+use App\Services\Academic\GenerateProjectPeriodsService;
+use App\Services\Academic\ImportStudentTermsService;
+use App\Services\Academic\TermProjection;
+use Database\Seeders\DevelopmentCurriculumSeeder;
+use Database\Seeders\PermissionsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Tests\TestCase;
+
+class CohortCalendarModuleTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedDomainLookups();
+        $this->seed(PermissionsSeeder::class);
+        $this->seed(DevelopmentCurriculumSeeder::class);
+
+        Curriculum::query()
+            ->where('name', 'Plan ejemplo 2022')
+            ->update(['applies_from' => '2018-01-01']);
+    }
+
+    public function test_projection_targets_requirement_sequence_with_anchor(): void
+    {
+        $anchor = AcademicPeriod::factory()->forSlot(2020, 1, 10)->create();
+        $targetPeriod = AcademicPeriod::factory()->forSlot(2021, 2, 13)->create();
+        $integrative = ProjectType::query()->where('code', 'integrative')->firstOrFail();
+
+        $profile = $this->seedRegisteredStudent($anchor, 3, '2024001');
+
+        $projection = app(TermProjection::class);
+        $eligible = $projection->eligibleStudentsForProjectPeriod($targetPeriod, $integrative, [$profile->career_id]);
+
+        $this->assertCount(1, $eligible);
+        $this->assertFalse($eligible->first()['confirmed']);
+        $this->assertSame(13, $projection->targetSequence($profile, 6));
+    }
+
+    public function test_advance_cohort_preview_and_confirm_with_stage_boundary(): void
+    {
+        $entry = AcademicPeriod::factory()->forSlot(2018, 3, 1)->create();
+        $destination = AcademicPeriod::factory()->forSlot(2020, 3, 2)->create();
+        $profile = $this->seedRegisteredStudent($entry, 6, '2024002');
+
+        $service = app(AdvanceCohortTermService::class);
+        $director = User::factory()->create();
+        $director->assignRole('director');
+
+        $preview = $service->run($director, [
+            'destination_academic_period_id' => $destination->id,
+            'mode' => AdvanceCohortTermService::MODE_ADVANCE,
+            'career_ids' => [$profile->career_id],
+            'stage_boundary_decisions' => [],
+        ], preview: true);
+
+        $this->assertTrue($preview['preview']);
+        $boundaryRow = collect($preview['rows'])->firstWhere('student_profile_id', $profile->id);
+        $this->assertNotNull($boundaryRow);
+        $this->assertTrue($boundaryRow['at_stage_boundary']);
+
+        $graduatePreview = $service->run($director, [
+            'destination_academic_period_id' => $destination->id,
+            'mode' => AdvanceCohortTermService::MODE_ADVANCE,
+            'career_ids' => [$profile->career_id],
+            'stage_boundary_decisions' => [
+                $profile->id => AdvanceCohortTermService::BOUNDARY_GRADUATE_STAGE,
+            ],
+        ], preview: false);
+
+        $this->assertSame(1, $graduatePreview['processed']);
+        $profile->refresh();
+        $this->assertSame(AcademicStatus::Graduated, $profile->academic_status);
+
+        $active = $this->seedRegisteredStudent($entry, 3, '2024003');
+        $confirmPreview = $service->run($director, [
+            'destination_academic_period_id' => $destination->id,
+            'mode' => AdvanceCohortTermService::MODE_CONFIRM,
+            'career_ids' => [$active->career_id],
+        ], preview: true);
+
+        $this->assertGreaterThanOrEqual(1, count($confirmPreview['rows']));
+
+        $confirmApplied = $service->run($director, [
+            'destination_academic_period_id' => $destination->id,
+            'mode' => AdvanceCohortTermService::MODE_CONFIRM,
+            'career_ids' => [$active->career_id],
+        ], preview: false);
+
+        $this->assertSame(1, $confirmApplied['processed']);
+        $active->refresh();
+        $this->assertSame($destination->id, $active->term_academic_period_id);
+        $this->assertDatabaseHas('student_term_changes', [
+            'student_profile_id' => $active->id,
+            'reason' => StudentTermChangeReason::Confirm->value,
+        ]);
+    }
+
+    public function test_generate_project_periods_is_idempotent_and_skips_special_project(): void
+    {
+        $period = AcademicPeriod::factory()->forSlot(2020, 1, 10)->create();
+        $this->seedRegisteredStudent($period, 6, '2024004');
+
+        $service = app(GenerateProjectPeriodsService::class);
+        $first = $service->generateForAcademicPeriod($period);
+        $second = $service->generateForAcademicPeriod($period);
+
+        $this->assertNotEmpty($first['created']);
+        $this->assertNotEmpty($second['existing']);
+        $this->assertEmpty($second['created']);
+
+        $specialId = ProjectType::query()->where('code', 'special_project')->value('id');
+        $this->assertDatabaseMissing('project_periods', [
+            'academic_period_id' => $period->id,
+            'project_type_id' => $specialId,
+        ]);
+
+        $integrativeId = ProjectType::query()->where('code', 'integrative')->value('id');
+        $this->assertDatabaseHas('project_periods', [
+            'academic_period_id' => $period->id,
+            'project_type_id' => $integrativeId,
+            'status' => ProjectPeriodStatus::Draft->value,
+        ]);
+    }
+
+    public function test_import_csv_accepts_valid_rows_and_rejects_graduated(): void
+    {
+        $period = AcademicPeriod::factory()->forSlot(2022, 1, 20)->create();
+        $profile = $this->seedRegisteredStudent($period, 2, '2024005');
+
+        $csv = "student_number,current_term,academic_period_code\n".
+            "2024005,3,{$period->code}\n".
+            "9999999,1,{$period->code}\n";
+
+        $service = app(ImportStudentTermsService::class);
+        $rows = $service->parseCsv($csv);
+        $preview = $service->run(User::factory()->create(), $rows, preview: true);
+
+        $this->assertSame(1, $preview['accepted']);
+        $this->assertCount(1, $preview['rejected']);
+
+        $graduated = $this->seedRegisteredStudent($period, 4, '2024999');
+        $graduated->update(['academic_status' => AcademicStatus::Graduated]);
+
+        $csvGraduated = "student_number,current_term,academic_period_code,academic_status\n".
+            "2024999,5,{$period->code},graduated\n";
+
+        $rowsGraduated = $service->parseCsv($csvGraduated);
+        $rejected = $service->run(User::factory()->create(), $rowsGraduated, preview: true);
+        $this->assertSame(0, $rejected['accepted']);
+        $this->assertNotEmpty($rejected['rejected']);
+    }
+
+    public function test_calendar_vista_a_endpoint_returns_cells(): void
+    {
+        $director = User::factory()->create();
+        $director->assignRole('director');
+
+        $from = AcademicPeriod::factory()->forSlot(2020, 1, 10)->create();
+        AcademicPeriod::factory()->forSlot(2020, 2, 11)->create();
+        $this->seedRegisteredStudent($from, 6, '2024010');
+
+        $response = $this->actingAs($director)->getJson(route('academic.calendar.institutional-timeline', [
+            'from_sequence' => 10,
+            'to_sequence' => 11,
+        ]));
+
+        $response->assertOk();
+        $response->assertJsonStructure(['cells', 'periods', 'careers', 'students_without_anchor']);
+        $this->assertNotEmpty($response->json('cells'));
+    }
+
+    public function test_http_cohort_advance_requires_permission(): void
+    {
+        $student = User::factory()->create();
+        $student->assignRole('student');
+
+        $this->actingAs($student)
+            ->get(route('academic.cohort-advance.index'))
+            ->assertForbidden();
+    }
+
+    public function test_http_term_import_preview_with_csv(): void
+    {
+        $director = User::factory()->create();
+        $director->assignRole('director');
+
+        $period = AcademicPeriod::factory()->forSlot(2023, 1, 25)->create();
+        $this->seedRegisteredStudent($period, 1, '2024020');
+
+        $csv = "student_number,current_term,academic_period_code\n2024020,2,{$period->code}";
+        $file = UploadedFile::fake()->createWithContent('terms.csv', $csv);
+
+        $this->actingAs($director)
+            ->postJson(route('academic.term-import.preview'), ['file' => $file])
+            ->assertOk()
+            ->assertJsonPath('accepted', 1);
+    }
+
+    private function seedRegisteredStudent(AcademicPeriod $entry, int $term, string $studentNumber): StudentProfile
+    {
+        $user = User::factory()->student()->create();
+        $ticId = $this->careerId('TIC');
+
+        $profile = StudentProfile::query()->create([
+            'user_id' => $user->id,
+            'career_id' => $ticId,
+            'student_number' => $studentNumber,
+            'academic_status' => AcademicStatus::Active,
+        ]);
+
+        app(\App\Services\Academic\StudentLifecycle::class)->registerStudent($profile, null, [
+            'entry_academic_period_id' => $entry->id,
+            'current_term' => $term,
+        ]);
+
+        return $profile->fresh();
+    }
+}

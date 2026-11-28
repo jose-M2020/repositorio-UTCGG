@@ -1,7 +1,7 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::index
- * @see app/Http/Controllers/ProjectPeriodController.php:38
+ * @see app/Http/Controllers/ProjectPeriodController.php:39
  * @route '/project-periods'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::index
- * @see app/Http/Controllers/ProjectPeriodController.php:38
+ * @see app/Http/Controllers/ProjectPeriodController.php:39
  * @route '/project-periods'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::index
- * @see app/Http/Controllers/ProjectPeriodController.php:38
+ * @see app/Http/Controllers/ProjectPeriodController.php:39
  * @route '/project-periods'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::index
- * @see app/Http/Controllers/ProjectPeriodController.php:38
+ * @see app/Http/Controllers/ProjectPeriodController.php:39
  * @route '/project-periods'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -42,44 +42,9 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
-    /**
-* @see \App\Http\Controllers\ProjectPeriodController::index
- * @see app/Http/Controllers/ProjectPeriodController.php:38
- * @route '/project-periods'
- */
-    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: index.url(options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\ProjectPeriodController::index
- * @see app/Http/Controllers/ProjectPeriodController.php:38
- * @route '/project-periods'
- */
-        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url(options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\ProjectPeriodController::index
- * @see app/Http/Controllers/ProjectPeriodController.php:38
- * @route '/project-periods'
- */
-        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    index.form = indexForm
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::store
- * @see app/Http/Controllers/ProjectPeriodController.php:139
+ * @see app/Http/Controllers/ProjectPeriodController.php:147
  * @route '/project-periods'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +59,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::store
- * @see app/Http/Controllers/ProjectPeriodController.php:139
+ * @see app/Http/Controllers/ProjectPeriodController.php:147
  * @route '/project-periods'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -103,7 +68,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::store
- * @see app/Http/Controllers/ProjectPeriodController.php:139
+ * @see app/Http/Controllers/ProjectPeriodController.php:147
  * @route '/project-periods'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -111,30 +76,9 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
-    /**
-* @see \App\Http\Controllers\ProjectPeriodController::store
- * @see app/Http/Controllers/ProjectPeriodController.php:139
- * @route '/project-periods'
- */
-    const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: store.url(options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\ProjectPeriodController::store
- * @see app/Http/Controllers/ProjectPeriodController.php:139
- * @route '/project-periods'
- */
-        storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: store.url(options),
-            method: 'post',
-        })
-    
-    store.form = storeForm
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::show
- * @see app/Http/Controllers/ProjectPeriodController.php:66
+ * @see app/Http/Controllers/ProjectPeriodController.php:68
  * @route '/project-periods/{project_period}'
  */
 export const show = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -149,7 +93,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::show
- * @see app/Http/Controllers/ProjectPeriodController.php:66
+ * @see app/Http/Controllers/ProjectPeriodController.php:68
  * @route '/project-periods/{project_period}'
  */
 show.url = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -182,7 +126,7 @@ show.url = (args: { project_period: number | { id: number } } | [project_period:
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::show
- * @see app/Http/Controllers/ProjectPeriodController.php:66
+ * @see app/Http/Controllers/ProjectPeriodController.php:68
  * @route '/project-periods/{project_period}'
  */
 show.get = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -191,7 +135,7 @@ show.get = (args: { project_period: number | { id: number } } | [project_period:
 })
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::show
- * @see app/Http/Controllers/ProjectPeriodController.php:66
+ * @see app/Http/Controllers/ProjectPeriodController.php:68
  * @route '/project-periods/{project_period}'
  */
 show.head = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -199,44 +143,9 @@ show.head = (args: { project_period: number | { id: number } } | [project_period
     method: 'head',
 })
 
-    /**
-* @see \App\Http\Controllers\ProjectPeriodController::show
- * @see app/Http/Controllers/ProjectPeriodController.php:66
- * @route '/project-periods/{project_period}'
- */
-    const showForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: show.url(args, options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\ProjectPeriodController::show
- * @see app/Http/Controllers/ProjectPeriodController.php:66
- * @route '/project-periods/{project_period}'
- */
-        showForm.get = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: show.url(args, options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\ProjectPeriodController::show
- * @see app/Http/Controllers/ProjectPeriodController.php:66
- * @route '/project-periods/{project_period}'
- */
-        showForm.head = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: show.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    show.form = showForm
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::update
- * @see app/Http/Controllers/ProjectPeriodController.php:158
+ * @see app/Http/Controllers/ProjectPeriodController.php:169
  * @route '/project-periods/{project_period}'
  */
 export const update = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -251,7 +160,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::update
- * @see app/Http/Controllers/ProjectPeriodController.php:158
+ * @see app/Http/Controllers/ProjectPeriodController.php:169
  * @route '/project-periods/{project_period}'
  */
 update.url = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -284,7 +193,7 @@ update.url = (args: { project_period: number | { id: number } } | [project_perio
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::update
- * @see app/Http/Controllers/ProjectPeriodController.php:158
+ * @see app/Http/Controllers/ProjectPeriodController.php:169
  * @route '/project-periods/{project_period}'
  */
 update.put = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -293,7 +202,7 @@ update.put = (args: { project_period: number | { id: number } } | [project_perio
 })
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::update
- * @see app/Http/Controllers/ProjectPeriodController.php:158
+ * @see app/Http/Controllers/ProjectPeriodController.php:169
  * @route '/project-periods/{project_period}'
  */
 update.patch = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -301,54 +210,9 @@ update.patch = (args: { project_period: number | { id: number } } | [project_per
     method: 'patch',
 })
 
-    /**
-* @see \App\Http\Controllers\ProjectPeriodController::update
- * @see app/Http/Controllers/ProjectPeriodController.php:158
- * @route '/project-periods/{project_period}'
- */
-    const updateForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: update.url(args, {
-                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                        _method: 'PUT',
-                        ...(options?.query ?? options?.mergeQuery ?? {}),
-                    }
-                }),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\ProjectPeriodController::update
- * @see app/Http/Controllers/ProjectPeriodController.php:158
- * @route '/project-periods/{project_period}'
- */
-        updateForm.put = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: update.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'PUT',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'post',
-        })
-            /**
-* @see \App\Http\Controllers\ProjectPeriodController::update
- * @see app/Http/Controllers/ProjectPeriodController.php:158
- * @route '/project-periods/{project_period}'
- */
-        updateForm.patch = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: update.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'PATCH',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'post',
-        })
-    
-    update.form = updateForm
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::destroy
- * @see app/Http/Controllers/ProjectPeriodController.php:194
+ * @see app/Http/Controllers/ProjectPeriodController.php:208
  * @route '/project-periods/{project_period}'
  */
 export const destroy = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -363,7 +227,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::destroy
- * @see app/Http/Controllers/ProjectPeriodController.php:194
+ * @see app/Http/Controllers/ProjectPeriodController.php:208
  * @route '/project-periods/{project_period}'
  */
 destroy.url = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -396,7 +260,7 @@ destroy.url = (args: { project_period: number | { id: number } } | [project_peri
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::destroy
- * @see app/Http/Controllers/ProjectPeriodController.php:194
+ * @see app/Http/Controllers/ProjectPeriodController.php:208
  * @route '/project-periods/{project_period}'
  */
 destroy.delete = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -404,40 +268,9 @@ destroy.delete = (args: { project_period: number | { id: number } } | [project_p
     method: 'delete',
 })
 
-    /**
-* @see \App\Http\Controllers\ProjectPeriodController::destroy
- * @see app/Http/Controllers/ProjectPeriodController.php:194
- * @route '/project-periods/{project_period}'
- */
-    const destroyForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: destroy.url(args, {
-                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                        _method: 'DELETE',
-                        ...(options?.query ?? options?.mergeQuery ?? {}),
-                    }
-                }),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\ProjectPeriodController::destroy
- * @see app/Http/Controllers/ProjectPeriodController.php:194
- * @route '/project-periods/{project_period}'
- */
-        destroyForm.delete = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: destroy.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'DELETE',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'post',
-        })
-    
-    destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::open
- * @see app/Http/Controllers/ProjectPeriodController.php:174
+ * @see app/Http/Controllers/ProjectPeriodController.php:188
  * @route '/project-periods/{project_period}/open'
  */
 export const open = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -452,7 +285,7 @@ open.definition = {
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::open
- * @see app/Http/Controllers/ProjectPeriodController.php:174
+ * @see app/Http/Controllers/ProjectPeriodController.php:188
  * @route '/project-periods/{project_period}/open'
  */
 open.url = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -485,7 +318,7 @@ open.url = (args: { project_period: number | { id: number } } | [project_period:
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::open
- * @see app/Http/Controllers/ProjectPeriodController.php:174
+ * @see app/Http/Controllers/ProjectPeriodController.php:188
  * @route '/project-periods/{project_period}/open'
  */
 open.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -493,30 +326,9 @@ open.post = (args: { project_period: number | { id: number } } | [project_period
     method: 'post',
 })
 
-    /**
-* @see \App\Http\Controllers\ProjectPeriodController::open
- * @see app/Http/Controllers/ProjectPeriodController.php:174
- * @route '/project-periods/{project_period}/open'
- */
-    const openForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: open.url(args, options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\ProjectPeriodController::open
- * @see app/Http/Controllers/ProjectPeriodController.php:174
- * @route '/project-periods/{project_period}/open'
- */
-        openForm.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: open.url(args, options),
-            method: 'post',
-        })
-    
-    open.form = openForm
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::close
- * @see app/Http/Controllers/ProjectPeriodController.php:187
+ * @see app/Http/Controllers/ProjectPeriodController.php:201
  * @route '/project-periods/{project_period}/close'
  */
 export const close = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -531,7 +343,7 @@ close.definition = {
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::close
- * @see app/Http/Controllers/ProjectPeriodController.php:187
+ * @see app/Http/Controllers/ProjectPeriodController.php:201
  * @route '/project-periods/{project_period}/close'
  */
 close.url = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -564,7 +376,7 @@ close.url = (args: { project_period: number | { id: number } } | [project_period
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::close
- * @see app/Http/Controllers/ProjectPeriodController.php:187
+ * @see app/Http/Controllers/ProjectPeriodController.php:201
  * @route '/project-periods/{project_period}/close'
  */
 close.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -572,30 +384,9 @@ close.post = (args: { project_period: number | { id: number } } | [project_perio
     method: 'post',
 })
 
-    /**
-* @see \App\Http\Controllers\ProjectPeriodController::close
- * @see app/Http/Controllers/ProjectPeriodController.php:187
- * @route '/project-periods/{project_period}/close'
- */
-    const closeForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: close.url(args, options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\ProjectPeriodController::close
- * @see app/Http/Controllers/ProjectPeriodController.php:187
- * @route '/project-periods/{project_period}/close'
- */
-        closeForm.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: close.url(args, options),
-            method: 'post',
-        })
-    
-    close.form = closeForm
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::proposeDistribution
- * @see app/Http/Controllers/ProjectPeriodController.php:209
+ * @see app/Http/Controllers/ProjectPeriodController.php:223
  * @route '/project-periods/{project_period}/distribute/propose'
  */
 export const proposeDistribution = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -610,7 +401,7 @@ proposeDistribution.definition = {
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::proposeDistribution
- * @see app/Http/Controllers/ProjectPeriodController.php:209
+ * @see app/Http/Controllers/ProjectPeriodController.php:223
  * @route '/project-periods/{project_period}/distribute/propose'
  */
 proposeDistribution.url = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -643,35 +434,13 @@ proposeDistribution.url = (args: { project_period: number | { id: number } } | [
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::proposeDistribution
- * @see app/Http/Controllers/ProjectPeriodController.php:209
+ * @see app/Http/Controllers/ProjectPeriodController.php:223
  * @route '/project-periods/{project_period}/distribute/propose'
  */
 proposeDistribution.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: proposeDistribution.url(args, options),
     method: 'post',
 })
-
-    /**
-* @see \App\Http\Controllers\ProjectPeriodController::proposeDistribution
- * @see app/Http/Controllers/ProjectPeriodController.php:209
- * @route '/project-periods/{project_period}/distribute/propose'
- */
-    const proposeDistributionForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: proposeDistribution.url(args, options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\ProjectPeriodController::proposeDistribution
- * @see app/Http/Controllers/ProjectPeriodController.php:209
- * @route '/project-periods/{project_period}/distribute/propose'
- */
-        proposeDistributionForm.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: proposeDistribution.url(args, options),
-            method: 'post',
-        })
-    
-    proposeDistribution.form = proposeDistributionForm
 const ProjectPeriodController = { index, store, show, update, destroy, open, close, proposeDistribution }
 
 export default ProjectPeriodController

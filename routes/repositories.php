@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\RepositoryAdvisorController;
+use App\Http\Controllers\RepositoryCareerController;
 use App\Http\Controllers\RepositoryController;
 use App\Http\Controllers\RepositoryMemberController;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +45,11 @@ Route::middleware('auth')->group(function (): void {
 
         Route::delete('/repositories/{repository}/members/{user}', [RepositoryMemberController::class, 'destroy'])
             ->name('repositories.members.destroy');
+
+        Route::post('/repositories/{repository}/careers', [RepositoryCareerController::class, 'store'])
+            ->name('repositories.careers.store');
+        Route::delete('/repositories/{repository}/careers/{repository_career}', [RepositoryCareerController::class, 'destroy'])
+            ->name('repositories.careers.destroy');
 
         Route::get('/repositories/{repository}/files/upload', [FileController::class, 'create'])
             ->name('files.create');

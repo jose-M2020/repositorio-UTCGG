@@ -10,6 +10,7 @@ Route::get('/aviso-de-privacidad', PrivacyNoticeController::class)->name('privac
 
 require __DIR__.'/users.php';
 require __DIR__.'/catalogs.php';
+require __DIR__.'/academic.php';
 require __DIR__.'/project-periods.php';
 require __DIR__.'/business-advisors.php';
 require __DIR__.'/repositories.php';

@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountSettingsController::profile
  * @see app/Http/Controllers/AccountSettingsController.php:34
@@ -32,38 +32,6 @@ profile.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: profile.url(options),
     method: 'patch',
 })
-
-    /**
-* @see \App\Http\Controllers\AccountSettingsController::profile
- * @see app/Http/Controllers/AccountSettingsController.php:34
- * @route '/account/settings/profile'
- */
-    const profileForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: profile.url({
-                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                        _method: 'PATCH',
-                        ...(options?.query ?? options?.mergeQuery ?? {}),
-                    }
-                }),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\AccountSettingsController::profile
- * @see app/Http/Controllers/AccountSettingsController.php:34
- * @route '/account/settings/profile'
- */
-        profileForm.patch = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: profile.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'PATCH',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'post',
-        })
-    
-    profile.form = profileForm
 const settings = {
     profile: Object.assign(profile, profile),
 }

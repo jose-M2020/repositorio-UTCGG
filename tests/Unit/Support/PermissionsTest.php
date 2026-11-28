@@ -52,5 +52,7 @@ class PermissionsTest extends TestCase
         $this->assertContains(Permissions::ROLES_INDEX, $names);
         $this->assertContains(Permissions::USERS_TOGGLE_ACTIVE, $names);
         $this->assertContains(Permissions::CAREERS_TOGGLE_ACTIVE, $names);
+        $this->assertContains(Permissions::ACADEMIC_PERIODS_MANAGE, $names);
+        $this->assertContains(Permissions::CURRICULA_MANAGE, $names);
     }
 }

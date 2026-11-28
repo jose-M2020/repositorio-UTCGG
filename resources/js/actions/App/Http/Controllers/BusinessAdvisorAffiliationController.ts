@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\BusinessAdvisorAffiliationController::verify
  * @see app/Http/Controllers/BusinessAdvisorAffiliationController.php:12
@@ -57,27 +57,6 @@ verify.post = (args: { business_advisor_affiliation: number | { id: number } } |
     method: 'post',
 })
 
-    /**
-* @see \App\Http\Controllers\BusinessAdvisorAffiliationController::verify
- * @see app/Http/Controllers/BusinessAdvisorAffiliationController.php:12
- * @route '/business-advisor-affiliations/{business_advisor_affiliation}/verify'
- */
-    const verifyForm = (args: { business_advisor_affiliation: number | { id: number } } | [business_advisor_affiliation: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: verify.url(args, options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\BusinessAdvisorAffiliationController::verify
- * @see app/Http/Controllers/BusinessAdvisorAffiliationController.php:12
- * @route '/business-advisor-affiliations/{business_advisor_affiliation}/verify'
- */
-        verifyForm.post = (args: { business_advisor_affiliation: number | { id: number } } | [business_advisor_affiliation: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: verify.url(args, options),
-            method: 'post',
-        })
-    
-    verify.form = verifyForm
 /**
 * @see \App\Http\Controllers\BusinessAdvisorAffiliationController::reject
  * @see app/Http/Controllers/BusinessAdvisorAffiliationController.php:23
@@ -135,28 +114,6 @@ reject.post = (args: { business_advisor_affiliation: number | { id: number } } |
     url: reject.url(args, options),
     method: 'post',
 })
-
-    /**
-* @see \App\Http\Controllers\BusinessAdvisorAffiliationController::reject
- * @see app/Http/Controllers/BusinessAdvisorAffiliationController.php:23
- * @route '/business-advisor-affiliations/{business_advisor_affiliation}/reject'
- */
-    const rejectForm = (args: { business_advisor_affiliation: number | { id: number } } | [business_advisor_affiliation: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: reject.url(args, options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\BusinessAdvisorAffiliationController::reject
- * @see app/Http/Controllers/BusinessAdvisorAffiliationController.php:23
- * @route '/business-advisor-affiliations/{business_advisor_affiliation}/reject'
- */
-        rejectForm.post = (args: { business_advisor_affiliation: number | { id: number } } | [business_advisor_affiliation: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: reject.url(args, options),
-            method: 'post',
-        })
-    
-    reject.form = rejectForm
 const BusinessAdvisorAffiliationController = { verify, reject }
 
 export default BusinessAdvisorAffiliationController

@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\BusinessAdvisorExportController::__invoke
  * @see app/Http/Controllers/BusinessAdvisorExportController.php:12
@@ -41,40 +41,4 @@ BusinessAdvisorExportController.head = (options?: RouteQueryOptions): RouteDefin
     url: BusinessAdvisorExportController.url(options),
     method: 'head',
 })
-
-    /**
-* @see \App\Http\Controllers\BusinessAdvisorExportController::__invoke
- * @see app/Http/Controllers/BusinessAdvisorExportController.php:12
- * @route '/business-advisors/export'
- */
-    const BusinessAdvisorExportControllerForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: BusinessAdvisorExportController.url(options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\BusinessAdvisorExportController::__invoke
- * @see app/Http/Controllers/BusinessAdvisorExportController.php:12
- * @route '/business-advisors/export'
- */
-        BusinessAdvisorExportControllerForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: BusinessAdvisorExportController.url(options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\BusinessAdvisorExportController::__invoke
- * @see app/Http/Controllers/BusinessAdvisorExportController.php:12
- * @route '/business-advisors/export'
- */
-        BusinessAdvisorExportControllerForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: BusinessAdvisorExportController.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    BusinessAdvisorExportController.form = BusinessAdvisorExportControllerForm
 export default BusinessAdvisorExportController

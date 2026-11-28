@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\BusinessAdvisorConfirmationController::__invoke
  * @see app/Http/Controllers/BusinessAdvisorConfirmationController.php:13
@@ -65,40 +65,4 @@ BusinessAdvisorConfirmationController.head = (args: { pivot: number | { id: numb
     url: BusinessAdvisorConfirmationController.url(args, options),
     method: 'head',
 })
-
-    /**
-* @see \App\Http\Controllers\BusinessAdvisorConfirmationController::__invoke
- * @see app/Http/Controllers/BusinessAdvisorConfirmationController.php:13
- * @route '/business-advisors/confirm/{pivot}'
- */
-    const BusinessAdvisorConfirmationControllerForm = (args: { pivot: number | { id: number } } | [pivot: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: BusinessAdvisorConfirmationController.url(args, options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\BusinessAdvisorConfirmationController::__invoke
- * @see app/Http/Controllers/BusinessAdvisorConfirmationController.php:13
- * @route '/business-advisors/confirm/{pivot}'
- */
-        BusinessAdvisorConfirmationControllerForm.get = (args: { pivot: number | { id: number } } | [pivot: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: BusinessAdvisorConfirmationController.url(args, options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\BusinessAdvisorConfirmationController::__invoke
- * @see app/Http/Controllers/BusinessAdvisorConfirmationController.php:13
- * @route '/business-advisors/confirm/{pivot}'
- */
-        BusinessAdvisorConfirmationControllerForm.head = (args: { pivot: number | { id: number } } | [pivot: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: BusinessAdvisorConfirmationController.url(args, {
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    BusinessAdvisorConfirmationController.form = BusinessAdvisorConfirmationControllerForm
 export default BusinessAdvisorConfirmationController
