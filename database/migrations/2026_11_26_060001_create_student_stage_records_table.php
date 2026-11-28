@@ -28,7 +28,10 @@ return new class extends Migration
             $table->timestamp('titled_at')->nullable();
             $table->timestamps();
 
-            $table->unique(['student_profile_id', 'curriculum_stage_id']);
+            $table->unique(
+                ['student_profile_id', 'curriculum_stage_id'],
+                'ssr_profile_stage_unique',
+            );
             $table->index(['student_profile_id', 'status']);
         });
     }
