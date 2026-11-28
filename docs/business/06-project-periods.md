@@ -34,6 +34,14 @@ Flujo institucional de punta a punta: [flows/academic-advisor-assignment.md](../
 | PER-R6 | Inscripción solo de usuarios académicos con carrera en su perfil. |
 | PER-R7 | Un alumno no puede estar en dos periodos `open` del mismo tipo de proyecto a la vez. |
 | PER-R8 | Crear/actualizar repo con tipo que exige asesor académico requiere `period_id` de periodo `open` del mismo tipo. |
+| PER-R9 | Alta de periodo exige `academic_period_id`; como mucho un periodo por pareja (`academic_period_id`, `project_type_id`). |
+| PER-R10 | `display_name` = `{project_type.name} · {academic_period.name}`; si falta `name` almacenado, se usa ese texto. |
+| PER-R11 | `effective_starts_at` / `effective_ends_at` = `starts_at`/`ends_at` del periodo o, si son null, del periodo escolar enlazado. |
+| PER-R12 | Con `enrollment_opens_at` y `enrollment_closes_at`, el comando `project-periods:sync-status` (diario 00:05) puede pasar `draft`→`open` y `open`→`closed`; no revierte cierres manuales ni periodos sin ventana. |
+| PER-R13 | Inscribir exige `student_profiles.academic_status = active`. |
+| PER-R14 | Si el plan del alumno define el mismo `project_type` en `current_term`, la inscripción guarda `curriculum_requirement_id` y `term_number`. |
+| PER-R15 | Si existe requisito del tipo pero en otro cuatrimestre, o falta requisito con `requires_term`, hace falta `override_reason` (máx. 500). |
+| PER-R16 | Si el tipo no tiene requisito en el plan y `requires_term = false`, la inscripción es libre (sin requisito ni override). |
 
 ## Ciclo de vida
 
@@ -50,7 +58,7 @@ stateDiagram-v2
 
 ### Apertura de periodo
 
-1. Gestor crea periodo en `draft` para un tipo con `requires_academic_advisor`.
+1. Gestor crea periodo en `draft` para un tipo con `requires_academic_advisor`, enlazado a un `academic_period`.
 2. Inscribe al menos un alumno.
 3. Abre el periodo (`open`).
 4. Alumnos crean repositorios ligados al periodo (sin asignación automática de docente).
@@ -67,10 +75,13 @@ stateDiagram-v2
 | PER-06 | Director | Periodo `closed` que ya tiene repositorios ligados; intenta borrarlo | Borrado rechazado | PER-R5 |
 | PER-07 | Director | Periodo `draft` sin repos ni asignaciones de asesores; lo borra | Periodo eliminado | PER-R5 |
 | PER-08 | Gestor | Intenta inscribir a un alumno en un periodo ya `closed` | Inscripción rechazada | PER-R4 |
+| PER-09 | Director | Alumno activo en cua. 6 con requisito de integradora en cua. 6; inscribe en periodo integradora | Fila participante con `curriculum_requirement_id` y sin `override_reason` | PER-R14 |
+| PER-10 | Director | Mismo alumno en cua. 5 (requisito en cua. 6) sin motivo de excepción | Inscripción rechazada | PER-R15 |
+| PER-11 | Director | Alumno con `academic_status != active` | Inscripción rechazada | PER-R13 |
 
 ## Referencias
 
-- Código: `app/Http/Controllers/ProjectPeriodController.php`
+- Código: `app/Http/Controllers/ProjectPeriodController.php`, `PeriodEnrollmentService`, `PlanEnrollmentResolver`, `academic:backfill-project-periods`, `project-periods:sync-status`
 - Tablas: `project_periods`, `project_period_participants` ([database-schema](../technical/database-schema.md))
 - Permisos: `project_periods.*`
 - Relacionados: [04-catalogs.md](04-catalogs.md), [05-repositories.md](05-repositories.md), [07-academic-advisors.md](07-academic-advisors.md)

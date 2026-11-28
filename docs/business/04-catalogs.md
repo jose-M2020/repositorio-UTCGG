@@ -43,7 +43,7 @@ CRUD de estos catálogos: en la práctica **admin-only** (permisos no van en def
 | `requires_academic_advisor` | Exige periodo abierto al crear/actualizar; habilita periodos |
 | `requires_business_advisor` | Exige organización (asesor + empresa) |
 | `is_team_project` | Demanda de cobertura = repositorios |
-| `requires_term` | Almacenado; poco enforcement |
+| `requires_term` | Flag "se rige por el plan": inscripción fuera de plan exige motivo (enforcement en módulos de inscripción) |
 | `requires_internship_flow` | Almacenado; poco enforcement |
 
 ## Escenarios

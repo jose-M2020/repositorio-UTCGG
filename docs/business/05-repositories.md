@@ -34,6 +34,11 @@ No cubre detalle de organización BA: ver [08-business-advisors-and-companies.md
 | REP-R11 | Periodo nuevo debe ser del tipo correcto y estar abierto (o mantener el actual). |
 | REP-R12 | Sync de organización en **update** solo si el request trae `company` o `business_advisor`; create no sincroniza organización. |
 | REP-R13 | Si el update dispara sync de BA, attach usa `send_confirmation = false`. Agregar miembros en settings solo permite alumnos. |
+| REP-R14 | Con `project_period_id`, `academic_period_id` debe coincidir con el del periodo de proyecto (asignación/validación al guardar). |
+| REP-R15 | Al crear con periodo, copia `curriculum_requirement_id` y `term_number` del participante del creador, si existe. |
+| REP-R16 | Si `curriculum_requirement_id` está presente, debe pertenecer a un plan de la carrera principal del repositorio. |
+| REP-R17 | `education_level_id` en alta con periodo: nivel de la etapa del requisito si aplica; si no, nivel del alumno registrante. |
+| REP-R18 | `repository_careers` no puede repetir `repositories.career_id`. Colaboradores de otra carrera requieren esa carrera en `repository_careers`. |
 
 ## Flujos
 
@@ -73,10 +78,12 @@ Asesores académicos y empresariales: sección en **gestionar repositorio**, no 
 | REP-09 | Miembro | Intenta cambiar `project_period_id` mientras hay un `repository_advisors` primary activo (`released_at` null) | Cambio de periodo rechazado | REP-R10 |
 | REP-10 | Miembro | Update de visibilidad **sin** claves `company`/`business_advisor` | Solo cambia visibilidad; no toca BA ni empresa | REP-R12 |
 | REP-11 | Miembro | Intenta agregar un docente como colaborador en settings | Validación falla: solo alumnos | REP-R13 |
+| REP-12 | Miembro | Agrega en `repository_careers` la misma carrera que `career_id` del repo | Alta rechazada | REP-R18 |
+| REP-13 | Alumno | Crea repo ligado a periodo tras inscribirse según plan | `academic_period_id` y snapshots de plan alineados al periodo/participante | REP-R14 REP-R15 |
 
 ## Referencias
 
-- Código: `app/Http/Controllers/RepositoryController.php`, `StoreRepositoryRequest`, `UpdateRepositoryRequest`, `RepositoryOrganizationService`
-- Tablas: `repositories`, `repository_user` ([database-schema](../technical/database-schema.md))
+- Código: `app/Http/Controllers/RepositoryController.php`, `RepositoryCareerController`, `RepositoryPlanSnapshotService`, `RepositoryObserver`, `StoreRepositoryRequest`, `UpdateRepositoryRequest`, `RepositoryOrganizationService`
+- Tablas: `repositories`, `repository_careers`, `repository_user` ([database-schema](../technical/database-schema.md))
 - Permisos: `repositories.create`, `repositories.edit`, `repositories.destroy`, `repositories.index`
 - Relacionados: [04-catalogs.md](04-catalogs.md), [06-project-periods.md](06-project-periods.md), [08-business-advisors-and-companies.md](08-business-advisors-and-companies.md), [09-files-and-media.md](09-files-and-media.md)

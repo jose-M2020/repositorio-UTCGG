@@ -62,6 +62,12 @@ flowchart TD
 | repositories.destroy | ✓ | ✓ | ✓ | — |
 | files.* | ✓ | ✓ | ✓ | ✓ |
 | project_periods CRUD | ✓ | index | — | — |
+| academic_periods.manage | ✓ | — | — | — |
+| curricula.manage | ✓ | — | — | — |
+| terms.advance / terms.advance.any | any | advance | — | — |
+| terms.import | ✓ | — | — | — |
+| students.lifecycle / students.lifecycle.any | any | lifecycle | — | — |
+| academic_calendar.view | ✓ | ✓ | ✓ | — |
 | advisors.capacity.manage / override_capacity | ✓ | — | — | — |
 | advisors.assign / distribute | ✓ | ✓ | — | — |
 | business_advisors.search/create/attach/view_contact | ✓ | ✓ | ✓ | ✓ |

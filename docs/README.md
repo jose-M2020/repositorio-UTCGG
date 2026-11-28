@@ -19,8 +19,11 @@ Plantilla de módulo: [_templates/module.md](_templates/module.md).
 | Asesores académicos (cupos, elegibilidad, reparto) | [business/07-academic-advisors.md](business/07-academic-advisors.md) |
 | Empresas y asesores empresariales | [business/08-business-advisors-and-companies.md](business/08-business-advisors-and-companies.md) |
 | Archivos e imágenes | [business/09-files-and-media.md](business/09-files-and-media.md) |
+| Periodos escolares (calendario) | [business/10-academic-periods.md](business/10-academic-periods.md) |
+| Planes de estudio (etapas y requisitos) | [business/11-curricula.md](business/11-curricula.md) |
 | Huecos conocidos / deuda | [business/99-known-gaps.md](business/99-known-gaps.md) |
 | Flujo institucional de asignación académica | [flows/academic-advisor-assignment.md](flows/academic-advisor-assignment.md) |
+| Avance de cohorte, import CSV y calendario | [flows/cohort-advance-and-calendar.md](flows/cohort-advance-and-calendar.md) |
 | Tablas, FKs, enums de BD | [technical/database-schema.md](technical/database-schema.md) |
 
 ## Convención
@@ -35,6 +38,8 @@ Plantilla de módulo: [_templates/module.md](_templates/module.md).
 Usuarios (tipo + rol Spatie + perfil)
     │
 Catálogos (carrera, tipo proyecto, nivel)
+    │
+Periodos escolares (calendario institucional)
     │
 Periodos de proyecto ── inscritos / capacidad asesores
     │

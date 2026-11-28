@@ -39,6 +39,10 @@ No cubre elegibilidad como asesor académico: ver [07-academic-advisors.md](07-a
 | USR-R10 | Docentes: multi-carrera; carreras omitidas en update se cierran (`ends_at`). |
 | USR-R11 | Cambio `academic` → no academic marca estudiante `academic_status = graduated`. |
 | USR-R12 | `teacher_profiles.can_be_advisor` (default `true`) controla elegibilidad como asesor académico y verificación BA como teacher. |
+| USR-R13 | Alta de alumno con periodo de ingreso y plan aplicable ejecuta `StudentLifecycle::registerStudent` (generación, plan, etapa `in_progress`, ancla `term_academic_period_id`). |
+| USR-R14 | `generation` y `education_level_id` del alumno los mantiene el servicio de ciclo de vida; no se editan manualmente en formularios. |
+| USR-R15 | Si `academic_status` ≠ `active`, el cuatrimestre queda congelado (no avanza por cohorte hasta reanudar). |
+| USR-R16 | Acciones de ciclo de vida (egreso de etapa, baja, reanudar) requieren `students.lifecycle` (carreras del gestor) o `students.lifecycle.any`. |
 
 ## Ciclo de vida
 
@@ -81,10 +85,12 @@ sequenceDiagram
 | USR-07 | Director | Actualiza docente omitiendo una de sus dos carreras activas (TIC y ER → solo TIC) | La assignment de ER se cierra con `ends_at`; TIC permanece activa | USR-R10 |
 | USR-08 | Gestor | Cambia `user_type` de un alumno de `academic` a `workforce` | Perfil estudiante queda con `academic_status = graduated`; se crea perfil workforce según el alta | USR-R11 |
 | USR-09 | Director | Alta de docente con `can_be_advisor = false`, o acción “Dejar de ser asesor” sobre un docente activo | `teacher_profiles.can_be_advisor` queda en `false`; no se le pueden asignar proyectos nuevos como asesor | USR-R12 |
+| USR-10 | Director con `students.lifecycle` | Egresa etapa de alumno activo en TIC | `student_stage_records` pasa a `graduated`; `academic_status = graduated`; `current_term` no cambia | USR-R15 |
+| USR-11 | Director | Reanuda alumno egresado de etapa TSU con etapa de ingeniería pendiente | `academic_status = active`; `current_term` = primer cuatrimestre de la siguiente etapa; un solo `in_progress` en `student_stage_records` | USR-R16 |
 
 ## Referencias
 
-- Código: `app/Services/UserProvisioningService.php`, `app/Support/UserRoles.php`
-- Tablas: `users`, `student_profiles`, `teacher_profiles`, `staff_profiles`, `career_assignments` ([database-schema](../technical/database-schema.md))
+- Código: `app/Services/Users/UserProvisioningService.php`, `app/Services/Academic/StudentLifecycle.php`, `app/Support/UserRoles.php`
+- Tablas: `users`, `student_profiles`, `student_stage_records`, `student_term_changes`, `teacher_profiles`, `staff_profiles`, `career_assignments` ([database-schema](../technical/database-schema.md))
 - Permisos: `users.*`, `users.assign.{role}`, `users.career.any`, `users.password-link`
 - Relacionados: [02-roles-and-permissions.md](02-roles-and-permissions.md), [04-catalogs.md](04-catalogs.md)

@@ -20,7 +20,19 @@ Lista de lo **implementado a medias** o pendiente. Actualizar al cerrar ítems e
 | Ítem | Estado |
 |------|--------|
 | `co_advisor` | Hecho (assign/release + UI en gestión de repo; max vía `PROJECTS_MAX_CO_ADVISORS`) |
-| `requires_term` / `requires_internship_flow` | Flags en catálogo; poco enforcement runtime |
+| `requires_internship_flow` | Flag en catálogo; poco enforcement runtime |
+| `requires_term` | Hecho (D10): inscripción fuera de plan exige `override_reason` |
+
+## Plan académico
+
+| Ítem | Estado |
+|------|--------|
+| Periodos escolares (`academic_periods`) | Hecho (CRUD, generar, marcar actual) |
+| Planes de estudio (`curricula` / stages / requirements) | Hecho (UI por carrera; `requires_term` D10) |
+| Puente `project_periods` ↔ `academic_periods` + sync status | Hecho |
+| Alumno ↔ plan (ancla, stage records, lifecycle) | Hecho |
+| Inscripción con override + snapshots repo + `repository_careers` | Hecho |
+| Avance de cohorte, import CSV, calendario A/B | Hecho |
 
 ## Frontend / stack declarado
 

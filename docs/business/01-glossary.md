@@ -7,7 +7,10 @@ Términos usados en **dos o más** módulos. Términos de un solo módulo van en
 | **Repositorio** | Proyecto académico registrado en el sistema (`repositories`). |
 | **Miembro** | Usuario en la pivot `repository_user` con acceso de gestión al repo. |
 | **Catálogo institucional** | Carreras, tipos de proyecto y niveles educativos activos. |
-| **Periodo / temporada** | Ventana (`project_periods`) por tipo de proyecto: `draft` → `open` → `closed`. |
+| **Periodo escolar** | Ventana del calendario institucional (`academic_periods`) con fechas reales y `sequence`. |
+| **Ancla (term anchor)** | Par `term_academic_period_id` + `current_term` del alumno; base de la proyección §9.1. |
+| **Proyección de cuatrimestre** | Periodo escolar esperado para un requisito: `sequence_ancla + (term_requisito − current_term)`. |
+| **Periodo / temporada de proyecto** | Ventana (`project_periods`) por tipo de proyecto: `draft` → `open` → `closed`. |
 | **Inscrito** | Alumno en `project_period_participants` de un periodo. |
 | **Asesor académico** | Docente (`users` + `teacher_profiles`) asignado vía `repository_advisors`. |
 | **Asesor empresarial** | Persona externa (no usuario) en catálogo `business_advisors`. |
