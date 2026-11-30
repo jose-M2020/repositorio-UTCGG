@@ -16,6 +16,7 @@ class AcademicPeriodService
     {
         $this->assertValidCode($data['code']);
         $this->assertDateRange($data['starts_at'], $data['ends_at']);
+        $this->assertDatesWithinCodeSlot($data['code'], $data['starts_at'], $data['ends_at']);
         $this->assertNoOverlap($data['starts_at'], $data['ends_at']);
 
         return DB::transaction(function () use ($data): AcademicPeriod {
@@ -41,6 +42,7 @@ class AcademicPeriodService
         $endsAt = $data['ends_at'] ?? $period->ends_at->toDateString();
 
         $this->assertDateRange($startsAt, $endsAt);
+        $this->assertDatesWithinCodeSlot($period->code, $startsAt, $endsAt);
         $this->assertNoOverlap($startsAt, $endsAt, $period->id);
 
         $period->fill([
@@ -129,6 +131,33 @@ class AcademicPeriodService
         if ($endsAt <= $startsAt) {
             throw ValidationException::withMessages([
                 'ends_at' => 'La fecha de fin debe ser posterior a la de inicio.',
+            ]);
+        }
+    }
+
+    private function assertDatesWithinCodeSlot(string $code, string $startsAt, string $endsAt): void
+    {
+        $parsed = AcademicPeriod::parseCode($code);
+        if ($parsed === null) {
+            return;
+        }
+
+        [$year, $n] = $parsed;
+        $bounds = AcademicPeriod::slotDateBounds($year, $n);
+
+        if (
+            $startsAt < $bounds['min']
+            || $startsAt > $bounds['max']
+            || $endsAt < $bounds['min']
+            || $endsAt > $bounds['max']
+        ) {
+            throw ValidationException::withMessages([
+                'starts_at' => sprintf(
+                    'Las fechas deben estar dentro del cuatrimestre %s (%s a %s).',
+                    $code,
+                    $bounds['min'],
+                    $bounds['max'],
+                ),
             ]);
         }
     }

@@ -59,22 +59,58 @@ class AcademicPeriodManagementTest extends TestCase
         ]);
     }
 
+    public function test_dates_outside_cuatrimestre_slot_are_rejected(): void
+    {
+        $director = User::factory()->create();
+        $director->assignRole('director');
+
+        $this->actingAs($director)->post(route('academic_periods.store'), [
+            'code' => '2026-1',
+            'name' => 'Fuera de slot',
+            'starts_at' => '2026-01-03',
+            'ends_at' => '2026-05-15',
+        ])->assertSessionHasErrors('starts_at');
+    }
+
     public function test_overlapping_date_ranges_are_rejected(): void
     {
         $director = User::factory()->create();
         $director->assignRole('director');
 
-        AcademicPeriod::factory()->forSlot(2026, 1, 1)->create([
+        // Legacy row that already spills past its slot (bypass service).
+        AcademicPeriod::query()->create([
+            'code' => '2026-1',
+            'name' => 'Enero–Abril 2026',
+            'sequence' => 1,
             'starts_at' => '2026-01-01',
-            'ends_at' => '2026-04-30',
+            'ends_at' => '2026-06-30',
+            'status' => AcademicPeriodStatus::Planned,
         ]);
 
         $this->actingAs($director)->post(route('academic_periods.store'), [
             'code' => '2026-2',
             'name' => 'Overlap',
-            'starts_at' => '2026-04-15',
+            'starts_at' => '2026-05-01',
             'ends_at' => '2026-08-31',
         ])->assertSessionHasErrors('starts_at');
+    }
+
+    public function test_director_can_create_period_with_dates_inside_slot(): void
+    {
+        $director = User::factory()->create();
+        $director->assignRole('director');
+
+        $this->actingAs($director)->post(route('academic_periods.store'), [
+            'code' => '2026-1',
+            'name' => 'Enero–Abril 2026',
+            'starts_at' => '2026-01-03',
+            'ends_at' => '2026-02-26',
+        ])->assertRedirect(route('academic_periods.index'));
+
+        $period = AcademicPeriod::query()->where('code', '2026-1')->first();
+        $this->assertNotNull($period);
+        $this->assertSame('2026-01-03', $period->starts_at->toDateString());
+        $this->assertSame('2026-02-26', $period->ends_at->toDateString());
     }
 
     public function test_mark_current_closes_previous_current_period(): void
@@ -129,8 +165,8 @@ class AcademicPeriodManagementTest extends TestCase
         $this->actingAs($director)->post(route('academic_periods.store'), [
             'code' => '2027-1',
             'name' => 'Duplicate',
-            'starts_at' => '2028-01-01',
-            'ends_at' => '2028-04-30',
+            'starts_at' => '2027-01-01',
+            'ends_at' => '2027-04-30',
         ])->assertSessionHasErrors('code');
     }
 

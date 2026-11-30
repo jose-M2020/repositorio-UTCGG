@@ -16,8 +16,8 @@ import { AcademicTermBoundaryField } from './AcademicTermBoundaryField';
 import {
   compareAcademicPeriodCodes,
   countAcademicPeriodsInRange,
-  labelAcademicPeriodBoundary,
 } from '../../utils/academicPeriodCode';
+import { labelAcademicPeriodBoundary } from '../../utils/academicPeriodLabels';
 
 type GenerateAcademicPeriodsDialogProps = {
   trigger: ReactElement;

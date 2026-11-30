@@ -1,19 +1,19 @@
 import { MonthCalendar } from '@/shared/components/MonthCalendar';
+import type { TermBoundary } from '../../constants/termSlots';
+import { makeAcademicPeriodCode } from '../../utils/academicPeriodCode';
 import {
   isSelectableBoundaryMonth,
-  makeAcademicPeriodCode,
   monthFromAcademicPeriodCode,
   slotFromBoundaryMonth,
   yearFromAcademicPeriodCode,
-  type CuatrimestreBoundary,
-} from '../../utils/academicPeriodCode';
+} from '../../utils/termBoundary';
 
 type AcademicTermBoundaryFieldProps = {
   id: string;
   name: string;
   label: string;
   /** `start` = Enero/Mayo/Septiembre; `end` = Abril/Agosto/Diciembre. */
-  boundary: CuatrimestreBoundary;
+  boundary: TermBoundary;
   value: string;
   onChange: (code: string) => void;
   error?: string;

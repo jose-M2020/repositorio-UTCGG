@@ -46,36 +46,43 @@ export const AcademicPeriodFormDialog = (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={trigger}>{triggerContent}</DialogTrigger>
 
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+        <DialogHeader className="shrink-0 space-y-1.5 border-b border-border px-6 pt-6 pb-4 pr-12">
           <DialogTitle>
             {isEdit ? 'Editar periodo escolar' : 'Nuevo periodo escolar'}
           </DialogTitle>
           <DialogDescription>
             {isEdit
-              ? `Actualiza fechas y nombre de ${academicPeriod?.code}.`
-              : 'Registra un periodo del calendario escolar institucional.'}
+              ? `Ajusta el nombre y las fechas de ${academicPeriod?.code} dentro de su cuatrimestre.`
+              : 'Navega al cuatrimestre y elige el rango de fechas dentro de ese bloque.'}
           </DialogDescription>
         </DialogHeader>
 
-        <Form {...formProps} className="space-y-6" onSuccess={handleSuccess}>
+        <Form
+          {...formProps}
+          className="flex min-h-0 flex-1 flex-col"
+          onSuccess={handleSuccess}
+        >
           {({ errors, processing }) => (
             <>
-              <AcademicPeriodFormFields
-                errors={errors}
-                defaults={
-                  academicPeriod
-                    ? {
-                        code: academicPeriod.code,
-                        name: academicPeriod.name,
-                        starts_at: academicPeriod.starts_at,
-                        ends_at: academicPeriod.ends_at,
-                      }
-                    : undefined
-                }
-                isEdit={isEdit}
-              />
-              <DialogFooter>
+              <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5">
+                <AcademicPeriodFormFields
+                  errors={errors}
+                  defaults={
+                    academicPeriod
+                      ? {
+                          code: academicPeriod.code,
+                          name: academicPeriod.name,
+                          starts_at: academicPeriod.starts_at,
+                          ends_at: academicPeriod.ends_at,
+                        }
+                      : undefined
+                  }
+                  isEdit={isEdit}
+                />
+              </div>
+
+              <DialogFooter className="m-0 shrink-0 rounded-none border-t border-border px-6 py-4">
                 <DialogClose
                   render={<Button type="button" variant="outline" />}
                 >

@@ -87,15 +87,30 @@ class AcademicPeriod extends Model
     }
 
     /**
+     * Inclusive calendar bounds for a cuatrimestre slot (full months).
+     *
+     * @return array{min: string, max: string}
+     */
+    public static function slotDateBounds(int $year, int $n): array
+    {
+        return match ($n) {
+            1 => ['min' => "{$year}-01-01", 'max' => "{$year}-04-30"],
+            2 => ['min' => "{$year}-05-01", 'max' => "{$year}-08-31"],
+            3 => ['min' => "{$year}-09-01", 'max' => "{$year}-12-31"],
+            default => ['min' => "{$year}-01-01", 'max' => "{$year}-04-30"],
+        };
+    }
+
+    /**
      * @return array{starts_at: string, ends_at: string}
      */
     public static function defaultDateRange(int $year, int $n): array
     {
+        $bounds = self::slotDateBounds($year, $n);
+
         return match ($n) {
-            1 => ['starts_at' => "{$year}-01-01", 'ends_at' => "{$year}-04-30"],
-            2 => ['starts_at' => "{$year}-05-01", 'ends_at' => "{$year}-08-31"],
-            3 => ['starts_at' => "{$year}-09-01", 'ends_at' => "{$year}-12-18"],
-            default => ['starts_at' => "{$year}-01-01", 'ends_at' => "{$year}-04-30"],
+            3 => ['starts_at' => $bounds['min'], 'ends_at' => "{$year}-12-18"],
+            default => ['starts_at' => $bounds['min'], 'ends_at' => $bounds['max']],
         };
     }
 

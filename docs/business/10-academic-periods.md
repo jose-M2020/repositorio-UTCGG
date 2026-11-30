@@ -33,6 +33,7 @@ No cubre planes de estudio ni avance de cohorte: ver [99-known-gaps.md](99-known
 | ACP-R4 | A lo más un periodo `current`; al marcar uno, el anterior `current` pasa a `closed`. |
 | ACP-R5 | Generar rango (`from`→`to`) crea solo códigos faltantes con fechas por defecto editables. |
 | ACP-R6 | Gestionar requiere `academic_periods.manage`. |
+| ACP-R7 | `starts_at` y `ends_at` deben caer dentro de los meses del slot del `code` (1 Ene–Abr, 2 May–Ago, 3 Sep–Dic del mismo año). |
 
 ## Ciclo de vida
 
@@ -51,7 +52,7 @@ stateDiagram-v2
 
 1. Actor con permiso indica `from` y `to` (códigos).
 2. El sistema crea periodos consecutivos faltantes (3 por año) con fechas por defecto.
-3. El actor edita fechas reales si hace falta.
+3. El actor edita fechas si hace falta (siguen ACP-R7).
 
 ### Marcar actual
 
@@ -67,6 +68,8 @@ stateDiagram-v2
 | ACP-03 | Director | Genera `2024-3`→`2025-1` sin datos previos | Quedan exactamente esos dos códigos con sequence 1 y 2 | ACP-R5 |
 | ACP-04 | Alumno | Intenta abrir el índice de periodos escolares | 403 Forbidden | ACP-R6 |
 | ACP-05 | Director | Crea segundo periodo tras uno existente sequence=1 | Nuevo periodo con `sequence = 2` | ACP-R2 |
+| ACP-06 | Director | Crea `2026-1` con `ends_at` en mayo | Validación falla en `starts_at`; no se crea | ACP-R7 |
+| ACP-07 | Director | Crea `2026-1` con 2026-01-03→2026-02-26 | Periodo creado con esas fechas | ACP-R7 |
 
 ## Referencias
 
