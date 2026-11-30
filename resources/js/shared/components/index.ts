@@ -9,3 +9,9 @@ export { PublicFooter } from './PublicFooter';
 export { PublicHeader } from './PublicHeader';
 export { SurfaceNavLink } from './SurfaceNavLink';
 export { UserSearchPicker, type SearchableUser } from './UserSearchPicker';
+export {
+  MonthCalendar,
+  MONTH_CALENDAR_SHORT_LABELS,
+  type MonthCalendarProps,
+  type MonthCalendarValue,
+} from './MonthCalendar';

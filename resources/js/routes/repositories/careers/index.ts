@@ -83,7 +83,7 @@ store.post = (args: { repository: string | { slug: string } } | [repository: str
  * @see app/Http/Controllers/RepositoryCareerController.php:35
  * @route '/account/repositories/{repository}/careers/{repository_career}'
  */
-export const destroy = (args: { repository: string | { slug: string }, repository_career: string | number | { id: string | number } } | [repository: string | { slug: string }, repository_career: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+export const destroy = (args: { repository: string | { slug: string }, repository_career: number | { id: number } } | [repository: string | { slug: string }, repository_career: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -98,7 +98,7 @@ destroy.definition = {
  * @see app/Http/Controllers/RepositoryCareerController.php:35
  * @route '/account/repositories/{repository}/careers/{repository_career}'
  */
-destroy.url = (args: { repository: string | { slug: string }, repository_career: string | number | { id: string | number } } | [repository: string | { slug: string }, repository_career: string | number | { id: string | number } ], options?: RouteQueryOptions) => {
+destroy.url = (args: { repository: string | { slug: string }, repository_career: number | { id: number } } | [repository: string | { slug: string }, repository_career: number | { id: number } ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
                     repository: args[0],
@@ -128,7 +128,7 @@ destroy.url = (args: { repository: string | { slug: string }, repository_career:
  * @see app/Http/Controllers/RepositoryCareerController.php:35
  * @route '/account/repositories/{repository}/careers/{repository_career}'
  */
-destroy.delete = (args: { repository: string | { slug: string }, repository_career: string | number | { id: string | number } } | [repository: string | { slug: string }, repository_career: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+destroy.delete = (args: { repository: string | { slug: string }, repository_career: number | { id: number } } | [repository: string | { slug: string }, repository_career: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
 })
@@ -138,7 +138,7 @@ destroy.delete = (args: { repository: string | { slug: string }, repository_care
  * @see app/Http/Controllers/RepositoryCareerController.php:35
  * @route '/account/repositories/{repository}/careers/{repository_career}'
  */
-    const destroyForm = (args: { repository: string | { slug: string }, repository_career: string | number | { id: string | number } } | [repository: string | { slug: string }, repository_career: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    const destroyForm = (args: { repository: string | { slug: string }, repository_career: number | { id: number } } | [repository: string | { slug: string }, repository_career: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: destroy.url(args, {
                     [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                         _method: 'DELETE',
@@ -153,7 +153,7 @@ destroy.delete = (args: { repository: string | { slug: string }, repository_care
  * @see app/Http/Controllers/RepositoryCareerController.php:35
  * @route '/account/repositories/{repository}/careers/{repository_career}'
  */
-        destroyForm.delete = (args: { repository: string | { slug: string }, repository_career: string | number | { id: string | number } } | [repository: string | { slug: string }, repository_career: string | number | { id: string | number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        destroyForm.delete = (args: { repository: string | { slug: string }, repository_career: number | { id: number } } | [repository: string | { slug: string }, repository_career: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: destroy.url(args, {
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'DELETE',
