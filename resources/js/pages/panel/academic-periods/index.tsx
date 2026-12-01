@@ -1,4 +1,3 @@
-import { Head } from '@inertiajs/react';
 import {
   AcademicPeriodsIndexContainer,
   type PaginatedAcademicPeriods,
@@ -6,15 +5,20 @@ import {
 
 type AcademicPeriodsIndexPageProps = {
   academicPeriods: PaginatedAcademicPeriods;
+  existingCodes: string[];
 };
 
 const AcademicPeriodsIndexPage = ({
   academicPeriods,
+  existingCodes,
 }: AcademicPeriodsIndexPageProps) => {
   return (
     <>
-      <Head title="Periodos escolares" />
-      <AcademicPeriodsIndexContainer academicPeriods={academicPeriods} />
+      <title>Periodos escolares</title>
+      <AcademicPeriodsIndexContainer
+        academicPeriods={academicPeriods}
+        existingCodes={existingCodes}
+      />
     </>
   );
 };

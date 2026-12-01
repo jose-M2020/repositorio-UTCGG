@@ -8,10 +8,12 @@ import type { PaginatedAcademicPeriods } from '../types';
 
 type AcademicPeriodsIndexContainerProps = {
   academicPeriods: PaginatedAcademicPeriods;
+  existingCodes: string[];
 };
 
 export const AcademicPeriodsIndexContainer = ({
   academicPeriods,
+  existingCodes,
 }: AcademicPeriodsIndexContainerProps) => {
   const { auth, flash } = usePage().props;
   const canManage = auth.abilities[AUTH_ABILITIES.ACADEMIC_PERIODS_MANAGE];
@@ -36,6 +38,7 @@ export const AcademicPeriodsIndexContainer = ({
             />
             <AcademicPeriodFormDialog
               mode="create"
+              existingCodes={existingCodes}
               trigger={<Button type="button" />}
               triggerContent="Nuevo periodo"
             />

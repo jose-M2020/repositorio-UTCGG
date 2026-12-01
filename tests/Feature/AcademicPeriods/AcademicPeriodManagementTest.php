@@ -37,6 +37,23 @@ class AcademicPeriodManagementTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_index_includes_existing_codes(): void
+    {
+        $director = User::factory()->create();
+        $director->assignRole('director');
+
+        AcademicPeriod::factory()->forSlot(2026, 1, 1)->create();
+        AcademicPeriod::factory()->forSlot(2026, 2, 2)->create();
+
+        $this->actingAs($director)
+            ->get(route('academic_periods.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('existingCodes', 2)
+                ->where('existingCodes.0', '2026-1')
+                ->where('existingCodes.1', '2026-2'));
+    }
+
     public function test_director_can_create_academic_period_with_sequential_sequence(): void
     {
         $director = User::factory()->create();

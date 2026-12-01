@@ -39,6 +39,11 @@ class AcademicPeriodController extends Controller implements HasMiddleware
 
         return Inertia::render('panel/academic-periods/index', [
             'academicPeriods' => $periods,
+            'existingCodes' => AcademicPeriod::query()
+                ->orderBy('sequence')
+                ->pluck('code')
+                ->values()
+                ->all(),
         ]);
     }
 

@@ -9,10 +9,9 @@ import { Calendar } from '@/shared/components/ui/calendar';
 import type { AcademicPeriodFormValues } from '../../types';
 import type { TermSlot } from '../../constants/termSlots';
 import {
+  findAvailableTermSlot,
   makeAcademicPeriodCode,
-  nextTermSlot,
   parseAcademicPeriodCode,
-  previousTermSlot,
 } from '../../utils/academicPeriodCode';
 import {
   defaultNameForCode,
@@ -30,6 +29,7 @@ type AcademicPeriodFormFieldsProps = {
   isEdit?: boolean;
   fromYear?: number;
   toYear?: number;
+  existingCodes?: readonly string[];
 };
 
 type SlotPointer = {
@@ -53,15 +53,44 @@ const pointerFromCode = (code: string): SlotPointer | null => {
   return { year: parsed.year, slot: parsed.slot };
 };
 
+const resolveInitialPointer = (
+  defaults: Partial<AcademicPeriodFormValues> | undefined,
+  takenCodes: ReadonlySet<string>,
+  fromYear: number,
+  toYear: number,
+  isEdit: boolean,
+): SlotPointer => {
+  const preferred = pointerFromCode(defaults?.code ?? '') ?? defaultSlotPointer();
+
+  if (isEdit) {
+    return preferred;
+  }
+
+  return (
+    findAvailableTermSlot(preferred, 'next', takenCodes, fromYear, toYear, {
+      includeStart: true,
+    }) ??
+    findAvailableTermSlot(preferred, 'previous', takenCodes, fromYear, toYear) ??
+    preferred
+  );
+};
+
 export const AcademicPeriodFormFields = ({
   errors,
   defaults,
   isEdit = false,
   fromYear = 2018,
   toYear = 2035,
+  existingCodes = [],
 }: AcademicPeriodFormFieldsProps) => {
-  const initialPointer =
-    pointerFromCode(defaults?.code ?? '') ?? defaultSlotPointer();
+  const takenCodes = new Set(existingCodes);
+  const initialPointer = resolveInitialPointer(
+    defaults,
+    takenCodes,
+    fromYear,
+    toYear,
+    isEdit,
+  );
 
   const [pointer, setPointer] = useState<SlotPointer>(initialPointer);
   const [name, setName] = useState(
@@ -80,6 +109,7 @@ export const AcademicPeriodFormFields = ({
   );
 
   const code = makeAcademicPeriodCode(pointer.year, pointer.slot);
+  const isTaken = !isEdit && takenCodes.has(code);
   const bounds = slotDateBoundsFromCode(code);
   const startsAt = startsAtDate ? formatIsoDateLocal(startsAtDate) : '';
   const endsAt = endsAtDate ? formatIsoDateLocal(endsAtDate) : '';
@@ -87,12 +117,15 @@ export const AcademicPeriodFormFields = ({
     ? new Date(bounds.end.getFullYear(), bounds.end.getMonth(), 1)
     : undefined;
 
-  const canGoPrev =
-    !isEdit &&
-    (pointer.year > fromYear || (pointer.year === fromYear && pointer.slot > 1));
-  const canGoNext =
-    !isEdit &&
-    (pointer.year < toYear || (pointer.year === toYear && pointer.slot < 3));
+  const previousAvailable = isEdit
+    ? null
+    : findAvailableTermSlot(pointer, 'previous', takenCodes, fromYear, toYear);
+  const nextAvailable = isEdit
+    ? null
+    : findAvailableTermSlot(pointer, 'next', takenCodes, fromYear, toYear);
+
+  const canGoPrev = previousAvailable !== null;
+  const canGoNext = nextAvailable !== null;
 
   const applyPointer = (next: SlotPointer) => {
     setPointer(next);
@@ -104,24 +137,30 @@ export const AcademicPeriodFormFields = ({
   };
 
   const handlePrevSlot = () => {
-    if (!canGoPrev) {
+    if (!previousAvailable) {
       return;
     }
-    applyPointer(previousTermSlot(pointer.year, pointer.slot));
+    applyPointer(previousAvailable);
   };
 
   const handleNextSlot = () => {
-    if (!canGoNext) {
+    if (!nextAvailable) {
       return;
     }
-    applyPointer(nextTermSlot(pointer.year, pointer.slot));
+    applyPointer(nextAvailable);
   };
 
   const handleStartsAtSelect = (date: Date | undefined) => {
+    if (isTaken) {
+      return;
+    }
     setStartsAtDate(date);
   };
 
   const handleEndsAtSelect = (date: Date | undefined) => {
+    if (isTaken) {
+      return;
+    }
     setEndsAtDate(date);
   };
 
@@ -129,9 +168,9 @@ export const AcademicPeriodFormFields = ({
 
   return (
     <div className="space-y-4">
-      <input type="hidden" name="code" value={code} />
-      <input type="hidden" name="starts_at" value={startsAt} />
-      <input type="hidden" name="ends_at" value={endsAt} />
+      <input type="hidden" name="code" value={isTaken ? '' : code} />
+      <input type="hidden" name="starts_at" value={isTaken ? '' : startsAt} />
+      <input type="hidden" name="ends_at" value={isTaken ? '' : endsAt} />
 
       <fieldset className="min-w-0 space-y-3">
         <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-2 py-1.5">
@@ -148,7 +187,10 @@ export const AcademicPeriodFormFields = ({
 
           <div className="min-w-0 text-center">
             <p className="text-sm font-semibold text-foreground">{slotTitle}</p>
-            <p className="text-xs text-muted-foreground">Código {code}</p>
+            <p className="text-xs text-muted-foreground">
+              Código {code}
+              {isTaken ? ' · Ya registrado' : null}
+            </p>
           </div>
 
           <Button
@@ -162,6 +204,13 @@ export const AcademicPeriodFormFields = ({
             <ChevronRight aria-hidden="true" />
           </Button>
         </div>
+
+        {isTaken ? (
+          <p className="text-sm text-muted-foreground">
+            Este cuatrimestre ya está registrado. Usa las flechas para ir a uno
+            disponible.
+          </p>
+        ) : null}
       </fieldset>
 
       <InputField
@@ -172,12 +221,13 @@ export const AcademicPeriodFormFields = ({
         value={name}
         onChange={(event) => setName(event.target.value)}
         error={errors.name}
+        disabled={isTaken}
       />
 
       {bounds && endMonth ? (
         <div className="space-y-3">
           <div className="grid gap-4 sm:grid-cols-2">
-            <fieldset className="min-w-0 space-y-2">
+            <fieldset className="min-w-0 space-y-2" disabled={isTaken}>
               <legend className="text-sm font-medium text-foreground">
                 Fecha de inicio
               </legend>
@@ -185,15 +235,19 @@ export const AcademicPeriodFormFields = ({
                 key={`${code}-start`}
                 mode="single"
                 locale={es}
-                selected={startsAtDate}
+                selected={isTaken ? undefined : startsAtDate}
                 onSelect={handleStartsAtSelect}
                 defaultMonth={startsAtDate ?? bounds.start}
                 startMonth={bounds.start}
                 endMonth={bounds.end}
-                disabled={[
-                  { before: bounds.start, after: bounds.end },
-                  ...(endsAtDate ? [{ after: endsAtDate }] : []),
-                ]}
+                disabled={
+                  isTaken
+                    ? () => true
+                    : [
+                        { before: bounds.start, after: bounds.end },
+                        ...(endsAtDate ? [{ after: endsAtDate }] : []),
+                      ]
+                }
                 className="w-full rounded-lg border border-border"
                 classNames={{ root: 'w-full' }}
               />
@@ -204,7 +258,7 @@ export const AcademicPeriodFormFields = ({
               ) : null}
             </fieldset>
 
-            <fieldset className="min-w-0 space-y-2">
+            <fieldset className="min-w-0 space-y-2" disabled={isTaken}>
               <legend className="text-sm font-medium text-foreground">
                 Fecha de fin
               </legend>
@@ -212,15 +266,19 @@ export const AcademicPeriodFormFields = ({
                 key={`${code}-end`}
                 mode="single"
                 locale={es}
-                selected={endsAtDate}
+                selected={isTaken ? undefined : endsAtDate}
                 onSelect={handleEndsAtSelect}
                 defaultMonth={endsAtDate ?? endMonth}
                 startMonth={bounds.start}
                 endMonth={bounds.end}
-                disabled={[
-                  { before: bounds.start, after: bounds.end },
-                  ...(startsAtDate ? [{ before: startsAtDate }] : []),
-                ]}
+                disabled={
+                  isTaken
+                    ? () => true
+                    : [
+                        { before: bounds.start, after: bounds.end },
+                        ...(startsAtDate ? [{ before: startsAtDate }] : []),
+                      ]
+                }
                 className="w-full rounded-lg border border-border"
                 classNames={{ root: 'w-full' }}
               />
@@ -232,7 +290,7 @@ export const AcademicPeriodFormFields = ({
             </fieldset>
           </div>
 
-          {startsAtDate && endsAtDate ? (
+          {!isTaken && startsAtDate && endsAtDate ? (
             <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm text-foreground">
               Rango:{' '}
               <strong>

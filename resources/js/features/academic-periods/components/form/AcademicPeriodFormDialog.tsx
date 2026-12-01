@@ -37,6 +37,7 @@ const toastFormError = (errors: Record<string, string>) => {
 type AcademicPeriodFormDialogBaseProps = {
   trigger: ReactElement;
   triggerContent: ReactNode;
+  existingCodes?: readonly string[];
 };
 
 type AcademicPeriodFormDialogProps = AcademicPeriodFormDialogBaseProps &
@@ -45,7 +46,7 @@ type AcademicPeriodFormDialogProps = AcademicPeriodFormDialogBaseProps &
 export const AcademicPeriodFormDialog = (
   props: AcademicPeriodFormDialogProps,
 ) => {
-  const { trigger, triggerContent, mode } = props;
+  const { trigger, triggerContent, mode, existingCodes = [] } = props;
   const [open, setOpen] = useState(false);
   const isEdit = mode === 'edit';
   const academicPeriod = isEdit ? props.academicPeriod : null;
@@ -70,7 +71,7 @@ export const AcademicPeriodFormDialog = (
           <DialogDescription>
             {isEdit
               ? `Ajusta el nombre y las fechas de ${academicPeriod?.code} dentro de su cuatrimestre.`
-              : 'Navega al cuatrimestre y elige el rango de fechas dentro de ese bloque.'}
+              : 'Navega al cuatrimestre disponible y elige el rango de fechas dentro de ese bloque.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -96,6 +97,7 @@ export const AcademicPeriodFormDialog = (
                       : undefined
                   }
                   isEdit={isEdit}
+                  existingCodes={isEdit ? [] : existingCodes}
                 />
               </div>
 

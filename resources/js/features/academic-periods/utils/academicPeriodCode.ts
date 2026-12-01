@@ -43,6 +43,56 @@ export const previousTermSlot = (
   return { year, slot: (slot - 1) as TermSlot };
 };
 
+type TermPointer = {
+  year: number;
+  slot: TermSlot;
+};
+
+const isWithinYearBounds = (
+  pointer: TermPointer,
+  fromYear: number,
+  toYear: number,
+): boolean => pointer.year >= fromYear && pointer.year <= toYear;
+
+/** Walk forward/backward until an unused code is found, or null if none. */
+export const findAvailableTermSlot = (
+  start: TermPointer,
+  direction: 'next' | 'previous',
+  takenCodes: ReadonlySet<string>,
+  fromYear: number,
+  toYear: number,
+  options?: { includeStart?: boolean },
+): TermPointer | null => {
+  const includeStart = options?.includeStart ?? false;
+  let current = start;
+
+  if (
+    includeStart &&
+    isWithinYearBounds(current, fromYear, toYear) &&
+    !takenCodes.has(makeAcademicPeriodCode(current.year, current.slot))
+  ) {
+    return current;
+  }
+
+  const maxSteps = (toYear - fromYear + 1) * 3;
+  for (let step = 0; step < maxSteps; step += 1) {
+    current =
+      direction === 'next'
+        ? nextTermSlot(current.year, current.slot)
+        : previousTermSlot(current.year, current.slot);
+
+    if (!isWithinYearBounds(current, fromYear, toYear)) {
+      return null;
+    }
+
+    if (!takenCodes.has(makeAcademicPeriodCode(current.year, current.slot))) {
+      return current;
+    }
+  }
+
+  return null;
+};
+
 const sequenceIndex = (year: number, slot: TermSlot): number =>
   year * 3 + slot;
 
