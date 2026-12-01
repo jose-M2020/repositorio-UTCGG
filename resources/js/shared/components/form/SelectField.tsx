@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { cn } from 'cn';
 import {
   Select,
@@ -23,6 +23,7 @@ export type SelectFieldProps = {
   placeholder?: string;
   error?: string;
   hint?: string;
+  info?: ReactNode;
   required?: boolean;
   disabled?: boolean;
   /** Controlled value. Use `null` or `""` for placeholder. */
@@ -51,6 +52,7 @@ export const SelectField = ({
   placeholder = 'Seleccionar',
   error,
   hint,
+  info,
   required = false,
   disabled = false,
   value,
@@ -82,6 +84,7 @@ export const SelectField = ({
       label={label}
       error={error}
       hint={hint}
+      info={info}
       required={required}
       className={fieldClassName}
     >

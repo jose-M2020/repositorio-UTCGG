@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { cn } from 'cn';
 import { Input } from '@/shared/components/ui';
 import { FormField, fieldDescribedBy } from './FormField';
@@ -8,6 +8,7 @@ export type InputFieldProps = Omit<ComponentProps<'input'>, 'id'> & {
   label: string;
   error?: string;
   hint?: string;
+  info?: ReactNode;
   fieldClassName?: string;
 };
 
@@ -16,6 +17,7 @@ export const InputField = ({
   label,
   error,
   hint,
+  info,
   required,
   fieldClassName,
   className,
@@ -30,6 +32,7 @@ export const InputField = ({
       label={label}
       error={error}
       hint={hint}
+      info={info}
       required={required}
       className={fieldClassName}
     >

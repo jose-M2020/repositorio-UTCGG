@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { format } from 'date-fns';
 import { es as dateFnsEs } from 'date-fns/locale';
 import { CalendarIcon } from 'lucide-react';
@@ -35,6 +35,7 @@ export type DatePickerFieldProps = {
   label: string;
   error?: string;
   hint?: string;
+  info?: ReactNode;
   required?: boolean;
   disabled?: boolean;
   placeholder?: string;
@@ -52,6 +53,7 @@ export const DatePickerField = ({
   label,
   error,
   hint,
+  info,
   required = false,
   disabled = false,
   placeholder = 'Selecciona una fecha',
@@ -96,6 +98,7 @@ export const DatePickerField = ({
       label={label}
       error={error}
       hint={hint}
+      info={info}
       required={required}
       className={fieldClassName}
     >

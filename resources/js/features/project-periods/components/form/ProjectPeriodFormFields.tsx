@@ -62,48 +62,11 @@ export const ProjectPeriodFormFields = ({
       <InputField
         id="name"
         name="name"
-        label="Nombre del periodo (opcional)"
+        label="Nombre del periodo"
         defaultValue={defaults?.name ?? ''}
         error={errors.name}
         hint="Si se omite, se muestra tipo · periodo escolar."
-        fieldClassName="sm:col-span-2"
       />
-
-      <DatePickerField
-        id="starts_at"
-        name="starts_at"
-        label="Inicio (opcional)"
-        defaultValue={defaults?.starts_at ?? ''}
-        error={errors.starts_at}
-        hint="Sustituye las fechas del periodo escolar."
-        placeholder="Selecciona inicio"
-      />
-      <DatePickerField
-        id="ends_at"
-        name="ends_at"
-        label="Fin (opcional)"
-        defaultValue={defaults?.ends_at ?? ''}
-        error={errors.ends_at}
-        placeholder="Selecciona fin"
-      />
-
-      <DatePickerField
-        id="enrollment_opens_at"
-        name="enrollment_opens_at"
-        label="Apertura de inscripción"
-        defaultValue={defaults?.enrollment_opens_at ?? ''}
-        error={errors.enrollment_opens_at}
-        placeholder="Selecciona apertura"
-      />
-      <DatePickerField
-        id="enrollment_closes_at"
-        name="enrollment_closes_at"
-        label="Cierre de inscripción"
-        defaultValue={defaults?.enrollment_closes_at ?? ''}
-        error={errors.enrollment_closes_at}
-        placeholder="Selecciona cierre"
-      />
-
       <InputField
         id="advisor_default_capacity"
         name="advisor_default_capacity"
@@ -113,7 +76,44 @@ export const ProjectPeriodFormFields = ({
         defaultValue={defaults?.advisor_default_capacity ?? ''}
         error={errors.advisor_default_capacity}
         hint={`Si se deja vacío, se usa ${defaultAdvisorCapacity}.`}
-        fieldClassName="sm:col-span-2"
+      />
+
+      <DatePickerField
+        id="starts_at"
+        name="starts_at"
+        label="Inicio del periodo"
+        defaultValue={defaults?.starts_at ?? ''}
+        error={errors.starts_at}
+        info="Sobrescribe la fecha de inicio del periodo escolar solo para este periodo de proyecto. Si lo dejas vacío, se hereda del periodo escolar seleccionado."
+        placeholder="Selecciona inicio"
+      />
+      <DatePickerField
+        id="ends_at"
+        name="ends_at"
+        label="Fin del periodo"
+        defaultValue={defaults?.ends_at ?? ''}
+        error={errors.ends_at}
+        info="Sobrescribe la fecha de fin del periodo escolar solo para este periodo de proyecto. Si lo dejas vacío, se hereda del periodo escolar seleccionado."
+        placeholder="Selecciona fin"
+      />
+
+      <DatePickerField
+        id="enrollment_opens_at"
+        name="enrollment_opens_at"
+        label="Apertura automática"
+        defaultValue={defaults?.enrollment_opens_at ?? ''}
+        error={errors.enrollment_opens_at}
+        info="Programa cuándo el periodo puede pasar solo de borrador a abierto. Solo funciona si defines también el cierre; si omites ambas fechas, abre el periodo de forma manual."
+        placeholder="Selecciona apertura"
+      />
+      <DatePickerField
+        id="enrollment_closes_at"
+        name="enrollment_closes_at"
+        label="Cierre automático"
+        defaultValue={defaults?.enrollment_closes_at ?? ''}
+        error={errors.enrollment_closes_at}
+        info="Programa cuándo el periodo puede pasar solo de abierto a cerrado. Solo funciona si defines también la apertura; si omites ambas fechas, cierra el periodo de forma manual."
+        placeholder="Selecciona cierre"
       />
     </div>
   );
