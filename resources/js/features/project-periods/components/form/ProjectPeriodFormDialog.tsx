@@ -49,8 +49,9 @@ export const ProjectPeriodFormDialog = (
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={trigger}>{triggerContent}</DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
+
+      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+        <DialogHeader className="shrink-0 space-y-1.5 border-b border-border px-6 pt-6 pb-4 pr-12">
           <DialogTitle>
             {isEdit ? 'Editar periodo' : 'Nuevo periodo'}
           </DialogTitle>
@@ -58,22 +59,26 @@ export const ProjectPeriodFormDialog = (
             Define temporada, fechas y capacidad por defecto de asesores.
           </DialogDescription>
         </DialogHeader>
+
         <Form
           {...formProps}
-          className="space-y-6"
+          className="flex min-h-0 flex-1 flex-col"
           onSuccess={() => setOpen(false)}
         >
           {({ errors, processing }) => (
             <>
-              <ProjectPeriodFormFields
-                errors={errors}
-                projectTypes={projectTypes}
-                academicPeriods={academicPeriods}
-                defaults={period ?? undefined}
-                isEdit={isEdit}
-                defaultAdvisorCapacity={defaultAdvisorCapacity}
-              />
-              <DialogFooter>
+              <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+                <ProjectPeriodFormFields
+                  errors={errors}
+                  projectTypes={projectTypes}
+                  academicPeriods={academicPeriods}
+                  defaults={period ?? undefined}
+                  isEdit={isEdit}
+                  defaultAdvisorCapacity={defaultAdvisorCapacity}
+                />
+              </div>
+
+              <DialogFooter className="m-0 shrink-0 rounded-none border-t border-border px-6 py-4">
                 <DialogClose
                   render={<Button type="button" variant="outline" />}
                 >

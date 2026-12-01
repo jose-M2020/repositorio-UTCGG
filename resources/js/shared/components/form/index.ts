@@ -13,5 +13,8 @@ export type { TextareaFieldProps } from './TextareaField';
 export { CheckboxField } from './CheckboxField';
 export type { CheckboxFieldProps } from './CheckboxField';
 
+export { DatePickerField } from './DatePickerField';
+export type { DatePickerFieldProps } from './DatePickerField';
+
 export { FileUploadField } from './FileUploadField';
 export type { ExistingUploadItem } from './FileUploadField';
