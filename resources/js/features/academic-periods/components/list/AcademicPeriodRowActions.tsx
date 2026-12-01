@@ -1,13 +1,11 @@
-import { Form, usePage } from '@inertiajs/react';
-import { CheckCircle2, Pencil } from 'lucide-react';
-import {
-  destroy,
-  markCurrent,
-} from '@/actions/App/Http/Controllers/AcademicPeriodController';
+import { usePage } from '@inertiajs/react';
+import { Pencil } from 'lucide-react';
+import { destroy } from '@/actions/App/Http/Controllers/AcademicPeriodController';
 import { AUTH_ABILITIES } from '@/features/auth';
 import { ConfirmDeleteButton } from '@/shared/components/ConfirmDeleteButton';
 import { Button } from '@/shared/components/ui';
 import { AcademicPeriodFormDialog } from '../form/AcademicPeriodFormDialog';
+import { AcademicPeriodMarkCurrentButton } from './AcademicPeriodMarkCurrentButton';
 import type { AcademicPeriodItem } from '../../types';
 
 type AcademicPeriodRowActionsProps = {
@@ -29,19 +27,7 @@ export const AcademicPeriodRowActions = ({
   return (
     <div className="flex justify-end gap-1">
       {academicPeriod.status !== 'current' ? (
-        <Form {...markCurrent.form(academicPeriod.id)}>
-          {({ processing }) => (
-            <Button
-              type="submit"
-              variant="ghost"
-              size="icon-sm"
-              disabled={processing}
-              aria-label={`Marcar ${label} como actual`}
-            >
-              <CheckCircle2 aria-hidden="true" />
-            </Button>
-          )}
-        </Form>
+        <AcademicPeriodMarkCurrentButton academicPeriod={academicPeriod} />
       ) : null}
 
       <AcademicPeriodFormDialog
