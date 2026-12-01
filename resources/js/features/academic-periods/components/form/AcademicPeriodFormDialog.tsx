@@ -1,5 +1,6 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { Form } from '@inertiajs/react';
+import { toast } from 'sonner';
 import {
   store,
   update,
@@ -17,6 +18,21 @@ import {
 } from '@/shared/components/ui';
 import { AcademicPeriodFormFields } from './AcademicPeriodFormFields';
 import type { AcademicPeriodItem } from '../../types';
+
+const toastFormError = (errors: Record<string, string>) => {
+  const message =
+    errors.code ??
+    errors.starts_at ??
+    errors.ends_at ??
+    errors.name ??
+    Object.values(errors).find(
+      (value) => typeof value === 'string' && value !== '',
+    );
+
+  if (typeof message === 'string' && message !== '') {
+    toast.error(message);
+  }
+};
 
 type AcademicPeriodFormDialogBaseProps = {
   trigger: ReactElement;
@@ -62,6 +78,7 @@ export const AcademicPeriodFormDialog = (
           {...formProps}
           className="flex min-h-0 flex-1 flex-col"
           onSuccess={handleSuccess}
+          onError={toastFormError}
         >
           {({ errors, processing }) => (
             <>

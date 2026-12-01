@@ -162,12 +162,6 @@ export const AcademicPeriodFormFields = ({
             <ChevronRight aria-hidden="true" />
           </Button>
         </div>
-
-        {errors.code ? (
-          <p className="text-sm text-destructive" role="alert">
-            {errors.code}
-          </p>
-        ) : null}
       </fieldset>
 
       <InputField

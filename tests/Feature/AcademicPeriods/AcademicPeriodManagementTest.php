@@ -167,7 +167,9 @@ class AcademicPeriodManagementTest extends TestCase
             'name' => 'Duplicate',
             'starts_at' => '2027-01-01',
             'ends_at' => '2027-04-30',
-        ])->assertSessionHasErrors('code');
+        ])->assertSessionHasErrors([
+            'code' => 'Este cuatrimestre ya está registrado.',
+        ]);
     }
 
     public function test_sequence_is_assigned_as_max_plus_one(): void

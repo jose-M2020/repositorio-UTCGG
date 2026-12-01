@@ -23,4 +23,14 @@ class StoreAcademicPeriodRequest extends FormRequest
             'ends_at' => ['required', 'date', 'after:starts_at'],
         ];
     }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'code.unique' => 'Este cuatrimestre ya está registrado.',
+            'code.regex' => 'El código debe tener el formato AAAA-N (N = 1, 2 o 3).',
+            'ends_at.after' => 'La fecha de fin debe ser posterior a la de inicio.',
+        ];
+    }
 }
