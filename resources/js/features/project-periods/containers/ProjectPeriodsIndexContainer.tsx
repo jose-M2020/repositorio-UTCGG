@@ -1,8 +1,8 @@
-import { Link, usePage } from '@inertiajs/react';
-import { show } from '@/actions/App/Http/Controllers/ProjectPeriodController';
+import { usePage } from '@inertiajs/react';
 import { AUTH_ABILITIES } from '@/features/auth';
 import { Button } from '@/shared/components/ui';
 import { ProjectPeriodFormDialog } from '../components/form/ProjectPeriodFormDialog';
+import { ProjectPeriodsTable } from '../components/list/ProjectPeriodsTable';
 import type {
   AcademicPeriodOption,
   PaginatedProjectPeriods,
@@ -54,52 +54,7 @@ export const ProjectPeriodsIndexContainer = ({
         </p>
       ) : null}
 
-      <div className="overflow-hidden rounded-xl border border-border">
-        <table className="min-w-full divide-y divide-border text-sm">
-          <thead className="bg-muted/40">
-            <tr>
-              <th className="px-4 py-3 text-left font-medium">Nombre</th>
-              <th className="px-4 py-3 text-left font-medium">Tipo</th>
-              <th className="px-4 py-3 text-left font-medium">Fechas</th>
-              <th className="px-4 py-3 text-left font-medium">Estado</th>
-              <th className="px-4 py-3 text-right font-medium">Acciones</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border bg-background">
-            {periods.data.map((period) => (
-              <tr key={period.id}>
-                <td className="px-4 py-3">{period.display_name}</td>
-                <td className="px-4 py-3">{period.project_type}</td>
-                <td className="px-4 py-3">
-                  {period.effective_starts_at ?? '—'} —{' '}
-                  {period.effective_ends_at ?? '—'}
-                </td>
-                <td className="px-4 py-3">{period.status_label}</td>
-                <td className="px-4 py-3 text-right">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    render={<Link href={show.url(period.id)} />}
-                  >
-                    Abrir
-                  </Button>
-                </td>
-              </tr>
-            ))}
-            {periods.data.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={5}
-                  className="px-4 py-8 text-center text-muted-foreground"
-                >
-                  No hay periodos registrados.
-                </td>
-              </tr>
-            ) : null}
-          </tbody>
-        </table>
-      </div>
+      <ProjectPeriodsTable periods={periods} />
     </main>
   );
 };

@@ -1,3 +1,4 @@
+import { CoverageByCareerTable } from '../list/CoverageByCareerTable';
 import type { PeriodCoverage } from '../../types';
 import { SectionCard } from './SectionCard';
 
@@ -26,41 +27,7 @@ export const ProjectPeriodCoverageSection = ({
         </ul>
       ) : null}
 
-      <div className="overflow-hidden rounded-lg border border-border">
-        <table className="min-w-full divide-y divide-border text-sm">
-          <thead className="bg-muted/40">
-            <tr>
-              <th className="px-3 py-2 text-left font-medium">Carrera</th>
-              <th className="px-3 py-2 text-left font-medium">Demanda</th>
-              <th className="px-3 py-2 text-left font-medium">Proyectos</th>
-              <th className="px-3 py-2 text-left font-medium">Con asesor</th>
-              <th className="px-3 py-2 text-left font-medium">Sin asesor</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {coverage.by_career.length > 0 ? (
-              coverage.by_career.map((row) => (
-                <tr key={row.career_id}>
-                  <td className="px-3 py-2">{row.career_name}</td>
-                  <td className="px-3 py-2">{row.demand}</td>
-                  <td className="px-3 py-2">{row.repositories}</td>
-                  <td className="px-3 py-2">{row.with_advisor}</td>
-                  <td className="px-3 py-2">{row.without_advisor}</td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td
-                  colSpan={5}
-                  className="px-3 py-6 text-center text-muted-foreground"
-                >
-                  Sin datos de cobertura.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      <CoverageByCareerTable rows={coverage.by_career} />
     </SectionCard>
   );
 };

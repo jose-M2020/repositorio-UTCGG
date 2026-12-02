@@ -1,5 +1,6 @@
 import { Button } from '@/shared/components/ui';
 import { AdvisorCapacityDialog } from '../form/AdvisorCapacityDialog';
+import { EligibleAdvisorsTable } from '../list/EligibleAdvisorsTable';
 import type { EligibleAdvisor, PeriodCapacity } from '../../types';
 import { SectionCard } from './SectionCard';
 
@@ -31,43 +32,7 @@ export const ProjectPeriodAdvisorsSection = ({
         ) : null
       }
     >
-      <div className="overflow-hidden rounded-lg border border-border">
-        <table className="min-w-full divide-y divide-border text-sm">
-          <thead className="bg-muted/40">
-            <tr>
-              <th className="px-3 py-2 text-left font-medium">Asesor</th>
-              <th className="px-3 py-2 text-left font-medium">Carga</th>
-              <th className="px-3 py-2 text-left font-medium">Capacidad</th>
-              <th className="px-3 py-2 text-left font-medium">Ratio</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {eligibleAdvisors.length > 0 ? (
-              eligibleAdvisors.map((advisor) => (
-                <tr key={advisor.user_id}>
-                  <td className="px-3 py-2">{advisor.name}</td>
-                  <td className="px-3 py-2">{advisor.load}</td>
-                  <td className="px-3 py-2">{advisor.capacity}</td>
-                  <td className="px-3 py-2">
-                    {advisor.ratio === Number.POSITIVE_INFINITY
-                      ? '—'
-                      : advisor.ratio.toFixed(2)}
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td
-                  colSpan={4}
-                  className="px-3 py-6 text-center text-muted-foreground"
-                >
-                  No hay asesores elegibles.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      <EligibleAdvisorsTable advisors={eligibleAdvisors} />
 
       {capacities.length > 0 ? (
         <div className="space-y-2">
