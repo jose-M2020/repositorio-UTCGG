@@ -42,6 +42,7 @@ Flujo institucional de punta a punta: [flows/academic-advisor-assignment.md](../
 | PER-R14 | Si el plan del alumno define el mismo `project_type` en `current_term`, la inscripción guarda `curriculum_requirement_id` y `term_number`. |
 | PER-R15 | Si existe requisito del tipo pero en otro cuatrimestre, o falta requisito con `requires_term`, hace falta `override_reason` (máx. 500). |
 | PER-R16 | Si el tipo no tiene requisito en el plan y `requires_term = false`, la inscripción es libre (sin requisito ni override). |
+| PER-R17 | El preview de inscripción masiva solo lista alumnos `academic_status = active` que aún no están `enrolled` en ese periodo; con `plan_aligned=true` exige requisito del `project_type` del periodo en su `current_term`. |
 
 ## Ciclo de vida
 
@@ -63,6 +64,14 @@ stateDiagram-v2
 3. Abre el periodo (`open`).
 4. Alumnos crean repositorios ligados al periodo (sin asignación automática de docente).
 
+### Inscripción masiva (sin CSV)
+
+1. Gestor abre el dialog de inscripción del periodo y elige cómo armar la lista.
+2. Por nombre: busca alumnos (`users.search`, rol `student`) y agrega varios.
+3. Por grupo: filtra por carrera / cuatrimestre / generación opcional y, si aplica, solo quienes cursan el proyecto en su cuatrimestre actual; el preview pagina candidatos y el gestor quita la marca de las exclusiones.
+4. Envía `user_ids[]` (y `override_reason` compartido si hace falta por PER-R15).
+5. El servicio crea filas `project_period_participants` en lote.
+
 ## Escenarios
 
 | ID | Actor | Situación | Resultado esperado | Regla |
@@ -78,10 +87,13 @@ stateDiagram-v2
 | PER-09 | Director | Alumno activo en cua. 6 con requisito de integradora en cua. 6; inscribe en periodo integradora | Fila participante con `curriculum_requirement_id` y sin `override_reason` | PER-R14 |
 | PER-10 | Director | Mismo alumno en cua. 5 (requisito en cua. 6) sin motivo de excepción | Inscripción rechazada | PER-R15 |
 | PER-11 | Director | Alumno con `academic_status != active` | Inscripción rechazada | PER-R13 |
+| PER-12 | Director | Preview con alumno ya `enrolled` en el mismo periodo | Ese alumno no aparece en `data` del preview | PER-R17 |
+| PER-13 | Director | Preview con `plan_aligned=true`; un alumno alineado (requisito en `current_term`) y otro con requisito en otro cua. | Solo el alineado aparece; `plan_aligned=true` en la fila | PER-R17 |
+| PER-14 | Director | Store con varios `user_ids` alineados al plan | Se crean tantas filas `enrolled` como IDs enviados | PER-R14 |
 
 ## Referencias
 
-- Código: `app/Http/Controllers/ProjectPeriodController.php`, `PeriodEnrollmentService`, `PlanEnrollmentResolver`, `academic:backfill-project-periods`, `project-periods:sync-status`
+- Código: `app/Http/Controllers/ProjectPeriodController.php`, `ProjectPeriodParticipantController`, `PeriodEnrollmentService`, `PlanEnrollmentResolver`, `academic:backfill-project-periods`, `project-periods:sync-status`
 - Tablas: `project_periods`, `project_period_participants` ([database-schema](../technical/database-schema.md))
 - Permisos: `project_periods.*`
 - Relacionados: [04-catalogs.md](04-catalogs.md), [05-repositories.md](05-repositories.md), [07-academic-advisors.md](07-academic-advisors.md)

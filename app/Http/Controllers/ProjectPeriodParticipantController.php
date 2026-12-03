@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\EnrollPeriodParticipantsRequest;
 use App\Http\Requests\PreviewPeriodParticipantsRequest;
 use App\Models\ProjectPeriod;
+use App\Models\User;
 use App\Services\Advisors\PeriodEnrollmentService;
 use App\Support\Permissions;
 use Illuminate\Http\JsonResponse;
@@ -27,17 +28,32 @@ class ProjectPeriodParticipantController extends Controller implements HasMiddle
         ProjectPeriod $projectPeriod,
         PeriodEnrollmentService $enrollmentService,
     ): JsonResponse {
-        $users = $enrollmentService->preview($request->validated());
+        $paginator = $enrollmentService->preview($projectPeriod, $request->validated());
+
+        $data = collect($paginator->items())
+            ->map(function (User $user) use ($projectPeriod, $enrollmentService): array {
+                return [
+                    'id' => $user->id,
+                    'name' => $user->fullName(),
+                    'email' => $user->email,
+                    'career' => $user->studentProfile?->career?->name,
+                    'career_id' => $user->studentProfile?->career_id,
+                    'current_term' => $user->studentProfile?->current_term,
+                    'generation' => $user->studentProfile?->generation,
+                    'plan_aligned' => $enrollmentService->isPlanAligned($projectPeriod, $user),
+                ];
+            })
+            ->values()
+            ->all();
 
         return response()->json([
-            'users' => $users->map(fn ($user): array => [
-                'id' => $user->id,
-                'name' => $user->fullName(),
-                'email' => $user->email,
-                'career' => $user->studentProfile?->career?->name,
-                'current_term' => $user->studentProfile?->current_term,
-                'generation' => $user->studentProfile?->generation,
-            ])->values()->all(),
+            'data' => $data,
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'per_page' => $paginator->perPage(),
+                'total' => $paginator->total(),
+            ],
         ]);
     }
 
@@ -51,12 +67,22 @@ class ProjectPeriodParticipantController extends Controller implements HasMiddle
             ->mapWithKeys(fn ($reason, $key): array => [(int) $key => $reason])
             ->all();
 
-        if (count($userIds) === 1 && $request->filled('override_reason')) {
-            $overrideReasons[$userIds[0]] = $request->string('override_reason')->toString();
+        if ($request->filled('override_reason')) {
+            $sharedReason = $request->string('override_reason')->toString();
+            foreach ($userIds as $userId) {
+                if (! array_key_exists($userId, $overrideReasons) || blank($overrideReasons[$userId])) {
+                    $overrideReasons[$userId] = $sharedReason;
+                }
+            }
         }
 
         $enrollmentService->enrollMany($projectPeriod, $userIds, $overrideReasons);
 
-        return back()->with('status', 'Alumnos inscritos al periodo.');
+        return back()->with(
+            'status',
+            count($userIds) === 1
+                ? 'Alumno inscrito al periodo.'
+                : sprintf('%d alumnos inscritos al periodo.', count($userIds)),
+        );
     }
 }
