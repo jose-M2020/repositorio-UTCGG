@@ -176,6 +176,36 @@ class ProjectPeriodAcademicBridgeTest extends TestCase
         $this->assertSame($academicPeriod->id, $plan['mappings'][0]['academic_period_id']);
     }
 
+    public function test_show_includes_eligible_advisors_when_dates_come_from_academic_period(): void
+    {
+        Carbon::setTestNow('2026-10-15');
+
+        $director = User::factory()->create();
+        $director->assignRole('director');
+
+        $academicPeriod = AcademicPeriod::factory()->forSlot(2026, 3, 30)->create();
+        $projectType = ProjectType::query()->where('code', 'integrative')->firstOrFail();
+
+        $period = ProjectPeriod::factory()
+            ->forAcademicPeriod($academicPeriod)
+            ->create([
+                'project_type_id' => $projectType->id,
+            ]);
+
+        $teacher = User::factory()->teacher()->create();
+        $this->seedTeacherCareer($teacher, 'TIC');
+
+        $this->actingAs($director)
+            ->get(route('project_periods.show', $period))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('panel/project-periods/show')
+                ->where('period.effective_starts_at', $academicPeriod->starts_at->toDateString())
+                ->where('period.effective_ends_at', $academicPeriod->ends_at->toDateString())
+                ->has('eligibleAdvisors', 1)
+                ->where('eligibleAdvisors.0.user_id', $teacher->id));
+    }
+
     public function test_backfill_fails_on_collision_for_same_type_and_academic_period(): void
     {
         $this->allowLegacyProjectPeriodRows();

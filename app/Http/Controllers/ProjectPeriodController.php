@@ -39,7 +39,10 @@ class ProjectPeriodController extends Controller implements HasMiddleware
     public function index(): Response
     {
         $periods = ProjectPeriod::query()
-            ->with(['projectType:id,code,name', 'academicPeriod:id,code,name'])
+            ->with([
+                'projectType:id,code,name',
+                'academicPeriod:id,code,name,starts_at,ends_at',
+            ])
             ->latest('id')
             ->paginate(12)
             ->through(fn (ProjectPeriod $period): array => $this->serializePeriod($period));
@@ -72,7 +75,7 @@ class ProjectPeriodController extends Controller implements HasMiddleware
     ): Response {
         $projectPeriod->load([
             'projectType:id,code,name,is_team_project,requires_academic_advisor',
-            'academicPeriod:id,code,name',
+            'academicPeriod:id,code,name,starts_at,ends_at',
         ]);
 
         $participants = $projectPeriod->participants()

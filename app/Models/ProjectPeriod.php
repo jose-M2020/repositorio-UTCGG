@@ -85,19 +85,47 @@ class ProjectPeriod extends Model
     protected function effectiveStartsAt(): Attribute
     {
         return Attribute::get(function (): ?CarbonInterface {
-            $this->loadMissing('academicPeriod');
+            if ($this->starts_at !== null) {
+                return $this->starts_at;
+            }
 
-            return $this->starts_at ?? $this->academicPeriod?->starts_at;
+            $this->ensureAcademicPeriodDatesLoaded();
+
+            return $this->academicPeriod?->starts_at;
         });
     }
 
     protected function effectiveEndsAt(): Attribute
     {
         return Attribute::get(function (): ?CarbonInterface {
-            $this->loadMissing('academicPeriod');
+            if ($this->ends_at !== null) {
+                return $this->ends_at;
+            }
 
-            return $this->ends_at ?? $this->academicPeriod?->ends_at;
+            $this->ensureAcademicPeriodDatesLoaded();
+
+            return $this->academicPeriod?->ends_at;
         });
+    }
+
+    /**
+     * Partial eager loads (e.g. academicPeriod:id,code,name) omit date columns and
+     * make effective_* null. Reload the relation when those attributes are missing.
+     */
+    private function ensureAcademicPeriodDatesLoaded(): void
+    {
+        if ($this->relationLoaded('academicPeriod') && $this->academicPeriod !== null) {
+            $attributes = $this->academicPeriod->getAttributes();
+
+            if (
+                ! array_key_exists('starts_at', $attributes)
+                || ! array_key_exists('ends_at', $attributes)
+            ) {
+                $this->unsetRelation('academicPeriod');
+            }
+        }
+
+        $this->loadMissing('academicPeriod');
     }
 
     public function projectType(): BelongsTo

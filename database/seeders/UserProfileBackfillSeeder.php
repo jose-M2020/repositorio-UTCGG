@@ -95,7 +95,8 @@ class UserProfileBackfillSeeder extends Seeder
             return;
         }
 
-        $startsAt = $user->created_at?->toDateString() ?? now()->toDateString();
+        // Start of year so seeded teachers overlap typical demo academic periods.
+        $startsAt = now()->startOfYear()->toDateString();
 
         CareerAssignment::query()->firstOrCreate(
             [

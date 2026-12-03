@@ -58,11 +58,13 @@ class DatabaseSeeder extends Seeder
             'primary_career_id' => $ticCareerId,
             'can_be_advisor' => true,
         ]);
+        $careerAssignmentStartsAt = now()->startOfYear()->toDateString();
+
         CareerAssignment::query()->create([
             'user_id' => $directorCarrera->id,
             'career_id' => $ticCareerId,
             'position' => CareerPosition::CareerDirector,
-            'starts_at' => now()->toDateString(),
+            'starts_at' => $careerAssignmentStartsAt,
         ]);
 
         $docente = User::factory()->teacher()->create([
@@ -81,7 +83,7 @@ class DatabaseSeeder extends Seeder
             'user_id' => $docente->id,
             'career_id' => $ticCareerId,
             'position' => CareerPosition::Teacher,
-            'starts_at' => now()->toDateString(),
+            'starts_at' => $careerAssignmentStartsAt,
         ]);
 
         $alumno = User::factory()->student()->create([
