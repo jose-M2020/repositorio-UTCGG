@@ -13,7 +13,7 @@ Flujo institucional de punta a punta: [flows/academic-advisor-assignment.md](../
 | Actor | Qué hace aquí |
 |-------|---------------|
 | Director | CRUD de periodos, abrir/cerrar, inscribir |
-| Director de carrera | Consulta (`index`); asignaciones en [07](07-academic-advisors.md) |
+| Director de carrera | Consulta (`index`/`show`) acotada a sus carreras; asignaciones/cupos en [07](07-academic-advisors.md) |
 | Alumno | Se asocia a un periodo al crear repo que lo exige; puede figurar como inscrito |
 
 ## Conceptos clave

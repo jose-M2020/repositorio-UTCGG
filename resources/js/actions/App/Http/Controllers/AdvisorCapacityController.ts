@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AdvisorCapacityController::upsert
- * @see app/Http/Controllers/AdvisorCapacityController.php:23
+ * @see app/Http/Controllers/AdvisorCapacityController.php:25
  * @route '/project-periods/{project_period}/capacities'
  */
 export const upsert = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -16,7 +16,7 @@ upsert.definition = {
 
 /**
 * @see \App\Http\Controllers\AdvisorCapacityController::upsert
- * @see app/Http/Controllers/AdvisorCapacityController.php:23
+ * @see app/Http/Controllers/AdvisorCapacityController.php:25
  * @route '/project-periods/{project_period}/capacities'
  */
 upsert.url = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ upsert.url = (args: { project_period: number | { id: number } } | [project_perio
 
 /**
 * @see \App\Http\Controllers\AdvisorCapacityController::upsert
- * @see app/Http/Controllers/AdvisorCapacityController.php:23
+ * @see app/Http/Controllers/AdvisorCapacityController.php:25
  * @route '/project-periods/{project_period}/capacities'
  */
 upsert.put = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -59,7 +59,7 @@ upsert.put = (args: { project_period: number | { id: number } } | [project_perio
 
     /**
 * @see \App\Http\Controllers\AdvisorCapacityController::upsert
- * @see app/Http/Controllers/AdvisorCapacityController.php:23
+ * @see app/Http/Controllers/AdvisorCapacityController.php:25
  * @route '/project-periods/{project_period}/capacities'
  */
     const upsertForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -74,7 +74,7 @@ upsert.put = (args: { project_period: number | { id: number } } | [project_perio
 
             /**
 * @see \App\Http\Controllers\AdvisorCapacityController::upsert
- * @see app/Http/Controllers/AdvisorCapacityController.php:23
+ * @see app/Http/Controllers/AdvisorCapacityController.php:25
  * @route '/project-periods/{project_period}/capacities'
  */
         upsertForm.put = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

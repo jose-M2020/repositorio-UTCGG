@@ -206,6 +206,44 @@ class ProjectPeriodAcademicBridgeTest extends TestCase
                 ->where('eligibleAdvisors.0.user_id', $teacher->id));
     }
 
+    public function test_career_director_show_scopes_eligible_advisors_to_managed_careers(): void
+    {
+        Carbon::setTestNow('2026-10-15');
+
+        $careerDirector = User::factory()->teacher()->create();
+        $careerDirector->assignRole('career_director');
+        $this->seedCareerDirector($careerDirector, 'TIC');
+
+        $academicPeriod = AcademicPeriod::factory()->forSlot(2026, 3, 31)->create();
+        $projectType = ProjectType::query()->where('code', 'integrative')->firstOrFail();
+
+        $period = ProjectPeriod::factory()
+            ->forAcademicPeriod($academicPeriod)
+            ->create([
+                'project_type_id' => $projectType->id,
+            ]);
+
+        $ticTeacher = User::factory()->teacher()->create();
+        $this->seedTeacherCareer($ticTeacher, 'TIC');
+
+        $otherTeacher = User::factory()->teacher()->create();
+        $this->seedTeacherCareer($otherTeacher, 'MM');
+
+        $this->actingAs($careerDirector)
+            ->get(route('project_periods.show', $period))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('panel/project-periods/show')
+                ->has('eligibleAdvisors')
+                ->where(
+                    'eligibleAdvisors',
+                    fn ($advisors) => collect($advisors)->pluck('user_id')->contains($ticTeacher->id)
+                        && ! collect($advisors)->pluck('user_id')->contains($otherTeacher->id),
+                )
+                ->has('careers', 1)
+                ->where('careers.0.code', 'TIC'));
+    }
+
     public function test_backfill_fails_on_collision_for_same_type_and_academic_period(): void
     {
         $this->allowLegacyProjectPeriodRows();

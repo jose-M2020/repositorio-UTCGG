@@ -43,7 +43,7 @@ Asesor empresarial (persona externa): ver [08-business-advisors-and-companies.md
 | ADV-R4  | Si carga ≥ cupo, rechazo salvo `advisors.override_capacity` + motivo.                                                                                    |
 | ADV-R5  | `can_be_advisor = false` → fuera del pool de elegibles.                                                                                                  |
 | ADV-R6  | Elegible solo si alguna carrera del docente cubre la del repo y solapa fechas del periodo.                                                               |
-| ADV-R7  | Director de carrera sin “cualquier carrera” solo opera sobre sus carreras.                                                                               |
+| ADV-R7  | Director de carrera sin `users.career.any` solo ve/opera sobre sus carreras: detalle del periodo (elegibles, cobertura, inscritos, cupos), asignación, reparto y ajuste de capacidad. |
 | ADV-R8  | Un solo asesor `primary` activo por proyecto.                                                                                                            |
 | ADV-R9  | Reasignar = liberar el `primary` actual (`released_at`) y asignar otro `primary`; no toca co-asesores.                                                   |
 | ADV-R10 | Co-asesor (`role = co_advisor`): requiere `primary` activo; máximo `PROJECTS_MAX_CO_ADVISORS` (default **2**); misma validación de elegibilidad/cupo.   |
@@ -124,6 +124,8 @@ flowchart TD
 | ADV-13 | Director | Repo con primary y ya 2 co-asesores activos (max default); intenta un tercero | Asignación rechazada | ADV-R10 |
 | ADV-14 | Director | Primary Ana activa; intenta asignar a Ana como `co_advisor` | Asignación rechazada (docente ya activo en el repo) | ADV-R14 |
 | ADV-15 | Sistema (carga) | Docente con 1 primary y 1 co_advisor activos en el periodo | `currentLoad` = 2 | ADV-R15 |
+| ADV-16 | Director de carrera (solo TIC) | Abre el detalle de un periodo con elegibles TIC y ER | `eligibleAdvisors` y cobertura solo incluyen carrera TIC; no aparecen asesores solo-ER | ADV-R7 |
+| ADV-17 | Director de carrera (solo TIC) | Intenta upsert de capacidad para un docente solo asignado a ER | Validación rechazada en `user_id`; no se guarda el cupo | ADV-R7 |
 
 
 

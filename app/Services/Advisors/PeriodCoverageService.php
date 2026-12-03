@@ -17,6 +17,7 @@ class PeriodCoverageService
     ) {}
 
     /**
+     * @param  list<int>|null  $careerIds  When set, coverage is limited to these careers.
      * @return array{
      *     by_career: list<array<string, mixed>>,
      *     by_advisor: list<array<string, mixed>>,
@@ -24,17 +25,25 @@ class PeriodCoverageService
      *     alerts: list<string>
      * }
      */
-    public function summarize(ProjectPeriod $period): array
+    public function summarize(ProjectPeriod $period, ?array $careerIds = null): array
     {
         $period->loadMissing('projectType');
         $isTeamProject = (bool) $period->projectType?->is_team_project;
 
         $participants = $period->participants()
             ->where('status', ParticipantStatus::Enrolled->value)
+            ->when(
+                $careerIds !== null,
+                fn ($query) => $query->whereIn('career_id', $careerIds),
+            )
             ->get(['id', 'career_id', 'user_id']);
 
         $repositories = Repository::query()
             ->where('project_period_id', $period->id)
+            ->when(
+                $careerIds !== null,
+                fn ($query) => $query->whereIn('career_id', $careerIds),
+            )
             ->get(['id', 'career_id']);
 
         $assignments = RepositoryAdvisor::query()
@@ -45,18 +54,24 @@ class PeriodCoverageService
 
         $reposWithAdvisor = $assignments->pluck('repository_id')->unique();
 
-        $careerIds = $participants->pluck('career_id')
+        $resolvedCareerIds = $participants->pluck('career_id')
             ->merge($repositories->pluck('career_id'))
             ->filter()
             ->unique()
             ->values();
 
-        $careers = Career::query()->whereIn('id', $careerIds)->get()->keyBy('id');
+        if ($careerIds !== null) {
+            $resolvedCareerIds = $resolvedCareerIds
+                ->intersect($careerIds)
+                ->values();
+        }
 
-        $eligible = $this->eligibleAdvisorsQuery->forPeriod($period, null, requireCapacity: false);
+        $careers = Career::query()->whereIn('id', $resolvedCareerIds)->get()->keyBy('id');
+
+        $eligible = $this->eligibleAdvisorsQuery->forPeriod($period, $careerIds, requireCapacity: false);
 
         $byCareer = [];
-        foreach ($careerIds as $careerId) {
+        foreach ($resolvedCareerIds as $careerId) {
             $careerId = (int) $careerId;
             $demand = $isTeamProject
                 ? $repositories->where('career_id', $careerId)->count()

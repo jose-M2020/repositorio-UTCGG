@@ -123,6 +123,32 @@ class AdvisorCapacityAndEligibilityTest extends TestCase
         );
     }
 
+    public function test_career_director_cannot_upsert_capacity_outside_managed_careers(): void
+    {
+        $careerDirector = User::factory()->teacher()->create();
+        $careerDirector->assignRole('career_director');
+        $this->seedCareerDirector($careerDirector, 'TIC');
+        $careerDirector->givePermissionTo('advisors.capacity.manage');
+
+        $period = $this->makePeriod();
+
+        $outOfScope = User::factory()->teacher()->create();
+        $this->seedTeacherCareer($outOfScope, 'MM');
+
+        $this->actingAs($careerDirector)
+            ->put(route('project_periods.capacities.upsert', $period), [
+                'user_id' => $outOfScope->id,
+                'max_projects' => 3,
+                'is_available' => true,
+            ])
+            ->assertSessionHasErrors('user_id');
+
+        $this->assertDatabaseMissing('advisor_period_capacities', [
+            'project_period_id' => $period->id,
+            'user_id' => $outOfScope->id,
+        ]);
+    }
+
     public function test_load_does_not_mix_periods(): void
     {
         $type = ProjectType::query()->where('code', 'internship')->firstOrFail();

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::propose
- * @see app/Http/Controllers/ProjectPeriodController.php:226
+ * @see app/Http/Controllers/ProjectPeriodController.php:253
  * @route '/project-periods/{project_period}/distribute/propose'
  */
 export const propose = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ propose.definition = {
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::propose
- * @see app/Http/Controllers/ProjectPeriodController.php:226
+ * @see app/Http/Controllers/ProjectPeriodController.php:253
  * @route '/project-periods/{project_period}/distribute/propose'
  */
 propose.url = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ propose.url = (args: { project_period: number | { id: number } } | [project_peri
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodController::propose
- * @see app/Http/Controllers/ProjectPeriodController.php:226
+ * @see app/Http/Controllers/ProjectPeriodController.php:253
  * @route '/project-periods/{project_period}/distribute/propose'
  */
 propose.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -59,7 +59,7 @@ propose.post = (args: { project_period: number | { id: number } } | [project_per
 
     /**
 * @see \App\Http\Controllers\ProjectPeriodController::propose
- * @see app/Http/Controllers/ProjectPeriodController.php:226
+ * @see app/Http/Controllers/ProjectPeriodController.php:253
  * @route '/project-periods/{project_period}/distribute/propose'
  */
     const proposeForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -69,7 +69,7 @@ propose.post = (args: { project_period: number | { id: number } } | [project_per
 
             /**
 * @see \App\Http\Controllers\ProjectPeriodController::propose
- * @see app/Http/Controllers/ProjectPeriodController.php:226
+ * @see app/Http/Controllers/ProjectPeriodController.php:253
  * @route '/project-periods/{project_period}/distribute/propose'
  */
         proposeForm.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

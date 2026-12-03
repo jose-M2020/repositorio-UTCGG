@@ -10,6 +10,7 @@ use App\Models\AcademicPeriod;
 use App\Models\Career;
 use App\Models\ProjectPeriod;
 use App\Models\ProjectType;
+use App\Models\User;
 use App\Services\Advisors\AdvisorDistributionService;
 use App\Services\Advisors\EligibleAdvisorsQuery;
 use App\Services\Advisors\PeriodCoverageService;
@@ -69,6 +70,7 @@ class ProjectPeriodController extends Controller implements HasMiddleware
     }
 
     public function show(
+        Request $request,
         ProjectPeriod $projectPeriod,
         PeriodCoverageService $coverageService,
         EligibleAdvisorsQuery $eligibleAdvisorsQuery,
@@ -78,9 +80,17 @@ class ProjectPeriodController extends Controller implements HasMiddleware
             'academicPeriod:id,code,name,starts_at,ends_at',
         ]);
 
+        /** @var User $actor */
+        $actor = $request->user();
+        $scopedCareerIds = $this->viewerCareerScope($actor);
+
         $participants = $projectPeriod->participants()
             ->with(['user:id,first_name,last_name,second_last_name,email', 'career:id,code,name'])
             ->where('status', ParticipantStatus::Enrolled->value)
+            ->when(
+                $scopedCareerIds !== null,
+                fn ($query) => $query->whereIn('career_id', $scopedCareerIds),
+            )
             ->latest()
             ->get()
             ->map(fn ($participant): array => [
@@ -96,8 +106,30 @@ class ProjectPeriodController extends Controller implements HasMiddleware
             ->values()
             ->all();
 
+        $eligible = $eligibleAdvisorsQuery
+            ->forPeriod($projectPeriod, $scopedCareerIds, requireCapacity: false)
+            ->map(fn (array $row): array => [
+                'user_id' => (int) $row['user']->id,
+                'name' => $row['user']->fullName(),
+                'load' => $row['load'],
+                'capacity' => $row['capacity'],
+                'ratio' => $row['ratio'],
+                'career_ids' => $row['career_ids'],
+            ])
+            ->values()
+            ->all();
+
         $capacities = $projectPeriod->capacities()
             ->with('user:id,first_name,last_name,second_last_name,email')
+            ->when(
+                $scopedCareerIds !== null,
+                function ($query) use ($scopedCareerIds): void {
+                    $query->whereHas(
+                        'user.careerAssignments',
+                        fn ($assignments) => $assignments->whereIn('career_id', $scopedCareerIds),
+                    );
+                },
+            )
             ->get()
             ->map(fn ($capacity): array => [
                 'id' => $capacity->id,
@@ -110,22 +142,13 @@ class ProjectPeriodController extends Controller implements HasMiddleware
             ->values()
             ->all();
 
-        $eligible = $eligibleAdvisorsQuery
-            ->forPeriod($projectPeriod, null, requireCapacity: false)
-            ->map(fn (array $row): array => [
-                'user_id' => (int) $row['user']->id,
-                'name' => $row['user']->fullName(),
-                'load' => $row['load'],
-                'capacity' => $row['capacity'],
-                'ratio' => $row['ratio'],
-                'career_ids' => $row['career_ids'],
-            ])
-            ->values()
-            ->all();
-
         $careers = Career::query()
             ->active()
             ->ordered()
+            ->when(
+                $scopedCareerIds !== null,
+                fn ($query) => $query->whereIn('id', $scopedCareerIds),
+            )
             ->get(['id', 'code', 'name'])
             ->map(fn (Career $career): array => [
                 'id' => $career->id,
@@ -136,11 +159,15 @@ class ProjectPeriodController extends Controller implements HasMiddleware
             ->all();
 
         return Inertia::render('panel/project-periods/show', [
-            'period' => $this->serializePeriod($projectPeriod, detailed: true),
+            'period' => $this->serializePeriod(
+                $projectPeriod,
+                detailed: true,
+                careerIds: $scopedCareerIds,
+            ),
             'participants' => $participants,
             'capacities' => $capacities,
             'eligibleAdvisors' => $eligible,
-            'coverage' => $coverageService->summarize($projectPeriod),
+            'coverage' => $coverageService->summarize($projectPeriod, $scopedCareerIds),
             'careers' => $careers,
             'academicPeriods' => $this->academicPeriodOptions(),
             'defaultAdvisorCapacity' => (int) config('projects.default_advisor_capacity'),
@@ -246,10 +273,14 @@ class ProjectPeriodController extends Controller implements HasMiddleware
     }
 
     /**
+     * @param  list<int>|null  $careerIds
      * @return array<string, mixed>
      */
-    private function serializePeriod(ProjectPeriod $period, bool $detailed = false): array
-    {
+    private function serializePeriod(
+        ProjectPeriod $period,
+        bool $detailed = false,
+        ?array $careerIds = null,
+    ): array {
         $data = [
             'id' => $period->id,
             'name' => $period->name,
@@ -276,11 +307,32 @@ class ProjectPeriodController extends Controller implements HasMiddleware
             $data['is_team_project'] = (bool) $period->projectType?->is_team_project;
             $data['participants_count'] = $period->participants()
                 ->where('status', ParticipantStatus::Enrolled->value)
+                ->when(
+                    $careerIds !== null,
+                    fn ($query) => $query->whereIn('career_id', $careerIds),
+                )
                 ->count();
-            $data['repositories_count'] = $period->repositories()->count();
+            $data['repositories_count'] = $period->repositories()
+                ->when(
+                    $careerIds !== null,
+                    fn ($query) => $query->whereIn('career_id', $careerIds),
+                )
+                ->count();
         }
 
         return $data;
+    }
+
+    /**
+     * @return list<int>|null null = unrestricted (users.career.any)
+     */
+    private function viewerCareerScope(User $actor): ?array
+    {
+        if ($actor->can(Permissions::USERS_CAREER_ANY)) {
+            return null;
+        }
+
+        return $actor->managedCareerIds()->all();
     }
 
     /**
