@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { search } from '@/actions/App/Http/Controllers/UserController';
 import { Button, Input } from '@/shared/components/ui';
 import { formatUserName } from '@/shared/lib';
@@ -21,6 +21,12 @@ type UserSearchPickerProps = {
   /** Spatie role filter forwarded to users.search (`student` | `teacher`). */
   role?: 'student' | 'teacher';
   description?: string;
+  /** Skip these user ids in results (e.g. already enrolled). */
+  excludeIds?: number[];
+  /** Minimum characters before searching. Use 0 to browse on focus. */
+  minQueryLength?: number;
+  /** Render hidden inputs for form posts. */
+  includeHiddenInputs?: boolean;
 };
 
 type SearchResponse = {
@@ -37,19 +43,35 @@ export const UserSearchPicker = ({
   label = 'Buscar colaboradores',
   role,
   description,
+  excludeIds = [],
+  minQueryLength = 2,
+  includeHiddenInputs = true,
 }: UserSearchPickerProps) => {
   const listId = useId();
+  const resultsRef = useRef<HTMLUListElement | null>(null);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchableUser[]>([]);
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hasSearched, setHasSearched] = useState(false);
+
+  const excluded = new Set([...excludeIds, ...selected.map((user) => user.id)]);
 
   useEffect(() => {
-    if (query.trim().length < 2) {
-      setResults([]);
-      return;
+    const trimmed = query.trim();
+    if (trimmed.length < minQueryLength && !(minQueryLength === 0 && hasSearched)) {
+      if (trimmed.length < minQueryLength) {
+        setResults([]);
+        setLastPage(1);
+      }
+      if (minQueryLength > 0) {
+        return;
+      }
+      if (!hasSearched) {
+        return;
+      }
     }
 
     const timeout = window.setTimeout(async () => {
@@ -60,7 +82,7 @@ export const UserSearchPicker = ({
         const response = await fetch(
           search.url(undefined, {
             query: {
-              query,
+              query: trimmed,
               page,
               ...(role ? { role } : {}),
             },
@@ -79,9 +101,8 @@ export const UserSearchPicker = ({
         }
 
         const payload = (await response.json()) as SearchResponse;
-        setResults((current) =>
-          page === 1 ? payload.data : [...current, ...payload.data],
-        );
+        const next = payload.data.filter((user) => !excluded.has(user.id));
+        setResults((current) => (page === 1 ? next : [...current, ...next]));
         setLastPage(payload.last_page);
       } catch (fetchError) {
         setError(
@@ -95,7 +116,9 @@ export const UserSearchPicker = ({
     }, 300);
 
     return () => window.clearTimeout(timeout);
-  }, [query, page, role]);
+    // excluded is derived each render; depend on stable primitives
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, page, role, minQueryLength, hasSearched, excludeIds.join(','), selected.map((u) => u.id).join(',')]);
 
   const handleSelect = (user: SearchableUser) => {
     if (selected.some((item) => item.id === user.id)) {
@@ -103,18 +126,28 @@ export const UserSearchPicker = ({
     }
 
     if (selected.length >= max) {
-      setError(`Máximo ${max} colaboradores.`);
+      setError(`Máximo ${max} seleccionados.`);
       return;
     }
 
     onChange([...selected, user]);
-    setQuery('');
-    setResults([]);
-    setPage(1);
+    setResults((current) => current.filter((item) => item.id !== user.id));
   };
 
   const handleRemove = (userId: number) => {
     onChange(selected.filter((user) => user.id !== userId));
+  };
+
+  const handleResultsScroll = () => {
+    const node = resultsRef.current;
+    if (!node || loading || page >= lastPage) {
+      return;
+    }
+
+    const remaining = node.scrollHeight - node.scrollTop - node.clientHeight;
+    if (remaining < 48) {
+      setPage((current) => current + 1);
+    }
   };
 
   return (
@@ -135,6 +168,12 @@ export const UserSearchPicker = ({
           onChange={(event) => {
             setQuery(event.target.value);
             setPage(1);
+            setHasSearched(true);
+          }}
+          onFocus={() => {
+            if (minQueryLength === 0) {
+              setHasSearched(true);
+            }
           }}
           placeholder="Buscar por nombre, apellido o correo"
           aria-label={label}
@@ -145,12 +184,16 @@ export const UserSearchPicker = ({
       {error ? (
         <p className="text-[0.8rem] font-medium text-destructive">{error}</p>
       ) : null}
-      {loading ? (
+      {loading && results.length === 0 ? (
         <p className="text-[0.8rem] text-muted-foreground">Buscando...</p>
       ) : null}
 
       {results.length > 0 ? (
-        <ul className="max-h-48 overflow-y-auto rounded-lg border border-border bg-card">
+        <ul
+          ref={resultsRef}
+          onScroll={handleResultsScroll}
+          className="max-h-48 overflow-y-auto rounded-lg border border-border bg-card"
+        >
           {results.map((user) => (
             <li key={user.id}>
               <button
@@ -165,7 +208,12 @@ export const UserSearchPicker = ({
               </button>
             </li>
           ))}
-          {page < lastPage ? (
+          {loading ? (
+            <li className="px-3 py-2 text-xs text-muted-foreground">
+              Cargando más...
+            </li>
+          ) : null}
+          {!loading && page < lastPage ? (
             <li className="border-t border-border p-2">
               <Button
                 type="button"
@@ -182,15 +230,15 @@ export const UserSearchPicker = ({
       ) : null}
 
       {selected.length > 0 ? (
-        <ul className="space-y-2">
+        <ul className="max-h-40 space-y-2 overflow-y-auto">
           {selected.map((user) => (
             <li
               key={user.id}
               className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2 text-sm"
             >
-              <div>
-                <p className="font-medium">{formatUserName(user)}</p>
-                <p className="text-muted-foreground">{user.email}</p>
+              <div className="min-w-0">
+                <p className="truncate font-medium">{formatUserName(user)}</p>
+                <p className="truncate text-muted-foreground">{user.email}</p>
               </div>
               <Button
                 type="button"
@@ -201,11 +249,13 @@ export const UserSearchPicker = ({
               >
                 Quitar
               </Button>
-              <input
-                type="hidden"
-                name={mode === 'email' ? 'member_emails[]' : 'user_ids[]'}
-                value={mode === 'email' ? user.email : user.id}
-              />
+              {includeHiddenInputs ? (
+                <input
+                  type="hidden"
+                  name={mode === 'email' ? 'member_emails[]' : 'user_ids[]'}
+                  value={mode === 'email' ? user.email : user.id}
+                />
+              ) : null}
             </li>
           ))}
         </ul>

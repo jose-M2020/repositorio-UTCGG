@@ -7,6 +7,7 @@ export const readXsrfToken = (): string => {
 export const postJson = async <T>(
   url: string,
   body: Record<string, unknown>,
+  options?: { signal?: AbortSignal },
 ): Promise<T> => {
   const response = await fetch(url, {
     method: 'POST',
@@ -18,6 +19,7 @@ export const postJson = async <T>(
     },
     credentials: 'same-origin',
     body: JSON.stringify(body),
+    signal: options?.signal,
   });
 
   if (!response.ok) {

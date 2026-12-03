@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\ProjectPeriodParticipantController::preview
- * @see app/Http/Controllers/ProjectPeriodParticipantController.php:25
+ * @see app/Http/Controllers/ProjectPeriodParticipantController.php:26
  * @route '/project-periods/{project_period}/participants/preview'
  */
 export const preview = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ preview.definition = {
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodParticipantController::preview
- * @see app/Http/Controllers/ProjectPeriodParticipantController.php:25
+ * @see app/Http/Controllers/ProjectPeriodParticipantController.php:26
  * @route '/project-periods/{project_period}/participants/preview'
  */
 preview.url = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ preview.url = (args: { project_period: number | { id: number } } | [project_peri
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodParticipantController::preview
- * @see app/Http/Controllers/ProjectPeriodParticipantController.php:25
+ * @see app/Http/Controllers/ProjectPeriodParticipantController.php:26
  * @route '/project-periods/{project_period}/participants/preview'
  */
 preview.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -59,7 +59,7 @@ preview.post = (args: { project_period: number | { id: number } } | [project_per
 
     /**
 * @see \App\Http\Controllers\ProjectPeriodParticipantController::preview
- * @see app/Http/Controllers/ProjectPeriodParticipantController.php:25
+ * @see app/Http/Controllers/ProjectPeriodParticipantController.php:26
  * @route '/project-periods/{project_period}/participants/preview'
  */
     const previewForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -69,7 +69,7 @@ preview.post = (args: { project_period: number | { id: number } } | [project_per
 
             /**
 * @see \App\Http\Controllers\ProjectPeriodParticipantController::preview
- * @see app/Http/Controllers/ProjectPeriodParticipantController.php:25
+ * @see app/Http/Controllers/ProjectPeriodParticipantController.php:26
  * @route '/project-periods/{project_period}/participants/preview'
  */
         previewForm.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -80,7 +80,7 @@ preview.post = (args: { project_period: number | { id: number } } | [project_per
     preview.form = previewForm
 /**
 * @see \App\Http\Controllers\ProjectPeriodParticipantController::store
- * @see app/Http/Controllers/ProjectPeriodParticipantController.php:44
+ * @see app/Http/Controllers/ProjectPeriodParticipantController.php:60
  * @route '/project-periods/{project_period}/participants'
  */
 export const store = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -95,7 +95,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodParticipantController::store
- * @see app/Http/Controllers/ProjectPeriodParticipantController.php:44
+ * @see app/Http/Controllers/ProjectPeriodParticipantController.php:60
  * @route '/project-periods/{project_period}/participants'
  */
 store.url = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -128,7 +128,7 @@ store.url = (args: { project_period: number | { id: number } } | [project_period
 
 /**
 * @see \App\Http\Controllers\ProjectPeriodParticipantController::store
- * @see app/Http/Controllers/ProjectPeriodParticipantController.php:44
+ * @see app/Http/Controllers/ProjectPeriodParticipantController.php:60
  * @route '/project-periods/{project_period}/participants'
  */
 store.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -138,7 +138,7 @@ store.post = (args: { project_period: number | { id: number } } | [project_perio
 
     /**
 * @see \App\Http\Controllers\ProjectPeriodParticipantController::store
- * @see app/Http/Controllers/ProjectPeriodParticipantController.php:44
+ * @see app/Http/Controllers/ProjectPeriodParticipantController.php:60
  * @route '/project-periods/{project_period}/participants'
  */
     const storeForm = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -148,7 +148,7 @@ store.post = (args: { project_period: number | { id: number } } | [project_perio
 
             /**
 * @see \App\Http\Controllers\ProjectPeriodParticipantController::store
- * @see app/Http/Controllers/ProjectPeriodParticipantController.php:44
+ * @see app/Http/Controllers/ProjectPeriodParticipantController.php:60
  * @route '/project-periods/{project_period}/participants'
  */
         storeForm.post = (args: { project_period: number | { id: number } } | [project_period: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

@@ -23,6 +23,7 @@ export {
     AttachmentTitle,
     AttachmentTrigger,
 } from './attachment';
+export { Alert, AlertAction, AlertDescription, AlertTitle } from './alert';
 export { Avatar, AvatarBadge, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage } from './avatar';
 export { Button, buttonVariants } from './button';
 export { Checkbox } from './checkbox';
@@ -77,7 +78,22 @@ export {
     DialogTitle,
     DialogTrigger,
 } from './dialog';
+export {
+    Empty,
+    EmptyContent,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyMedia,
+    EmptyTitle,
+} from './empty';
 export { Input } from './input';
+export { Spinner } from './spinner';
+export {
+    Tabs,
+    TabsContent,
+    TabsList,
+    TabsTrigger,
+} from './tabs';
 export {
     Select,
     SelectContent,

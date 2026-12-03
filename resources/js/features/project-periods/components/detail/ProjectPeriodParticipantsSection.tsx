@@ -30,7 +30,7 @@ export const ProjectPeriodParticipantsSection = ({
               periodId={periodId}
               careers={careers}
               trigger={<Button type="button" size="sm" />}
-              triggerContent="Inscribir alumno"
+              triggerContent="Inscribir alumnos"
             />
           ) : null}
         </div>
