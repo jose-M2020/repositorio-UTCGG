@@ -34,6 +34,7 @@ No cubre asignación de alumnos al plan ni avance de cohorte: [99-known-gaps.md]
 | CUR-R6 | No se edita `total_terms` ni se borran etapas/plan si hay alumnos asignados: crear versión nueva. |
 | CUR-R7 | `project_types.requires_term = true` significa que el tipo se rige por el plan (inscripción fuera de plan exige motivo en módulos posteriores). |
 | CUR-R8 | Gestionar requiere `curricula.manage`. |
+| CUR-R9 | Al alta de alumno, el plan activo solo aplica si `applies_from` es null o `applies_from <= starts_at` del periodo de ingreso; si no hay plan aplicable, el alta falla con validación (no se crea perfil a medias). |
 
 ## Escenarios
 
@@ -43,6 +44,7 @@ No cubre asignación de alumnos al plan ni avance de cohorte: [99-known-gaps.md]
 | CUR-02 | Director | Intenta agregar un segundo TSU al mismo plan | Validación falla en `education_level_id` | CUR-R3 |
 | CUR-03 | Director | Agrega requisito en término 13 con plan de 12 | Validación falla en `term_number` | CUR-R4 |
 | CUR-04 | Alumno | Abre `careers/{id}/curricula` | 403 Forbidden | CUR-R8 |
+| CUR-05 | Director | Alta alumno; plan activo con `applies_from` posterior al `starts_at` del periodo de ingreso | Validación: no se asigna plan; mensaje de plan no aplicable | CUR-R9 |
 
 ## Referencias
 

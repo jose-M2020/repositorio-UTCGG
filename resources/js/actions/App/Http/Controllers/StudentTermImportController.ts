@@ -1,85 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
-* @see \App\Http\Controllers\StudentTermImportController::index
- * @see app/Http/Controllers/StudentTermImportController.php:26
- * @route '/academic/term-import'
- */
-export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: index.url(options),
-    method: 'get',
-})
-
-index.definition = {
-    methods: ["get","head"],
-    url: '/academic/term-import',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\StudentTermImportController::index
- * @see app/Http/Controllers/StudentTermImportController.php:26
- * @route '/academic/term-import'
- */
-index.url = (options?: RouteQueryOptions) => {
-    return index.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\StudentTermImportController::index
- * @see app/Http/Controllers/StudentTermImportController.php:26
- * @route '/academic/term-import'
- */
-index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: index.url(options),
-    method: 'get',
-})
-/**
-* @see \App\Http\Controllers\StudentTermImportController::index
- * @see app/Http/Controllers/StudentTermImportController.php:26
- * @route '/academic/term-import'
- */
-index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: index.url(options),
-    method: 'head',
-})
-
-    /**
-* @see \App\Http\Controllers\StudentTermImportController::index
- * @see app/Http/Controllers/StudentTermImportController.php:26
- * @route '/academic/term-import'
- */
-    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: index.url(options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\StudentTermImportController::index
- * @see app/Http/Controllers/StudentTermImportController.php:26
- * @route '/academic/term-import'
- */
-        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url(options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\StudentTermImportController::index
- * @see app/Http/Controllers/StudentTermImportController.php:26
- * @route '/academic/term-import'
- */
-        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    index.form = indexForm
-/**
 * @see \App\Http\Controllers\StudentTermImportController::preview
- * @see app/Http/Controllers/StudentTermImportController.php:31
+ * @see app/Http/Controllers/StudentTermImportController.php:24
  * @route '/academic/term-import/preview'
  */
 export const preview = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +16,7 @@ preview.definition = {
 
 /**
 * @see \App\Http\Controllers\StudentTermImportController::preview
- * @see app/Http/Controllers/StudentTermImportController.php:31
+ * @see app/Http/Controllers/StudentTermImportController.php:24
  * @route '/academic/term-import/preview'
  */
 preview.url = (options?: RouteQueryOptions) => {
@@ -103,7 +25,7 @@ preview.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StudentTermImportController::preview
- * @see app/Http/Controllers/StudentTermImportController.php:31
+ * @see app/Http/Controllers/StudentTermImportController.php:24
  * @route '/academic/term-import/preview'
  */
 preview.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +35,7 @@ preview.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\StudentTermImportController::preview
- * @see app/Http/Controllers/StudentTermImportController.php:31
+ * @see app/Http/Controllers/StudentTermImportController.php:24
  * @route '/academic/term-import/preview'
  */
     const previewForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +45,7 @@ preview.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\StudentTermImportController::preview
- * @see app/Http/Controllers/StudentTermImportController.php:31
+ * @see app/Http/Controllers/StudentTermImportController.php:24
  * @route '/academic/term-import/preview'
  */
         previewForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +56,7 @@ preview.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     preview.form = previewForm
 /**
 * @see \App\Http\Controllers\StudentTermImportController::apply
- * @see app/Http/Controllers/StudentTermImportController.php:46
+ * @see app/Http/Controllers/StudentTermImportController.php:39
  * @route '/academic/term-import/apply'
  */
 export const apply = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -149,7 +71,7 @@ apply.definition = {
 
 /**
 * @see \App\Http\Controllers\StudentTermImportController::apply
- * @see app/Http/Controllers/StudentTermImportController.php:46
+ * @see app/Http/Controllers/StudentTermImportController.php:39
  * @route '/academic/term-import/apply'
  */
 apply.url = (options?: RouteQueryOptions) => {
@@ -158,7 +80,7 @@ apply.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StudentTermImportController::apply
- * @see app/Http/Controllers/StudentTermImportController.php:46
+ * @see app/Http/Controllers/StudentTermImportController.php:39
  * @route '/academic/term-import/apply'
  */
 apply.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -168,7 +90,7 @@ apply.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\StudentTermImportController::apply
- * @see app/Http/Controllers/StudentTermImportController.php:46
+ * @see app/Http/Controllers/StudentTermImportController.php:39
  * @route '/academic/term-import/apply'
  */
     const applyForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -178,7 +100,7 @@ apply.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\StudentTermImportController::apply
- * @see app/Http/Controllers/StudentTermImportController.php:46
+ * @see app/Http/Controllers/StudentTermImportController.php:39
  * @route '/academic/term-import/apply'
  */
         applyForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -189,7 +111,7 @@ apply.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     apply.form = applyForm
 /**
 * @see \App\Http\Controllers\StudentTermImportController::downloadRejections
- * @see app/Http/Controllers/StudentTermImportController.php:61
+ * @see app/Http/Controllers/StudentTermImportController.php:54
  * @route '/academic/term-import/rejections'
  */
 export const downloadRejections = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -204,7 +126,7 @@ downloadRejections.definition = {
 
 /**
 * @see \App\Http\Controllers\StudentTermImportController::downloadRejections
- * @see app/Http/Controllers/StudentTermImportController.php:61
+ * @see app/Http/Controllers/StudentTermImportController.php:54
  * @route '/academic/term-import/rejections'
  */
 downloadRejections.url = (options?: RouteQueryOptions) => {
@@ -213,7 +135,7 @@ downloadRejections.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\StudentTermImportController::downloadRejections
- * @see app/Http/Controllers/StudentTermImportController.php:61
+ * @see app/Http/Controllers/StudentTermImportController.php:54
  * @route '/academic/term-import/rejections'
  */
 downloadRejections.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -223,7 +145,7 @@ downloadRejections.post = (options?: RouteQueryOptions): RouteDefinition<'post'>
 
     /**
 * @see \App\Http\Controllers\StudentTermImportController::downloadRejections
- * @see app/Http/Controllers/StudentTermImportController.php:61
+ * @see app/Http/Controllers/StudentTermImportController.php:54
  * @route '/academic/term-import/rejections'
  */
     const downloadRejectionsForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -233,7 +155,7 @@ downloadRejections.post = (options?: RouteQueryOptions): RouteDefinition<'post'>
 
             /**
 * @see \App\Http\Controllers\StudentTermImportController::downloadRejections
- * @see app/Http/Controllers/StudentTermImportController.php:61
+ * @see app/Http/Controllers/StudentTermImportController.php:54
  * @route '/academic/term-import/rejections'
  */
         downloadRejectionsForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -242,6 +164,6 @@ downloadRejections.post = (options?: RouteQueryOptions): RouteDefinition<'post'>
         })
     
     downloadRejections.form = downloadRejectionsForm
-const StudentTermImportController = { index, preview, apply, downloadRejections }
+const StudentTermImportController = { preview, apply, downloadRejections }
 
 export default StudentTermImportController

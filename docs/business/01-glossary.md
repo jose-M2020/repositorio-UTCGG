@@ -7,9 +7,13 @@ Términos usados en **dos o más** módulos. Términos de un solo módulo van en
 | **Repositorio** | Proyecto académico registrado en el sistema (`repositories`). |
 | **Miembro** | Usuario en la pivot `repository_user` con acceso de gestión al repo. |
 | **Catálogo institucional** | Carreras, tipos de proyecto y niveles educativos activos. |
-| **Periodo escolar** | Ventana del calendario institucional (`academic_periods`) con fechas reales y `sequence`. |
-| **Ancla (term anchor)** | Par `term_academic_period_id` + `current_term` del alumno; base de la proyección §9.1. |
-| **Proyección de cuatrimestre** | Periodo escolar esperado para un requisito: `sequence_ancla + (term_requisito − current_term)`. |
+| **Periodo escolar** | Ventana del calendario institucional (`academic_periods`) con fechas reales y `sequence` (ej. Sep–Dic 2025). |
+| **Cuatrimestre del plan (`current_term`)** | Número del plan de estudios en el que está el alumno (1…N): “está en 4.º cuatrimestre”, no el nombre del periodo escolar. |
+| **Ancla (term anchor)** | Dónde está el alumno **hoy** en el calendario: el par `current_term` + `term_academic_period_id`. En prosa: “está en el cuatrimestre X **confirmado para** el periodo escolar Y”. Base de la proyección al calendario e inscripción a periodos de proyecto. |
+| **Confirmar ancla** | Actualizar solo el periodo escolar del ancla (`term_academic_period_id`) **sin** subir el cuatrimestre del plan. Caso típico: el alumno **sigue en el mismo** cuatrimestre (repitió o no avanzó) pero ya corrió un periodo escolar nuevo. |
+| **Avance de cohorte** | Operación masiva: para alumnos activos con ancla, o bien **pasar al siguiente** cuatrimestre del plan (`advance`: `current_term + 1` + nuevo periodo) o **confirmar ancla** (`confirm`) al periodo destino. No elige alumno a alumno. |
+| **Importación de cuatrimestres (CSV)** | Misma familia de datos (cuatrimestre + periodo del alumno), pero por fila: se indica explícitamente `current_term` y `academic_period_code` (correcciones, carga puntual, excepciones). No es “+1 a todos”. |
+| **Proyección de cuatrimestre** | Periodo escolar esperado para un requisito del plan a partir del ancla: `sequence_ancla + (term_requisito − current_term)`. En prosa: “si hoy está en el 4 en Sep–Dic 2025, ¿en qué periodo escolar caería el 6?”. |
 | **Periodo / temporada de proyecto** | Ventana (`project_periods`) por tipo de proyecto: `draft` → `open` → `closed`. |
 | **Inscrito** | Alumno en `project_period_participants` de un periodo. |
 | **Asesor académico** | Docente (`users` + `teacher_profiles`) asignado vía `repository_advisors`. |

@@ -197,6 +197,21 @@ class CohortCalendarModuleTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_http_student_terms_page_exposes_tabs_for_director(): void
+    {
+        $director = User::factory()->create();
+        $director->assignRole('director');
+
+        $this->actingAs($director)
+            ->get(route('academic.cohort-advance.index'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('panel/academic/cohort-advance')
+                ->where('canAdvance', true)
+                ->where('canImport', true)
+                ->where('initialTab', 'cohort'));
+    }
+
     public function test_http_term_import_preview_with_csv(): void
     {
         $director = User::factory()->create();

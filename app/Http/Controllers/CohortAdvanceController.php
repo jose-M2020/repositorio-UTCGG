@@ -10,6 +10,7 @@ use App\Services\Academic\AdvanceCohortTermService;
 use App\Support\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Inertia\Inertia;
@@ -21,36 +22,65 @@ class CohortAdvanceController extends Controller implements HasMiddleware
     {
         return [
             'auth',
-            new Middleware('permission:'.Permissions::TERMS_ADVANCE.'|'.Permissions::TERMS_ADVANCE_ANY),
+            new Middleware(
+                'permission:'.Permissions::TERMS_ADVANCE.'|'.Permissions::TERMS_ADVANCE_ANY.'|'.Permissions::TERMS_IMPORT,
+                only: ['index'],
+            ),
+            new Middleware(
+                'permission:'.Permissions::TERMS_ADVANCE.'|'.Permissions::TERMS_ADVANCE_ANY,
+                only: ['store'],
+            ),
         ];
     }
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $periods = AcademicPeriod::query()
-            ->ordered()
-            ->get(['id', 'code', 'name', 'status', 'sequence'])
-            ->map(fn (AcademicPeriod $period): array => [
-                'id' => $period->id,
-                'code' => $period->code,
-                'name' => $period->name,
-                'status' => $period->status->value,
-                'sequence' => $period->sequence,
-            ]);
+        $user = $request->user();
+        $canAdvance = $user !== null && (
+            $user->can(Permissions::TERMS_ADVANCE)
+            || $user->can(Permissions::TERMS_ADVANCE_ANY)
+        );
+        $canImport = $user !== null && $user->can(Permissions::TERMS_IMPORT);
 
-        $careers = Career::query()
-            ->active()
-            ->orderBy('name')
-            ->get(['id', 'code', 'name'])
-            ->map(fn (Career $career): array => [
-                'id' => $career->id,
-                'code' => $career->code,
-                'name' => $career->name,
-            ]);
+        $periods = [];
+        $careers = [];
+
+        if ($canAdvance) {
+            $periods = AcademicPeriod::query()
+                ->ordered()
+                ->get(['id', 'code', 'name', 'status', 'sequence'])
+                ->map(fn (AcademicPeriod $period): array => [
+                    'id' => $period->id,
+                    'code' => $period->code,
+                    'name' => $period->name,
+                    'status' => $period->status->value,
+                    'sequence' => $period->sequence,
+                ])
+                ->all();
+
+            $careers = Career::query()
+                ->active()
+                ->orderBy('name')
+                ->get(['id', 'code', 'name'])
+                ->map(fn (Career $career): array => [
+                    'id' => $career->id,
+                    'code' => $career->code,
+                    'name' => $career->name,
+                ])
+                ->all();
+        }
+
+        $requestedTab = $request->query('tab');
+        $initialTab = $requestedTab === 'import' && $canImport
+            ? 'import'
+            : ($canAdvance ? 'cohort' : 'import');
 
         return Inertia::render('panel/academic/cohort-advance', [
             'academicPeriods' => $periods,
             'careers' => $careers,
+            'canAdvance' => $canAdvance,
+            'canImport' => $canImport,
+            'initialTab' => $initialTab,
         ]);
     }
 

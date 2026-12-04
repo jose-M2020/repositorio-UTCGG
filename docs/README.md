@@ -23,7 +23,7 @@ Plantilla de módulo: [_templates/module.md](_templates/module.md).
 | Planes de estudio (etapas y requisitos) | [business/11-curricula.md](business/11-curricula.md) |
 | Huecos conocidos / deuda | [business/99-known-gaps.md](business/99-known-gaps.md) |
 | Flujo institucional de asignación académica | [flows/academic-advisor-assignment.md](flows/academic-advisor-assignment.md) |
-| Avance de cohorte, import CSV y calendario | [flows/cohort-advance-and-calendar.md](flows/cohort-advance-and-calendar.md) |
+| Avance de cohorte (incluye import CSV) y calendario | [flows/cohort-advance-and-calendar.md](flows/cohort-advance-and-calendar.md) |
 | Tablas, FKs, enums de BD | [technical/database-schema.md](technical/database-schema.md) |
 
 ## Convención

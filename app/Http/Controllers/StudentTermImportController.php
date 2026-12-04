@@ -10,8 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Response as HttpResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 
 class StudentTermImportController extends Controller implements HasMiddleware
 {
@@ -21,11 +19,6 @@ class StudentTermImportController extends Controller implements HasMiddleware
             'auth',
             new Middleware(Permissions::ability(Permissions::TERMS_IMPORT)),
         ];
-    }
-
-    public function index(): Response
-    {
-        return Inertia::render('panel/academic/term-import', []);
     }
 
     public function preview(Request $request, EnsureCanAdvanceTerms $ensure, ImportStudentTermsService $service): JsonResponse

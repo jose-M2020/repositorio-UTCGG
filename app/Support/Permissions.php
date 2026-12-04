@@ -154,9 +154,9 @@ final class Permissions
 
             ['name' => self::ACADEMIC_PERIODS_MANAGE, 'description' => 'Gestionar periodos escolares y marcar el actual', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => 'academic_periods.manage'],
             ['name' => self::CURRICULA_MANAGE, 'description' => 'Gestionar planes de estudio, etapas y requisitos', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => 'curricula.manage'],
-            ['name' => self::TERMS_ADVANCE, 'description' => 'Avanzar o confirmar cuatrimestre en sus carreras', 'section' => self::SECTION_ACTION, 'shared_as' => 'terms.advance'],
-            ['name' => self::TERMS_ADVANCE_ANY, 'description' => 'Avanzar o confirmar cuatrimestre en cualquier carrera', 'section' => self::SECTION_ACTION, 'shared_as' => 'terms.advance.any'],
-            ['name' => self::TERMS_IMPORT, 'description' => 'Importar cuatrimestres desde CSV', 'section' => self::SECTION_ACTION, 'shared_as' => 'terms.import'],
+            ['name' => self::TERMS_ADVANCE, 'description' => 'Actualizar cuatrimestres por cohorte en sus carreras', 'section' => self::SECTION_ACTION, 'shared_as' => 'terms.advance'],
+            ['name' => self::TERMS_ADVANCE_ANY, 'description' => 'Actualizar cuatrimestres por cohorte en cualquier carrera', 'section' => self::SECTION_ACTION, 'shared_as' => 'terms.advance.any'],
+            ['name' => self::TERMS_IMPORT, 'description' => 'Actualizar cuatrimestres por archivo CSV', 'section' => self::SECTION_ACTION, 'shared_as' => 'terms.import'],
             ['name' => self::STUDENTS_LIFECYCLE, 'description' => 'Acciones de ciclo de vida sobre alumnos de sus carreras', 'section' => self::SECTION_ACTION, 'shared_as' => 'students.lifecycle'],
             ['name' => self::STUDENTS_LIFECYCLE_ANY, 'description' => 'Acciones de ciclo de vida sobre cualquier alumno', 'section' => self::SECTION_ACTION, 'shared_as' => 'students.lifecycle.any'],
             ['name' => self::ACADEMIC_CALENDAR_VIEW, 'description' => 'Ver el calendario academico institucional', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => 'academic_calendar.view'],

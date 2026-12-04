@@ -6,7 +6,6 @@ import {
   ClipboardList,
   CalendarDays,
   Compass,
-  FileUp,
   ListChecks,
   FileText,
   FolderKanban,
@@ -142,21 +141,13 @@ const useNavGroups = (): NavMainGroup[] => {
         ]
       : []),
     ...(auth.abilities[AUTH_ABILITIES.TERMS_ADVANCE] ||
-    auth.abilities[AUTH_ABILITIES.TERMS_ADVANCE_ANY]
+    auth.abilities[AUTH_ABILITIES.TERMS_ADVANCE_ANY] ||
+    auth.abilities[AUTH_ABILITIES.TERMS_IMPORT]
       ? [
           {
             title: 'Avance de cohorte',
             url: '/academic/cohort-advance',
             icon: ListChecks,
-          },
-        ]
-      : []),
-    ...(auth.abilities[AUTH_ABILITIES.TERMS_IMPORT]
-      ? [
-          {
-            title: 'Importar cuatrimestres',
-            url: '/academic/term-import',
-            icon: FileUp,
           },
         ]
       : []),

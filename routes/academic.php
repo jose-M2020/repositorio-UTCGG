@@ -25,8 +25,6 @@ Route::get('academic/cohort-advance', [CohortAdvanceController::class, 'index'])
 Route::post('academic/cohort-advance', [CohortAdvanceController::class, 'store'])
     ->name('academic.cohort-advance.store');
 
-Route::get('academic/term-import', [StudentTermImportController::class, 'index'])
-    ->name('academic.term-import.index');
 Route::post('academic/term-import/preview', [StudentTermImportController::class, 'preview'])
     ->name('academic.term-import.preview');
 Route::post('academic/term-import/apply', [StudentTermImportController::class, 'apply'])
