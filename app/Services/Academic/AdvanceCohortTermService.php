@@ -3,6 +3,7 @@
 namespace App\Services\Academic;
 
 use App\Enums\AcademicStatus;
+use App\Enums\CohortAdvanceRowAction;
 use App\Enums\StudentTermChangeReason;
 use App\Models\AcademicPeriod;
 use App\Models\CurriculumStage;
@@ -28,6 +29,7 @@ final class AdvanceCohortTermService
      *     mode: string,
      *     career_ids?: list<int>|null,
      *     stage_boundary_decisions?: array<int, string>,
+     *     excluded_student_ids?: list<int>,
      * }  $input
      * @return array{
      *     preview: bool,
@@ -53,6 +55,10 @@ final class AdvanceCohortTermService
 
         $careerIds = $input['career_ids'] ?? null;
         $decisions = $input['stage_boundary_decisions'] ?? [];
+        $excludedIds = array_fill_keys(
+            array_map('intval', $input['excluded_student_ids'] ?? []),
+            true,
+        );
 
         $baseQuery = StudentProfile::query()
             ->with(['user:id,first_name,last_name,second_last_name', 'curriculum.stages'])
@@ -79,9 +85,21 @@ final class AdvanceCohortTermService
 
         /** @var StudentProfile $profile */
         foreach ($query->cursor() as $profile) {
-            $row = $this->buildPreviewRow($profile, $destination, $mode);
+            $row = $this->buildPreviewRow($profile, $destination, $mode, $decisions);
 
-            if ($row['action'] === 'skip') {
+            if (isset($excludedIds[$profile->id])) {
+                $row['action'] = CohortAdvanceRowAction::SkipExcluded->value;
+                $row['needs_decision'] = false;
+                unset($row['stage_boundary_decision']);
+                $skipped++;
+                $rows[] = $row;
+
+                continue;
+            }
+
+            $action = CohortAdvanceRowAction::from($row['action']);
+
+            if ($action->isSkipped()) {
                 $skipped++;
                 $rows[] = $row;
 
@@ -89,14 +107,18 @@ final class AdvanceCohortTermService
             }
 
             if ($preview) {
-                if ($row['at_stage_boundary'] && $mode === self::MODE_ADVANCE) {
-                    $decision = $decisions[$profile->id] ?? null;
-                    if ($decision === null) {
-                        $row['needs_decision'] = true;
-                    } else {
-                        $row['stage_boundary_decision'] = $decision;
-                    }
-                }
+                $rows[] = $row;
+
+                continue;
+            }
+
+            if ($action === CohortAdvanceRowAction::NeedsDecision) {
+                $errors[] = [
+                    'student_profile_id' => $profile->id,
+                    'message' => 'Falta decisión en límite de etapa.',
+                ];
+                $row['applied'] = false;
+                $row['error'] = $errors[array_key_last($errors)]['message'];
                 $rows[] = $row;
 
                 continue;
@@ -212,33 +234,53 @@ final class AdvanceCohortTermService
     }
 
     /**
+     * @param  array<int, string>  $decisions
      * @return array<string, mixed>
      */
     private function buildPreviewRow(
         StudentProfile $profile,
         AcademicPeriod $destination,
         string $mode,
+        array $decisions,
     ): array {
         $currentTerm = (int) $profile->current_term;
         $curriculum = $profile->curriculum;
         $stage = $curriculum ? $this->stageForTerm($curriculum, $currentTerm) : null;
-        $atBoundary = $stage !== null && $currentTerm === $stage->last_term_number;
+        $atBoundary = $stage !== null && $currentTerm === $stage->last_term_number
+            && $mode === self::MODE_ADVANCE;
 
-        $action = 'apply';
         $toTerm = $currentTerm;
+        $action = CohortAdvanceRowAction::AdvanceTerm;
+        $needsDecision = false;
+        $stageBoundaryDecision = null;
 
         if ($mode === self::MODE_CONFIRM) {
+            $action = CohortAdvanceRowAction::AnchorOnly;
             if ($profile->term_academic_period_id === $destination->id) {
-                $action = 'skip';
+                $action = CohortAdvanceRowAction::SkipAlreadyAnchored;
             }
         } else {
             $toTerm = $currentTerm + 1;
             if ($stage === null || ($atBoundary === false && $this->stageForTerm($curriculum, $toTerm) === null)) {
-                $action = 'skip';
+                $action = CohortAdvanceRowAction::SkipNoNextTerm;
+            } elseif ($atBoundary) {
+                $decision = $decisions[$profile->id] ?? null;
+                if ($decision === null) {
+                    $action = CohortAdvanceRowAction::NeedsDecision;
+                    $needsDecision = true;
+                    $toTerm = $currentTerm;
+                } elseif ($decision === self::BOUNDARY_GRADUATE_STAGE) {
+                    $action = CohortAdvanceRowAction::GraduateStage;
+                    $stageBoundaryDecision = $decision;
+                    $toTerm = $currentTerm;
+                } else {
+                    $action = CohortAdvanceRowAction::AdvanceTerm;
+                    $stageBoundaryDecision = $decision;
+                }
             }
         }
 
-        return [
+        $row = [
             'student_profile_id' => $profile->id,
             'user_id' => $profile->user_id,
             'student_number' => $profile->student_number,
@@ -249,10 +291,17 @@ final class AdvanceCohortTermService
             'anchor_period_id' => $profile->term_academic_period_id,
             'destination_period_id' => $destination->id,
             'destination_period_code' => $destination->code,
-            'at_stage_boundary' => $atBoundary && $mode === self::MODE_ADVANCE,
-            'action' => $action,
+            'at_stage_boundary' => $atBoundary,
+            'action' => $action->value,
             'mode' => $mode,
+            'needs_decision' => $needsDecision,
         ];
+
+        if ($stageBoundaryDecision !== null) {
+            $row['stage_boundary_decision'] = $stageBoundaryDecision;
+        }
+
+        return $row;
     }
 
     private function stageForTerm($curriculum, int $termNumber): ?CurriculumStage

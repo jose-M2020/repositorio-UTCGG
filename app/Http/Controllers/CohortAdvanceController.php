@@ -89,20 +89,13 @@ class CohortAdvanceController extends Controller implements HasMiddleware
         EnsureCanAdvanceTerms $ensure,
         AdvanceCohortTermService $service,
     ): JsonResponse|RedirectResponse {
-        $validated = $request->validated();
         $preview = $request->boolean('preview');
+        $payload = $request->cohortPayload();
 
-        $careerIds = $ensure->resolveCareerScope(
+        $payload['career_ids'] = $ensure->resolveCareerScope(
             $request->user(),
-            isset($validated['career_ids']) ? array_map('intval', $validated['career_ids']) : null,
+            $payload['career_ids'],
         );
-
-        $payload = [
-            'destination_academic_period_id' => (int) $validated['destination_academic_period_id'],
-            'mode' => $validated['mode'],
-            'career_ids' => $careerIds,
-            'stage_boundary_decisions' => $validated['stage_boundary_decisions'] ?? [],
-        ];
 
         $result = $service->run($request->user(), $payload, $preview);
 
@@ -118,6 +111,8 @@ class CohortAdvanceController extends Controller implements HasMiddleware
             ? 'Se procesó 1 alumno.'
             : "Se procesaron {$result['processed']} alumnos.";
 
-        return back()->with('status', $message);
+        return back()
+            ->with('status', $message)
+            ->with('cohortResult', $result);
     }
 }
