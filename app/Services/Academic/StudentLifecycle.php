@@ -426,6 +426,7 @@ final class StudentLifecycle
      */
     public function resolveEntryPeriod(StudentProfile $profile, array $options = []): ?AcademicPeriod
     {
+        // Resolve entry period: explicit ID -> admission date/year -> profile/current period.
         if (! empty($options['entry_academic_period_id'])) {
             return AcademicPeriod::query()->find((int) $options['entry_academic_period_id']);
         }
@@ -464,6 +465,7 @@ final class StudentLifecycle
 
     public function resolveCurriculum(int $careerId, AcademicPeriod $entry, ?int $overrideId = null): ?Curriculum
     {
+        // Resolve curriculum: explicit override, else latest active plan valid for entry date.
         if ($overrideId !== null) {
             return Curriculum::query()
                 ->whereKey($overrideId)
@@ -604,6 +606,7 @@ final class StudentLifecycle
      */
     private function resolveStartTerm(Curriculum $curriculum, array $options): int
     {
+        // Resolve starting term: stage by education level -> explicit term -> default term 1.
         if (! empty($options['education_level_id'])) {
             $stage = $curriculum->stages
                 ->firstWhere('education_level_id', (int) $options['education_level_id']);

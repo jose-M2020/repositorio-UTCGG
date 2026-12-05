@@ -1,9 +1,11 @@
-import type { PaginationState } from '@tanstack/react-table';
+import type { PaginationState, RowSelectionState } from '@tanstack/react-table';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { createDataTableColumnHelper, DataTable } from './index';
 import { createExpandColumn } from './createExpandColumn';
+import { createSelectColumn } from './createSelectColumn';
 
 type Row = {
   id: string;
@@ -351,6 +353,72 @@ describe('DataTable', () => {
 
       // Then
       expect(screen.getByText('Detalle controlado de Ana')).toBeInTheDocument();
+    });
+  });
+
+  describe('when rows support selection', () => {
+    it('should toggle a row through the select column checkbox', async () => {
+      // Given
+      const user = userEvent.setup();
+      const onRowSelectionChange = vi.fn();
+      const rowSelection: RowSelectionState = {};
+
+      render(
+        <DataTable<Row>
+          columns={[createSelectColumn<Row>(), nameColumn()]}
+          data={sampleRows}
+          pagination={false}
+          tableOptions={{
+            getRowId: (row: Row) => row.id,
+            state: { rowSelection },
+            onRowSelectionChange,
+          }}
+        />,
+      );
+
+      // When
+      await user.click(screen.getAllByRole('checkbox', { name: /seleccionar fila/i })[0]);
+
+      // Then
+      expect(onRowSelectionChange).toHaveBeenCalled();
+      expect(onRowSelectionChange.mock.calls[0][0](rowSelection)).toEqual({
+        '1': true,
+      });
+    });
+
+    it('should expose selected rows from controlled selection state', () => {
+      // Given
+      const SelectedCount = () => {
+        const [rowSelection, setRowSelection] = useState<RowSelectionState>({
+          '2': true,
+        });
+
+        return (
+          <DataTable<Row>
+            columns={[createSelectColumn<Row>(), nameColumn()]}
+            data={sampleRows}
+            pagination={false}
+            tableOptions={{
+              getRowId: (row: Row) => row.id,
+              state: { rowSelection },
+              onRowSelectionChange: setRowSelection,
+            }}
+            toolbar={(table) => (
+              <span>
+                Seleccionadas: {table.getSelectedRowModel().rows.length}
+              </span>
+            )}
+          />
+        );
+      };
+
+      render(<SelectedCount />);
+
+      // Then
+      expect(screen.getByText('Seleccionadas: 1')).toBeInTheDocument();
+      expect(
+        screen.getAllByRole('checkbox', { name: /seleccionar fila/i })[1],
+      ).toBeChecked();
     });
   });
 });

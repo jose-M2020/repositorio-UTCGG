@@ -1,7 +1,7 @@
 # DataTable
 
 Reusable table built on TanStack Table for rendering, sorting, filtering,
-grouping, and paginating client-side data.
+grouping, row selection, and paginating client-side data.
 
 ## When to use it
 
@@ -65,6 +65,61 @@ export const UsersTable = ({ users, loading = false }: UsersTableProps) => (
 
 Pagination uses page sizes of `10`, `20`, and `50` by default and is hidden
 when there is only one page.
+
+## Row selection
+
+`DataTable` enables TanStack Table's `rowSelectionFeature`. Add
+`createSelectColumn()` for checkbox UI, pass a stable `getRowId`, and own
+selection state when you need the selected ids outside the table.
+
+```tsx
+import { useState } from 'react';
+import type { RowSelectionState } from '@tanstack/react-table';
+import {
+  DataTable,
+  createDataTableColumnHelper,
+  createSelectColumn,
+} from '@/shared/components/dataTable';
+
+const columnHelper = createDataTableColumnHelper<User>();
+
+const columns = columnHelper.columns([
+  createSelectColumn<User>(),
+  columnHelper.accessor('name', {
+    header: 'Name',
+  }),
+]);
+
+const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+
+<DataTable<User>
+  columns={columns}
+  data={users}
+  tableOptions={{
+    getRowId: (row) => row.id,
+    enableRowSelection: true,
+    // Optional: enableRowSelection: (row) => row.original.active,
+    // Optional: enableMultiRowSelection: false, // radio-style single select
+    state: { rowSelection },
+    onRowSelectionChange: setRowSelection,
+  }}
+  toolbar={(table) => {
+    const selected = table.getSelectedRowModel().rows;
+    return <span>{selected.length} selected</span>;
+  }}
+/>;
+```
+
+Notes:
+
+- Prefer `getRowId` with a business id (uuid/id). Index-based ids break across
+  sorting, filtering, and pagination.
+- With pagination, `createSelectColumn()` defaults to page-scoped select-all
+  (`selectAll: 'page'`). Pass `selectAll: 'all'` for every loaded row.
+- Read selection with `table.state.rowSelection` or
+  `table.getSelectedRowModel().rows`. With `manualPagination`, selected rows
+  outside the current `data` stay in state but are not in the row model.
+- Shift-click range selection works through the checkbox handlers.
 
 ## Expanding detail panels
 
@@ -282,6 +337,9 @@ and `tableOptions`.
 
 ## TanStack Table v9 notes
 
-- `DataTable` uses `useTable` with an explicit `features` object.
+- `DataTable` uses `useTable` with an explicit `features` object (including
+  `rowSelectionFeature`).
 - Exported `DataTableFeatures` is the feature type for advanced integrations.
 - Use `createDataTableColumnHelper()` to keep column definitions fully typed.
+- Selection APIs require the feature to be registered; without it, helpers like
+  `getToggleSelectedHandler` are unavailable.

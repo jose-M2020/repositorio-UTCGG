@@ -5,6 +5,7 @@ export {
 } from './DataTable';
 export { DataTableGlobalSearch } from './DataTableGlobalSearch';
 export { createExpandColumn } from './createExpandColumn';
+export { createSelectColumn } from './createSelectColumn';
 export { features, type DataTableFeatures } from './features';
 export {
   isDateColumnFilterActive,
