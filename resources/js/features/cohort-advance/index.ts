@@ -1,9 +1,17 @@
 export { CohortAdvanceContainer } from './containers/CohortAdvanceContainer';
 export type {
-  CohortAdvanceCareerOption,
-  CohortAdvancePeriodOption,
-  CohortAdvanceTab,
+  CohortAdvancePayload,
+  CohortApplyResult,
   CohortPreviewResult,
   CohortPreviewRow,
+  CohortPreviewRowAction,
   TermImportResult,
+} from './types/api';
+export type {
+  CohortAdvanceCareerOption,
+  CohortAdvanceMode,
+  CohortAdvancePeriodOption,
+  CohortAdvanceTab,
+  CohortPreviewRowStatus,
+  WizardStep,
 } from './types';

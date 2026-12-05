@@ -75,6 +75,8 @@ class CohortCalendarModuleTest extends TestCase
         $boundaryRow = collect($preview['rows'])->firstWhere('student_profile_id', $profile->id);
         $this->assertNotNull($boundaryRow);
         $this->assertTrue($boundaryRow['at_stage_boundary']);
+        $this->assertTrue($boundaryRow['needs_decision']);
+        $this->assertSame('needs_decision', $boundaryRow['action']);
 
         $graduatePreview = $service->run($director, [
             'destination_academic_period_id' => $destination->id,
@@ -185,6 +187,37 @@ class CohortCalendarModuleTest extends TestCase
         $response->assertOk();
         $response->assertJsonStructure(['cells', 'periods', 'careers', 'students_without_anchor']);
         $this->assertNotEmpty($response->json('cells'));
+    }
+
+    public function test_advance_cohort_respects_excluded_student_ids(): void
+    {
+        $entry = AcademicPeriod::factory()->forSlot(2019, 1, 3)->create();
+        $destination = AcademicPeriod::factory()->forSlot(2019, 2, 4)->create();
+        $included = $this->seedRegisteredStudent($entry, 1, '2024101');
+        $excluded = $this->seedRegisteredStudent($entry, 1, '2024102');
+
+        $director = User::factory()->create();
+        $director->assignRole('director');
+        $service = app(AdvanceCohortTermService::class);
+
+        $result = $service->run($director, [
+            'destination_academic_period_id' => $destination->id,
+            'mode' => AdvanceCohortTermService::MODE_ADVANCE,
+            'career_ids' => [$included->career_id],
+            'excluded_student_ids' => [$excluded->id],
+        ], preview: false);
+
+        $this->assertSame(1, $result['processed']);
+        $excludedRow = collect($result['rows'])->firstWhere('student_profile_id', $excluded->id);
+        $this->assertNotNull($excludedRow);
+        $this->assertSame('skip_excluded', $excludedRow['action']);
+
+        $included->refresh();
+        $excluded->refresh();
+        $this->assertSame(2, $included->current_term);
+        $this->assertSame(1, $excluded->current_term);
+        $this->assertSame($destination->id, $included->term_academic_period_id);
+        $this->assertSame($entry->id, $excluded->term_academic_period_id);
     }
 
     public function test_http_cohort_advance_requires_permission(): void

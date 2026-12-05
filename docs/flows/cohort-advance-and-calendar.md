@@ -15,9 +15,11 @@ En este flujo se usan términos técnicos (**ancla**, `advance`, `confirm`); el 
 
 Una sola pantalla: **Avance de cohorte** (`GET /academic/cohort-advance`).
 
-- Pestaña **Por cohorte** — avance masivo (`terms.advance` / `terms.advance.any`).
+- Pestaña **Por cohorte** — avance masivo (`terms.advance` / `terms.advance.any`) como **wizard de 3 pasos**: Configurar → Revisar alumnos → Confirmar y aplicar, más pantalla de resultado.
 - Pestaña **Por archivo (CSV)** — importación (`terms.import`), en `?tab=import`.
 - Copy de UI en lenguaje de negocio; “ancla” queda para docs/código.
+- El paso Revisar usa la `DataTable` compartida (desktop) y lista de cards (mobile) con la misma selección.
+- `?step=1|2|3` sincroniza el wizard; sin preview vigente no se entra a pasos 2/3.
 
 ## Actores
 
@@ -26,13 +28,14 @@ Una sola pantalla: **Avance de cohorte** (`GET /academic/cohort-advance`).
 
 ## Flujo A — Avance de cohorte
 
-Operación **masiva** al abrir (o alinear) un periodo escolar: no marca “quién aprobó” uno a uno; aplica a activos con ancla (filtro opcional de carreras).
+Operación **masiva** al abrir (o alinear) un periodo escolar: no marca “quién aprobó” uno a uno; aplica a activos con ancla (filtro opcional de carreras), con exclusión opcional en la UI.
 
-1. Elegir **periodo escolar destino** y modo `advance` o `confirm`.
-2. **Vista previa** (`preview=1`): lista alumnos activos **con ancla**; omite sin ancla (conteo aparte).
-3. Modo `advance` (**pasaron al siguiente**): incrementa `current_term` y actualiza `term_academic_period_id` al destino; en último cuatrimestre de etapa exige decisión `continue` o `graduate_stage`.
-4. Modo `confirm` (**siguen en el mismo cuatrimestre**): actualiza solo el ancla (`term_academic_period_id`) sin cambiar `current_term`; registra `student_term_changes.reason = confirm`.
-5. **Confirmar** ejecuta en transacción síncrona.
+1. **Configurar:** periodo escolar destino, modo `advance` o `confirm`, carreras opcionales.
+2. **Revisar** (`preview=1`): lista alumnos activos **con ancla**; omite sin ancla (conteo aparte). El usuario desmarca excluidos y resuelve `needs_decision` en límite de etapa.
+3. **Confirmar** y **aplicar** (`preview=0`) con `excluded_student_ids[]` y `stage_boundary_decisions`.
+4. Modo `advance` (**pasaron al siguiente**): incrementa `current_term` y actualiza `term_academic_period_id` al destino; en último cuatrimestre de etapa exige decisión `continue` o `graduate_stage`.
+5. Modo `confirm` (**siguen en el mismo cuatrimestre**): actualiza solo el ancla (`term_academic_period_id`) sin cambiar `current_term`; registra `student_term_changes.reason = confirm`.
+6. **Apply recalcula** desde la BD con los mismos parámetros (no hay `preview_token` ni snapshot). Cada alumno corre en su propia transacción + `lockForUpdate`; fallos parciales se reportan en `errors[]` / flash `cohortResult`.
 
 Rutas: `academic/cohort-advance` (GET/POST). Permisos: `terms.advance` / `terms.advance.any` (POST); GET también admite `terms.import` para abrir la pestaña CSV.
 
@@ -57,6 +60,7 @@ Columnas: `student_number`, `current_term`, `academic_period_code`, `academic_st
 - Máximo 5000 filas; vista previa sin persistir; `reason = import` en cambios de cuatrimestre.
 - Rechaza egresados/titulados y saltos de etapa inválidos.
 - Descarga de rechazos en CSV.
+- Desde el wizard de cohorte se pueden exportar excluidos con estas columnas para tratarlos aquí.
 
 Rutas API: `academic/term-import/preview|apply|rejections`. Entrada de UI: pestaña CSV en `academic/cohort-advance?tab=import`. Permiso: `terms.import`.
 

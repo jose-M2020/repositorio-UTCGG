@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { TermImportResult } from '../types';
+import type { TermImportResult } from '../types/api';
 import { Button } from '@/shared/components/ui/button';
 import { readXsrfToken } from '@/shared/lib/csrf';
 

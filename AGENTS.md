@@ -119,6 +119,21 @@ pnpm test:e2e:ui   # E2E with UI mode
 - Use shadcn/ui base components, extend with composition
 - Co-locate tests next to components
 
+### Types (feature)
+- **Endpoint contracts** (request/response payloads): `features/<feature>/types/api/` — one file per endpoint/resource group; barrel in `types/api/index.ts`. Do **not** dump them into `types/index.ts`.
+- **Feature-only unions / UI types** (modes, wizard steps, tabs, derived statuses created only for that feature): `features/<feature>/types/`.
+- **DB-backed / cross-feature enums** (mirror PHP enums used as columns or shared domains): `resources/js/shared/types/enums/`.
+- Example layout:
+
+```text
+features/cohort-advance/types/
+  index.ts              # CohortAdvanceMode, WizardStep, page options…
+  api/
+    cohortAdvance.ts    # preview/apply payload + response
+    termImport.ts
+    index.ts
+```
+
 ### State Management
 - Zustand for global UI state (theme, sidebar, modals)
 - TanStack Query for all server state (CRUD operations)
@@ -128,6 +143,7 @@ pnpm test:e2e:ui   # E2E with UI mode
 - Centralized Axios instance with interceptors
 - Query/mutation hooks via TanStack Query
 - Consistent error handling with toast notifications
+- Type contracts for HTTP/Inertia endpoints live under `types/api/` (see Types above), not mixed with UI-only types
 
 ### Forms
 - React Hook Form with Zod resolvers

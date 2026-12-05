@@ -12,29 +12,18 @@ export type CohortAdvanceCareerOption = {
   name: string;
 };
 
-export type CohortPreviewRow = {
-  student_profile_id: number;
-  full_name: string;
-  student_number: string | null;
-  current_term: number;
-  to_term: number;
-  at_stage_boundary: boolean;
-  action: string;
-  needs_decision?: boolean;
-};
+/** Feature-only modes for AdvanceCohortTermService (not a DB enum). */
+export type CohortAdvanceMode = 'advance' | 'confirm';
 
-export type CohortPreviewResult = {
-  preview: boolean;
-  processed: number;
-  skipped: number;
-  without_anchor: number;
-  rows: CohortPreviewRow[];
-};
+/** Feature-only stage-boundary choices (not a DB enum). */
+export type StageBoundaryDecision = 'continue' | 'graduate_stage';
 
-export type TermImportResult = {
-  preview: boolean;
-  accepted: number;
-  rejected: Array<{ line: number; student_number: string; reason: string }>;
-};
+/** UI status derived from preview rows. */
+export type CohortPreviewRowStatus =
+  | 'will_update'
+  | 'needs_decision'
+  | 'skipped';
 
 export type CohortAdvanceTab = 'cohort' | 'import';
+
+export type WizardStep = 1 | 2 | 3;

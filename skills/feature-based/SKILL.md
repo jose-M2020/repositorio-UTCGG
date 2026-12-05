@@ -92,11 +92,41 @@ features/users/
 ├── containers/     # Orchestration, data loading, store wiring, side effects
 ├── hooks/          # Feature-level logic and derived behavior
 ├── store/          # Feature-local state / query keys
-├── types/          # Feature contracts
+├── types/          # Feature contracts (see Types placement below)
+│   ├── index.ts    # Feature-only unions, UI types, page option shapes
+│   └── api/        # Endpoint request/response contracts (REQUIRED split)
+├── api/            # Optional: visit helpers, clients (not type contracts)
 └── index.ts        # Public API — only what consumers may use
 ```
 
 Not the only valid layout — but practical. Public API matters more than folder names.
+
+## Types placement (REQUIRED)
+
+Do **not** put endpoint response/request types in the same barrel as UI-only feature types.
+
+| Kind | Location |
+|------|----------|
+| HTTP/Inertia **request & response** contracts | `features/<feature>/types/api/` (group by resource/endpoint; `types/api/index.ts` barrel) |
+| Feature-only unions / UI types (mode, step, tab, derived status) | `features/<feature>/types/` |
+| Enums that mirror **DB / shared PHP enums** used across features | `shared/types/enums/` |
+
+```ts
+// ✅ Endpoint contract
+import type { CohortPreviewResult } from "../types/api";
+
+// ✅ Feature-only mode
+import type { CohortAdvanceMode } from "../types";
+
+// ✅ Shared DB-backed enum
+import type { UserType } from "@/shared/types";
+```
+
+```ts
+// ❌ Mixing API responses into types/index.ts with wizard/UI types
+export type WizardStep = 1 | 2 | 3;
+export type CohortPreviewResult = { ... }; // belongs in types/api/
+```
 
 ## Public API Over Deep Imports (REQUIRED)
 
