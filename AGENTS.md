@@ -118,6 +118,7 @@ pnpm test:e2e:ui   # E2E with UI mode
 - Follow container/presentational pattern when appropriate
 - Use shadcn/ui base components, extend with composition
 - Co-locate tests next to components
+- **`resources/js/shared/components/ui/` is shadcn-only**: add primitives with `pnpm dlx shadcn@latest add <name>`. Never hand-write files there. Compose custom UI in `shared/components/form/` (or other non-`ui/` folders).
 
 ### Types (feature)
 - **Endpoint contracts** (request/response payloads): `features/<feature>/types/api/` — one file per endpoint/resource group; barrel in `types/api/index.ts`. Do **not** dump them into `types/index.ts`.

@@ -87,6 +87,7 @@ export {
     EmptyTitle,
 } from './empty';
 export { Input } from './input';
+export { RadioGroup, RadioGroupItem } from './radio-group';
 export { Spinner } from './spinner';
 export {
     Tabs,

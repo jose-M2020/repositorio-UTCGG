@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FileUp, Users } from 'lucide-react';
 import { CohortAdvancePanel } from '../components/CohortAdvancePanel';
 import { TermImportPanel } from '../components/TermImportPanel';
 import type {
@@ -52,7 +53,7 @@ export const CohortAdvanceContainer = ({
   if (availableTabs.length === 0) {
     return (
       <main className="page-container py-8">
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm text-muted-foreground">
           No tienes permiso para el avance de cohorte.
         </p>
       </main>
@@ -61,41 +62,63 @@ export const CohortAdvanceContainer = ({
 
   const showTabs = availableTabs.length > 1;
 
-  return (
-    <main className="page-container space-y-6 py-8">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+  const pageHeader = (
+    <header className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
+      <div className="space-y-1.5">
+        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          Administración
+        </p>
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground text-balance">
           Avance de cohorte
         </h1>
-        <p className="max-w-2xl text-sm text-slate-600 dark:text-slate-400">
-          Actualiza el cuatrimestre y el periodo escolar de los alumnos: por
-          cohorte (masivo) o por archivo CSV (caso por caso).
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground text-pretty">
+          Actualiza el cuatrimestre y el periodo escolar de los alumnos de forma
+          masiva por cohorte o mediante carga individual en CSV.
         </p>
-      </header>
+      </div>
 
       {showTabs ? (
-        <Tabs value={tab} onValueChange={handleTabChange} className="gap-5">
-          <TabsList className="w-fit">
-            <TabsTrigger value="cohort">Por cohorte</TabsTrigger>
-            <TabsTrigger value="import">Por archivo (CSV)</TabsTrigger>
-          </TabsList>
-          <TabsContent value="cohort">
+        <TabsList className="h-auto w-fit shrink-0 gap-1 p-1">
+          <TabsTrigger value="cohort" className="gap-2 px-3 py-2">
+            <Users className="size-4" aria-hidden="true" />
+            Por cohorte
+          </TabsTrigger>
+          <TabsTrigger value="import" className="gap-2 px-3 py-2">
+            <FileUp className="size-4" aria-hidden="true" />
+            Por archivo (CSV)
+          </TabsTrigger>
+        </TabsList>
+      ) : null}
+    </header>
+  );
+
+  return (
+    <main className="page-container space-y-6 py-8 lg:px-8">
+      {showTabs ? (
+        <Tabs value={tab} onValueChange={handleTabChange} className="gap-6">
+          {pageHeader}
+          <TabsContent value="cohort" className="outline-none">
             <CohortAdvancePanel
               academicPeriods={academicPeriods}
               careers={careers}
             />
           </TabsContent>
-          <TabsContent value="import">
+          <TabsContent value="import" className="outline-none">
             <TermImportPanel />
           </TabsContent>
         </Tabs>
-      ) : canAdvance ? (
-        <CohortAdvancePanel
-          academicPeriods={academicPeriods}
-          careers={careers}
-        />
       ) : (
-        <TermImportPanel />
+        <>
+          {pageHeader}
+          {canAdvance ? (
+            <CohortAdvancePanel
+              academicPeriods={academicPeriods}
+              careers={careers}
+            />
+          ) : (
+            <TermImportPanel />
+          )}
+        </>
       )}
     </main>
   );

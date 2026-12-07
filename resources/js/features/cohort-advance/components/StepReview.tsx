@@ -9,19 +9,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/components/ui/select';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Info } from 'lucide-react';
 import type { CohortPreviewResult, CohortPreviewRow } from '../types/api';
 import type { StageBoundaryDecision } from '../types';
 import { getRowStatus } from '../utils/actionLabels';
 import { downloadExcludedStudentsCsv } from '../utils/exportExcludedCsv';
 import {
-  computeReviewStats,
   eligibleCount,
-  filterRowsByStatus,
   selectedEligibleCount,
-  type ReviewStatusFilter,
 } from '../utils/reviewStats';
-import { ReviewSummaryStats } from './ReviewSummaryStats';
 import { StickyActionBar } from './StickyActionBar';
 import { StudentReviewList } from './StudentReviewList';
 import { StudentReviewTable } from './StudentReviewTable';
@@ -29,10 +25,8 @@ import { StudentReviewTable } from './StudentReviewTable';
 type StepReviewProps = {
   preview: CohortPreviewResult;
   destinationPeriodCode: string;
-  statusFilter: ReviewStatusFilter;
   rowSelection: RowSelectionState;
   boundaryDecisions: Record<number, StageBoundaryDecision>;
-  onStatusFilterChange: (filter: ReviewStatusFilter) => void;
   onRowSelectionChange: OnChangeFn<RowSelectionState>;
   onBoundaryDecisionChange: (
     studentProfileId: number,
@@ -45,21 +39,13 @@ type StepReviewProps = {
 export const StepReview = ({
   preview,
   destinationPeriodCode,
-  statusFilter,
   rowSelection,
   boundaryDecisions,
-  onStatusFilterChange,
   onRowSelectionChange,
   onBoundaryDecisionChange,
   onBack,
   onContinue,
 }: StepReviewProps) => {
-  const stats = computeReviewStats(preview);
-  const visibleRows =
-    statusFilter === 'without_anchor'
-      ? []
-      : filterRowsByStatus(preview.rows, statusFilter);
-
   const selectedCount = selectedEligibleCount(preview.rows, rowSelection);
   const totalEligible = eligibleCount(preview.rows);
 
@@ -81,42 +67,59 @@ export const StepReview = ({
     selectedCount > 0 && selectedNeedsDecisionWithoutChoice.length === 0;
 
   const handleExportExcluded = () => {
-    const deselectedEligible = preview.rows.filter(
-      (row) => isSelectableButUnchecked(row, rowSelection),
+    const deselectedEligible = preview.rows.filter((row) =>
+      isSelectableButUnchecked(row, rowSelection),
     );
     downloadExcludedStudentsCsv(deselectedEligible, destinationPeriodCode);
   };
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-1">
-        <h2
-          tabIndex={-1}
-          className="text-lg font-semibold text-slate-900 outline-none dark:text-slate-100"
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h2
+            tabIndex={-1}
+            className="text-xl font-semibold tracking-tight text-foreground outline-none"
+          >
+            Revisar alumnos
+          </h2>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            Desmarca a quienes quieras excluir. Los que requieren decisión no se
+            aplican hasta que elijas una opción.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          className="h-10 shrink-0"
+          disabled={
+            preview.rows.filter((row) =>
+              isSelectableButUnchecked(row, rowSelection),
+            ).length === 0
+          }
+          onClick={handleExportExcluded}
         >
-          Revisar alumnos
-        </h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          Desmarca a quienes quieras excluir. Los que requieren decisión no se
-          aplican hasta que elijas una opción.
-        </p>
+          Exportar excluidos a CSV
+        </Button>
       </div>
 
-      <ReviewSummaryStats
-        stats={stats}
-        activeFilter={statusFilter}
-        onFilterChange={onStatusFilterChange}
-      />
-
-      {statusFilter === 'without_anchor' ? (
-        <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400">
-          Hay {stats.withoutAnchor} alumnos activos sin cuatrimestre o periodo.
-          No entran en este avance; puedes tratarlos en{' '}
-          <Link href="/academic/cohort-advance?tab=import" className="underline">
-            Por archivo (CSV)
-          </Link>
-          .
-        </p>
+      {preview.without_anchor > 0 ? (
+        <Alert>
+          <Info />
+          <AlertTitle>
+            {preview.without_anchor} alumnos sin cuatrimestre o periodo
+          </AlertTitle>
+          <AlertDescription>
+            No entran en este avance. Puedes tratarlos en{' '}
+            <Link
+              href="/academic/cohort-advance?tab=import"
+              className="font-medium underline underline-offset-2"
+            >
+              Por archivo (CSV)
+            </Link>
+            .
+          </AlertDescription>
+        </Alert>
       ) : null}
 
       {needsDecisionRows.length > 0 ? (
@@ -133,11 +136,11 @@ export const StepReview = ({
             {needsDecisionRows.map((row) => (
               <div
                 key={row.student_profile_id}
-                className="flex flex-col gap-2 rounded-lg border border-slate-200 p-3 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700"
+                className="flex flex-col gap-2 rounded-lg border border-border p-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">{row.full_name}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted-foreground">
                     {row.student_number ?? 'Sin matrícula'} · cua.{' '}
                     {row.current_term}
                   </p>
@@ -171,55 +174,41 @@ export const StepReview = ({
       ) : null}
 
       {preview.rows.length === 0 ? (
-        <div className="space-y-3 rounded-xl border border-dashed border-slate-300 px-4 py-8 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400">
+        <div className="space-y-3 rounded-xl border border-dashed border-border px-4 py-8 text-sm text-muted-foreground">
           <p>Ningún alumno cumple las condiciones de este avance.</p>
           <p>
             Revisa el alcance de carreras o usa{' '}
             <Link
               href="/academic/cohort-advance?tab=import"
-              className="underline"
+              className="underline underline-offset-2"
             >
               Por archivo (CSV)
             </Link>
             .
           </p>
         </div>
-      ) : statusFilter !== 'without_anchor' ? (
+      ) : (
         <>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={
-                preview.rows.filter((row) =>
-                  isSelectableButUnchecked(row, rowSelection),
-                ).length === 0
-              }
-              onClick={handleExportExcluded}
-            >
-              Exportar excluidos a CSV
-            </Button>
+          <div className="hidden overflow-hidden rounded-xl border border-border bg-card shadow-sm md:block">
+            <StudentReviewTable
+              rows={preview.rows}
+              rowSelection={rowSelection}
+              onRowSelectionChange={onRowSelectionChange}
+            />
           </div>
-
-          <StudentReviewTable
-            rows={visibleRows}
-            rowSelection={rowSelection}
-            onRowSelectionChange={onRowSelectionChange}
-          />
           <StudentReviewList
-            rows={visibleRows}
+            rows={preview.rows}
             rowSelection={rowSelection}
             onRowSelectionChange={onRowSelectionChange}
           />
         </>
-      ) : null}
+      )}
 
       <StickyActionBar
         summary={
           <>
             Se aplicarán{' '}
-            <span className="font-medium text-slate-900 dark:text-slate-100">
+            <span className="font-semibold text-foreground">
               {selectedCount}
             </span>{' '}
             de {totalEligible}
@@ -227,10 +216,22 @@ export const StepReview = ({
           </>
         }
       >
-        <Button type="button" variant="outline" onClick={onBack}>
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          className="h-10"
+          onClick={onBack}
+        >
           ← Atrás
         </Button>
-        <Button type="button" disabled={!canContinue} onClick={onContinue}>
+        <Button
+          type="button"
+          size="lg"
+          className="h-10"
+          disabled={!canContinue}
+          onClick={onContinue}
+        >
           Continuar →
         </Button>
       </StickyActionBar>

@@ -33,7 +33,40 @@ export const createPreviewRowsColumns = () =>
     columnHelper.accessor('full_name', {
       id: 'student',
       header: 'Alumno',
-      enableGlobalFilter: true,
+      enableColumnFilter: true,
+      filterFn: (row, _columnId, filterValue) => {
+        const query =
+          typeof filterValue === 'object' &&
+          filterValue !== null &&
+          'search' in filterValue
+            ? String(
+                (filterValue as { search?: unknown }).search ?? '',
+              ).trim()
+            : String(filterValue ?? '').trim();
+
+        if (!query) {
+          return true;
+        }
+
+        const normalized = query.toLowerCase();
+        const haystack = [
+          row.original.full_name,
+          row.original.student_number ?? '',
+        ]
+          .join(' ')
+          .toLowerCase();
+
+        return haystack.includes(normalized);
+      },
+      meta: {
+        filter: {
+          search: {
+            placeholder: 'Buscar por nombre o matrícula…',
+            ariaLabel: 'Buscar alumno por nombre o matrícula',
+            clearAriaLabel: 'Limpiar búsqueda de alumno',
+          },
+        },
+      },
       cell: ({ row }) => {
         const { full_name, student_number } = row.original;
         return (
@@ -59,25 +92,6 @@ export const createPreviewRowsColumns = () =>
       header: 'Acción',
       cell: ({ row }) =>
         getActionLabel(row.original.action, row.original.to_term),
-      enableColumnFilter: true,
-      filterFn: (row, _columnId, filterValue) => {
-        const values = filterValue as string[] | undefined;
-        if (!values?.length) {
-          return true;
-        }
-        return values.includes(getRowStatus(row.original));
-      },
-      meta: {
-        filter: {
-          label: 'Estado',
-          multiple: true,
-          items: [
-            { text: STATUS_LABELS.will_update, value: 'will_update' },
-            { text: STATUS_LABELS.needs_decision, value: 'needs_decision' },
-            { text: STATUS_LABELS.skipped, value: 'skipped' },
-          ],
-        },
-      },
     }),
     columnHelper.accessor('at_stage_boundary', {
       id: 'stage_boundary',
@@ -126,6 +140,25 @@ export const createPreviewRowsColumns = () =>
     columnHelper.display({
       id: 'status',
       header: 'Estado',
+      enableColumnFilter: true,
+      filterFn: (row, _columnId, filterValue) => {
+        const values = filterValue as string[] | undefined;
+        if (!values?.length) {
+          return true;
+        }
+        return values.includes(getRowStatus(row.original));
+      },
+      meta: {
+        filter: {
+          label: 'Estado',
+          multiple: true,
+          items: [
+            { text: STATUS_LABELS.will_update, value: 'will_update' },
+            { text: STATUS_LABELS.needs_decision, value: 'needs_decision' },
+            { text: STATUS_LABELS.skipped, value: 'skipped' },
+          ],
+        },
+      },
       cell: ({ row }) => {
         const status = getRowStatus(row.original);
         return (

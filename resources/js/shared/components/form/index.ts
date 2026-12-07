@@ -13,6 +13,12 @@ export type { TextareaFieldProps } from './TextareaField';
 export { CheckboxField } from './CheckboxField';
 export type { CheckboxFieldProps } from './CheckboxField';
 
+export { ChoiceCardField } from './ChoiceCardField';
+export type {
+  ChoiceCardFieldProps,
+  ChoiceCardOption,
+} from './ChoiceCardField';
+
 export { DatePickerField } from './DatePickerField';
 export type { DatePickerFieldProps } from './DatePickerField';
 

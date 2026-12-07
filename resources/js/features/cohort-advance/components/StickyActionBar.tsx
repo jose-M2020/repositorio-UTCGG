@@ -14,13 +14,13 @@ export const StickyActionBar = ({
 }: StickyActionBarProps) => (
   <div
     className={cn(
-      'sticky bottom-0 z-10 -mx-1 border-t border-slate-200 bg-white/95 px-1 py-3 backdrop-blur supports-backdrop-filter:bg-white/80 dark:border-slate-800 dark:bg-slate-950/95',
+      'sticky bottom-0 z-10 -mx-1 border-t border-border bg-background/95 px-1 py-3.5 shadow-[0_-8px_24px_-16px_rgba(0,0,0,0.25)] backdrop-blur supports-backdrop-filter:bg-background/85',
       className,
     )}
   >
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
       <p
-        className="text-sm text-slate-600 dark:text-slate-300"
+        className="text-sm text-muted-foreground"
         aria-live="polite"
       >
         {summary}

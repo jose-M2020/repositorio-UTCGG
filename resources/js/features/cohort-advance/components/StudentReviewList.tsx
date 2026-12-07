@@ -1,8 +1,16 @@
 import type { OnChangeFn, RowSelectionState } from '@tanstack/react-table';
+import { useState } from 'react';
 import { Badge } from '@/shared/components/ui/badge';
 import { Checkbox } from '@/shared/components/ui/checkbox';
 import { Input } from '@/shared/components/ui/input';
-import { useState } from 'react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/components/ui/select';
+import type { CohortPreviewRowStatus } from '../types';
 import type { CohortPreviewRow } from '../types/api';
 import {
   formatTermTransition,
@@ -18,14 +26,31 @@ type StudentReviewListProps = {
   onRowSelectionChange: OnChangeFn<RowSelectionState>;
 };
 
+type StatusFilter = 'all' | CohortPreviewRowStatus;
+
+const STATUS_FILTER_OPTIONS: Array<{
+  value: StatusFilter;
+  label: string;
+}> = [
+  { value: 'all', label: 'Todos' },
+  { value: 'will_update', label: STATUS_LABELS.will_update },
+  { value: 'needs_decision', label: STATUS_LABELS.needs_decision },
+  { value: 'skipped', label: STATUS_LABELS.skipped },
+];
+
 export const StudentReviewList = ({
   rows,
   rowSelection,
   onRowSelectionChange,
 }: StudentReviewListProps) => {
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
   const filtered = rows.filter((row) => {
+    if (statusFilter !== 'all' && getRowStatus(row) !== statusFilter) {
+      return false;
+    }
+
     const query = search.trim().toLowerCase();
     if (!query) {
       return true;
@@ -54,17 +79,56 @@ export const StudentReviewList = ({
     });
   };
 
+  const selectedStatusLabel =
+    STATUS_FILTER_OPTIONS.find((option) => option.value === statusFilter)
+      ?.label ?? 'Todos';
+
   return (
-    <div className="space-y-3 md:hidden" role="list" aria-label="Alumnos a revisar">
-      <Input
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder="Buscar por nombre o matrícula…"
-        aria-label="Buscar alumnos"
-      />
+    <div
+      className="space-y-3 md:hidden"
+      role="list"
+      aria-label="Alumnos a revisar"
+    >
+      <div className="flex flex-col gap-2">
+        <Input
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Buscar por nombre o matrícula…"
+          aria-label="Buscar alumnos"
+        />
+        <Select
+          value={statusFilter}
+          onValueChange={(value) => {
+            if (
+              value === 'all' ||
+              value === 'will_update' ||
+              value === 'needs_decision' ||
+              value === 'skipped'
+            ) {
+              setStatusFilter(value);
+            }
+          }}
+        >
+          <SelectTrigger
+            className="h-10 w-full"
+            aria-label="Filtrar por estado"
+          >
+            <SelectValue placeholder="Estado">
+              Estado: {selectedStatusLabel}
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {STATUS_FILTER_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
 
       {filtered.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-400">
+        <p className="rounded-xl border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
           Ningún alumno cumple el filtro actual.
         </p>
       ) : (
@@ -78,7 +142,7 @@ export const StudentReviewList = ({
             <article
               key={id}
               role="listitem"
-              className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
+              className="rounded-xl border border-border bg-card p-3"
             >
               <div className="flex items-start gap-3">
                 <Checkbox
@@ -91,16 +155,16 @@ export const StudentReviewList = ({
                   className="mt-1"
                 />
                 <div className="min-w-0 flex-1 space-y-1">
-                  <p className="font-medium text-slate-900 dark:text-slate-100">
-                    {row.full_name}
-                  </p>
+                  <p className="font-medium text-foreground">{row.full_name}</p>
                   {row.student_number ? (
-                    <p className="text-xs text-slate-500">{row.student_number}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {row.student_number}
+                    </p>
                   ) : null}
-                  <p className="text-sm text-slate-700 dark:text-slate-300">
+                  <p className="text-sm text-foreground/80">
                     {formatTermTransition(row.current_term, row.to_term)}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted-foreground">
                     {getActionLabel(row.action, row.to_term)}
                   </p>
                   <Badge

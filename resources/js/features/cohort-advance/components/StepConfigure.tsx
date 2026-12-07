@@ -1,4 +1,6 @@
 import { useId } from 'react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
+import { ChoiceCardField } from '@/shared/components/form';
 import { Button } from '@/shared/components/ui/button';
 import {
   Collapsible,
@@ -24,14 +26,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/components/ui/select';
-import { cn } from 'cn';
-import { ChevronDown } from 'lucide-react';
 import type {
   CohortAdvanceCareerOption,
   CohortAdvanceMode,
   CohortAdvancePeriodOption,
 } from '../types';
 import { modeExampleLabel } from '../utils/actionLabels';
+import { ConfigBlock } from './ConfigBlock';
 
 type StepConfigureProps = {
   academicPeriods: CohortAdvancePeriodOption[];
@@ -82,51 +83,83 @@ export const StepConfigure = ({
   const destination = academicPeriods.find(
     (period) => String(period.id) === destinationId,
   );
+  const currentPeriod = academicPeriods.find(
+    (period) => period.status === 'current',
+  );
   const selectedMode = MODE_OPTIONS.find((option) => option.value === mode);
 
   const careerLabel = (career: CohortAdvanceCareerOption) =>
     `${career.code} — ${career.name}`;
 
-  const summary = (
-    <dl className="space-y-3 text-sm">
-      <div>
-        <dt className="text-xs text-slate-500">Periodo destino</dt>
-        <dd className="font-medium text-slate-900 dark:text-slate-100">
+  const scopeLabel =
+    careers.length === 1
+      ? careerLabel(careers[0])
+      : selectedCareers.length === 0
+        ? `Todas las permitidas (${careers.length})`
+        : selectedCareers.map((career) => career.code).join(', ');
+
+  const canReview = Boolean(destinationId) && !processing;
+
+  const summaryBody = (
+    <dl className="flex flex-col gap-3">
+      <div className="flex items-start justify-between gap-3">
+        <dt className="text-sm text-muted-foreground">Periodo destino</dt>
+        <dd className="text-right text-sm font-semibold text-foreground">
           {destination
             ? `${destination.code} · ${destination.name}`
             : 'Sin elegir'}
         </dd>
       </div>
-      <div>
-        <dt className="text-xs text-slate-500">Efecto</dt>
-        <dd className="font-medium text-slate-900 dark:text-slate-100">
+      <div className="flex items-start justify-between gap-3">
+        <dt className="text-sm text-muted-foreground">Transición</dt>
+        <dd className="text-right text-sm font-semibold text-primary">
           {selectedMode?.label}
         </dd>
-        <dd className="mt-1 text-slate-600 dark:text-slate-400">
-          {modeExampleLabel(mode)}
-        </dd>
       </div>
-      <div>
-        <dt className="text-xs text-slate-500">Alcance</dt>
-        <dd className="text-slate-700 dark:text-slate-300">
-          {careers.length === 1
-            ? careerLabel(careers[0])
-            : selectedCareers.length === 0
-              ? 'Todas las carreras permitidas'
-              : selectedCareers.map((career) => career.code).join(', ')}
+      <div className="flex items-start justify-between gap-3">
+        <dt className="text-sm text-muted-foreground">Carreras</dt>
+        <dd className="max-w-[60%] text-right text-sm font-semibold text-foreground">
+          {scopeLabel}
         </dd>
       </div>
     </dl>
   );
 
-  return (
-    <div className="space-y-4">
-      <h2
-        tabIndex={-1}
-        className="text-lg font-semibold text-slate-900 outline-none dark:text-slate-100"
+  const summaryActions = (
+    <div className="flex flex-col gap-2.5 border-t border-border pt-4">
+      <Button
+        type="button"
+        size="lg"
+        className="h-10 w-full gap-2"
+        disabled={!canReview}
+        onClick={onReview}
       >
-        Configurar avance
-      </h2>
+        {processing ? 'Calculando…' : 'Revisar alumnos'}
+        {!processing ? (
+          <ArrowRight className="size-4" aria-hidden="true" />
+        ) : null}
+      </Button>
+      <p className="text-xs leading-relaxed text-muted-foreground text-pretty">
+        Aplica a alumnos activos con cuatrimestre y periodo. Los casos
+        puntuales van en Por archivo (CSV).
+      </p>
+    </div>
+  );
+
+  return (
+    <div className="space-y-5">
+      <div className="space-y-1">
+        <h2
+          tabIndex={-1}
+          className="text-xl font-semibold tracking-tight text-foreground outline-none"
+        >
+          Configurar avance
+        </h2>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Define periodo destino, la regla de transición y el alcance por
+          carreras antes de revisar el listado.
+        </p>
+      </div>
 
       {configChangedNotice ? (
         <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
@@ -134,164 +167,209 @@ export const StepConfigure = ({
         </p>
       ) : null}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-          <label className="block max-w-sm space-y-2 text-sm">
-            <span className="font-medium">Periodo escolar destino</span>
-            <Select
-              value={destinationId || null}
-              onValueChange={(value) => onDestinationChange(value ?? '')}
-            >
-              <SelectTrigger
-                aria-label="Periodo escolar destino"
-                className="w-full"
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <div className="flex flex-col gap-5 lg:col-span-8">
+          <ConfigBlock
+            index="01"
+            title="Periodo escolar destino"
+            description="Elige el ciclo académico al que se asociarán los alumnos."
+            trailing={
+              currentPeriod ? (
+                <span className="inline-flex shrink-0 items-center rounded-full bg-muted px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
+                  Actual: {currentPeriod.code}
+                </span>
+              ) : null
+            }
+          >
+            <label className="flex flex-col gap-2 text-sm">
+              <span className="font-medium text-foreground">Periodo destino</span>
+              <Select
+                value={destinationId || null}
+                onValueChange={(value) => onDestinationChange(value ?? '')}
               >
-                <SelectValue placeholder="Selecciona un periodo">
-                  {destination
-                    ? `${destination.code} · ${destination.name}`
-                    : null}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {academicPeriods.map((period) => (
-                  <SelectItem key={period.id} value={String(period.id)}>
-                    {period.code} · {period.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </label>
-
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Qué ocurrió</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {MODE_OPTIONS.map((option) => (
-                <label
-                  key={option.value}
-                  className={cn(
-                    'flex cursor-pointer gap-3 rounded-lg border p-3 text-sm transition-colors',
-                    mode === option.value
-                      ? 'border-slate-900 bg-slate-50 dark:border-slate-100 dark:bg-slate-800/60'
-                      : 'border-slate-200 hover:border-slate-300 dark:border-slate-700',
-                  )}
+                <SelectTrigger
+                  aria-label="Periodo escolar destino"
+                  className="h-10 w-full"
                 >
-                  <input
-                    type="radio"
-                    name="advance_mode"
-                    value={option.value}
-                    checked={mode === option.value}
-                    onChange={() => onModeChange(option.value)}
-                    className="mt-0.5"
-                  />
-                  <span className="min-w-0 space-y-0.5">
-                    <span className="block font-medium">{option.label}</span>
-                    <span className="block text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                      {option.hint}
-                    </span>
-                    <span className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                      Ej. {modeExampleLabel(option.value)}
-                    </span>
+                  <SelectValue placeholder="Selecciona un periodo…">
+                    {destination
+                      ? `${destination.code} · ${destination.name}`
+                      : null}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent>
+                  {academicPeriods.map((period) => (
+                    <SelectItem key={period.id} value={String(period.id)}>
+                      {period.code} · {period.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </label>
+          </ConfigBlock>
+
+          <ConfigBlock
+            index="02"
+            title="Regla de transición académica"
+            description="Define qué ocurrió con el cuatrimestre del plan de estudios."
+          >
+            <ChoiceCardField
+              name="advance_mode"
+              legend="Qué ocurrió con la cohorte"
+              value={mode}
+              onValueChange={onModeChange}
+              options={MODE_OPTIONS.map((option) => ({
+                value: option.value,
+                label: option.label,
+                description: option.hint,
+                badge: `Ej. ${modeExampleLabel(option.value)}`,
+              }))}
+            />
+          </ConfigBlock>
+
+          <ConfigBlock
+            index="03"
+            title="Alcance por carreras"
+            description="Filtra programas específicos o deja vacío para incluir todas las carreras permitidas."
+          >
+            {careers.length === 1 ? (
+              <p className="text-sm text-muted-foreground">
+                Carrera:{' '}
+                <span className="font-medium text-foreground">
+                  {careerLabel(careers[0])}
+                </span>
+              </p>
+            ) : careers.length > 1 ? (
+              <div className="space-y-2">
+                <label
+                  htmlFor={careersInputId}
+                  className="text-sm font-medium text-foreground"
+                >
+                  Carreras
+                  <span className="ml-1 font-normal text-muted-foreground">
+                    (vacío = todas las permitidas)
                   </span>
                 </label>
-              ))}
-            </div>
-          </fieldset>
-
-          {careers.length === 1 ? (
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              Carrera: <span className="font-medium">{careerLabel(careers[0])}</span>
-            </p>
-          ) : careers.length > 1 ? (
-            <div className="max-w-lg space-y-2">
-              <label htmlFor={careersInputId} className="text-sm font-medium">
-                Carreras
-                <span className="ml-1 font-normal text-slate-500">
-                  (vacío = todas las permitidas)
-                </span>
-              </label>
-              <Combobox
-                multiple
-                items={careers}
-                value={selectedCareers}
-                onValueChange={onCareersChange}
-                itemToStringLabel={careerLabel}
-                isItemEqualToValue={(left, right) => left.id === right.id}
-              >
-                <ComboboxChips ref={careersAnchor} className="w-full">
-                  <ComboboxValue>
-                    {(value: CohortAdvanceCareerOption[]) => (
-                      <>
-                        {value.map((career) => (
-                          <ComboboxChip
-                            key={career.id}
-                            aria-label={careerLabel(career)}
-                          >
-                            {career.code}
-                          </ComboboxChip>
-                        ))}
-                        <ComboboxChipsInput
-                          id={careersInputId}
-                          placeholder={
-                            value.length > 0 ? '' : 'Buscar carrera...'
-                          }
-                          aria-label="Buscar carrera"
-                        />
-                      </>
-                    )}
-                  </ComboboxValue>
-                </ComboboxChips>
-                <ComboboxContent
-                  anchor={careersAnchor}
-                  className="w-(--anchor-width)"
+                <Combobox
+                  multiple
+                  items={careers}
+                  value={selectedCareers}
+                  onValueChange={onCareersChange}
+                  itemToStringLabel={careerLabel}
+                  isItemEqualToValue={(left, right) => left.id === right.id}
                 >
-                  <ComboboxEmpty>No se encontraron carreras.</ComboboxEmpty>
-                  <ComboboxList>
-                    {(career: CohortAdvanceCareerOption) => (
-                      <ComboboxItem key={career.id} value={career}>
-                        {careerLabel(career)}
-                      </ComboboxItem>
-                    )}
-                  </ComboboxList>
-                </ComboboxContent>
-              </Combobox>
-            </div>
-          ) : null}
+                  <ComboboxChips ref={careersAnchor} className="min-h-10 w-full">
+                    <ComboboxValue>
+                      {(value: CohortAdvanceCareerOption[]) => (
+                        <>
+                          {value.map((career) => (
+                            <ComboboxChip
+                              key={career.id}
+                              aria-label={careerLabel(career)}
+                            >
+                              {career.code}
+                            </ComboboxChip>
+                          ))}
+                          <ComboboxChipsInput
+                            id={careersInputId}
+                            placeholder={
+                              value.length > 0
+                                ? ''
+                                : 'Buscar carrera por nombre o clave…'
+                            }
+                            aria-label="Buscar carrera"
+                          />
+                        </>
+                      )}
+                    </ComboboxValue>
+                  </ComboboxChips>
+                  <ComboboxContent
+                    anchor={careersAnchor}
+                    className="w-(--anchor-width)"
+                  >
+                    <ComboboxEmpty>No se encontraron carreras.</ComboboxEmpty>
+                    <ComboboxList>
+                      {(career: CohortAdvanceCareerOption) => (
+                        <ComboboxItem key={career.id} value={career}>
+                          {careerLabel(career)}
+                        </ComboboxItem>
+                      )}
+                    </ComboboxList>
+                  </ComboboxContent>
+                </Combobox>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No hay carreras disponibles para tu alcance.
+              </p>
+            )}
+          </ConfigBlock>
 
-          <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
+          <div className="lg:hidden">
             <Button
               type="button"
-              disabled={!destinationId || processing}
+              size="lg"
+              className="h-10 w-full gap-2"
+              disabled={!canReview}
               onClick={onReview}
             >
-              {processing ? 'Calculando…' : 'Revisar alumnos →'}
+              {processing ? 'Calculando…' : 'Revisar alumnos'}
+              {!processing ? (
+                <ArrowRight className="size-4" aria-hidden="true" />
+              ) : null}
             </Button>
           </div>
-        </section>
+        </div>
 
-        {destinationId ? (
-          <>
-            <aside className="hidden space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 lg:sticky lg:top-6 lg:block dark:border-slate-800 dark:bg-slate-900/60">
-              <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">
-                Resumen
+        <aside className="hidden lg:col-span-4 lg:sticky lg:top-6 lg:block">
+          <article className="flex flex-col gap-5 rounded-xl border border-border bg-card p-6 shadow-sm">
+            <header className="space-y-1 border-b border-border pb-4">
+              <span className="text-[11px] font-semibold tracking-wider text-primary uppercase">
+                Vista previa
+              </span>
+              <h3 className="text-base font-semibold text-foreground">
+                Resumen del avance
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Verifica los parámetros antes de revisar el listado.
               </p>
-              {summary}
-              <p className="border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-500 dark:border-slate-800">
-                Aplica a alumnos activos con cuatrimestre y periodo. Los casos
-                puntuales van en Por archivo (CSV).
-              </p>
-            </aside>
+            </header>
 
-            <Collapsible className="lg:hidden">
-              <CollapsibleTrigger className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium dark:border-slate-800 dark:bg-slate-900/60">
-                Resumen
-                <ChevronDown className="size-4" aria-hidden="true" />
-              </CollapsibleTrigger>
-              <CollapsibleContent className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/60">
-                {summary}
-              </CollapsibleContent>
-            </Collapsible>
-          </>
-        ) : null}
+            <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted/50 p-4">
+              <div className="flex flex-col">
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  Periodo
+                </span>
+                <span className="mt-1 text-lg font-semibold tabular-nums text-primary">
+                  {destination?.code ?? '—'}
+                </span>
+              </div>
+              <div className="flex flex-col border-l border-border pl-3">
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  Alcance
+                </span>
+                <span className="mt-1 text-lg font-semibold tabular-nums text-foreground">
+                  {selectedCareers.length === 0
+                    ? careers.length || '—'
+                    : selectedCareers.length}
+                </span>
+              </div>
+            </div>
+
+            {summaryBody}
+            {summaryActions}
+          </article>
+        </aside>
+
+        <Collapsible className="lg:hidden lg:col-span-12">
+          <CollapsibleTrigger className="flex w-full items-center justify-between rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm font-medium">
+            Resumen del avance
+            <ChevronDown className="size-4" aria-hidden="true" />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="mt-2 space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm">
+            {summaryBody}
+          </CollapsibleContent>
+        </Collapsible>
       </div>
     </div>
   );

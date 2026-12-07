@@ -1,0 +1,32 @@
+---
+description: shared/components/ui is shadcn CLI only — never hand-write there
+alwaysApply: true
+---
+
+# shadcn `ui/` folder rule
+
+`resources/js/shared/components/ui/` contains **only** components installed via the shadcn CLI.
+
+## Must
+
+- Add or update UI primitives with:
+
+```bash
+pnpm dlx shadcn@latest add <component>
+```
+
+- Put custom / composed UI outside `ui/`:
+  - Form composites → `resources/js/shared/components/form/`
+  - App chrome / domain-agnostic widgets → `resources/js/shared/components/` (sibling of `ui/`)
+  - Feature-only UI → `resources/js/features/<feature>/…`
+
+## Must not
+
+- **Never** create, scaffold, or paste new files by hand into `resources/js/shared/components/ui/`
+- **Never** “approximate” a shadcn component manually because the CLI was not run
+- If a primitive is missing, install it with the CLI first; then compose on top of it
+
+## After install
+
+- Re-export from `resources/js/shared/components/ui/index.ts` when the project barrel expects it
+- Adapt consumers to the official export names / API from the generated file

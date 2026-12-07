@@ -18,7 +18,8 @@ Una sola pantalla: **Avance de cohorte** (`GET /academic/cohort-advance`).
 - Pestaña **Por cohorte** — avance masivo (`terms.advance` / `terms.advance.any`) como **wizard de 3 pasos**: Configurar → Revisar alumnos → Confirmar y aplicar, más pantalla de resultado.
 - Pestaña **Por archivo (CSV)** — importación (`terms.import`), en `?tab=import`.
 - Copy de UI en lenguaje de negocio; “ancla” queda para docs/código.
-- El paso Revisar usa la `DataTable` compartida (desktop) y lista de cards (mobile) con la misma selección.
+- Layout del wizard: cabecera con modo, stepper en tarjeta, configurar en bloques 8/4 con resumen sticky y CTA, revisar con tabla (filtro de estado en columna), confirmar con resumen + tarjeta de ejecución (checkbox de confirmación).
+- El paso Revisar usa la `DataTable` compartida (desktop, filtro de estado en columna) y lista de cards (mobile, search + select de estado) con la misma selección; alumnos sin ancla se muestran como aviso, no como KPI.
 - `?step=1|2|3` sincroniza el wizard; sin preview vigente no se entra a pasos 2/3.
 
 ## Actores

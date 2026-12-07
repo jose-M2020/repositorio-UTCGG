@@ -17,7 +17,6 @@ import type {
 import {
   buildDefaultRowSelection,
   selectedEligibleCount,
-  type ReviewStatusFilter,
 } from '../utils/reviewStats';
 import { isRowSelectable } from '../utils/actionLabels';
 import { ResultSummary } from './ResultSummary';
@@ -78,7 +77,6 @@ export const CohortAdvancePanel = ({
   const [boundaryDecisions, setBoundaryDecisions] = useState<
     Record<number, StageBoundaryDecision>
   >({});
-  const [statusFilter, setStatusFilter] = useState<ReviewStatusFilter>('all');
   const [processing, setProcessing] = useState(false);
   const [configChangedNotice, setConfigChangedNotice] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
@@ -128,7 +126,6 @@ export const CohortAdvancePanel = ({
     setResult(null);
     setRowSelection({});
     setBoundaryDecisions({});
-    setStatusFilter('all');
     setShowResult(false);
     setConfigChangedNotice(showNotice);
     if (step !== 1) {
@@ -206,7 +203,6 @@ export const CohortAdvancePanel = ({
         setPreview(nextPreview);
         setRowSelection(buildDefaultRowSelection(nextPreview.rows));
         setBoundaryDecisions({});
-        setStatusFilter('all');
         setConfigChangedNotice(false);
         goToStep(2);
       },
@@ -288,6 +284,16 @@ export const CohortAdvancePanel = ({
       ).length
     : 0;
 
+  const stepHints: Partial<Record<WizardStep, string>> = {};
+  if (destination) {
+    stepHints[1] = `${destination.code} · ${
+      mode === 'advance' ? 'Subir +1 cuatrimestre' : 'Mismo cuatrimestre'
+    }`;
+  }
+  if (preview) {
+    stepHints[2] = `${applyCount} validados · ${excludedCount} omitidos`;
+  }
+
   return (
     <div className="space-y-6" ref={headingRef}>
       {flash?.status && showResult ? (
@@ -302,7 +308,9 @@ export const CohortAdvancePanel = ({
         </p>
       ) : null}
 
-      {!showResult ? <Stepper currentStep={step} /> : null}
+      {!showResult ? (
+        <Stepper currentStep={step} stepHints={stepHints} />
+      ) : null}
 
       {showResult && result ? (
         <ResultSummary result={result} onReset={handleReset} />
@@ -328,10 +336,8 @@ export const CohortAdvancePanel = ({
         <StepReview
           preview={preview}
           destinationPeriodCode={destination?.code ?? ''}
-          statusFilter={statusFilter}
           rowSelection={rowSelection}
           boundaryDecisions={boundaryDecisions}
-          onStatusFilterChange={setStatusFilter}
           onRowSelectionChange={setRowSelection}
           onBoundaryDecisionChange={handleBoundaryDecisionChange}
           onBack={() => goToStep(1)}
