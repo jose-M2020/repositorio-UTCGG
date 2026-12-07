@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
-import { ChoiceCardField } from '@/shared/components/form';
+import { ChoiceCardField, SelectField } from '@/shared/components/form';
 import { Button } from '@/shared/components/ui/button';
 import {
   Collapsible,
@@ -19,13 +19,6 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from '@/shared/components/ui/combobox';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/shared/components/ui/select';
 import type {
   CohortAdvanceCareerOption,
   CohortAdvanceMode,
@@ -181,31 +174,20 @@ export const StepConfigure = ({
               ) : null
             }
           >
-            <label className="flex flex-col gap-2 text-sm">
-              <span className="font-medium text-foreground">Periodo destino</span>
-              <Select
-                value={destinationId || null}
-                onValueChange={(value) => onDestinationChange(value ?? '')}
-              >
-                <SelectTrigger
-                  aria-label="Periodo escolar destino"
-                  className="h-10 w-full"
-                >
-                  <SelectValue placeholder="Selecciona un periodo…">
-                    {destination
-                      ? `${destination.code} · ${destination.name}`
-                      : null}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {academicPeriods.map((period) => (
-                    <SelectItem key={period.id} value={String(period.id)}>
-                      {period.code} · {period.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </label>
+            <SelectField
+              id="destination-period"
+              name="destination_academic_period_id"
+              label="Periodo destino"
+              placeholder="Selecciona un periodo…"
+              value={destinationId || null}
+              onValueChange={(value) => onDestinationChange(value ?? '')}
+              triggerClassName="h-10"
+              aria-label="Periodo escolar destino"
+              options={academicPeriods.map((period) => ({
+                value: String(period.id),
+                label: `${period.code} · ${period.name}`,
+              }))}
+            />
           </ConfigBlock>
 
           <ConfigBlock

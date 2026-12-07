@@ -2,16 +2,28 @@
 
 namespace Database\Seeders;
 
-use App\Enums\CareerPosition;
-use App\Enums\UserType;
-use App\Models\Career;
-use App\Models\CareerAssignment;
-use App\Models\File;
-use App\Models\Repository;
-use App\Models\StudentProfile;
-use App\Models\TeacherProfile;
-use App\Models\User;
-use App\Support\UserRoles;
+use Database\Seeders\Demo\Advisors\AcademicAdvisorCapacitySeeder;
+use Database\Seeders\Demo\Advisors\BusinessAdvisorScenariosSeeder;
+use Database\Seeders\Demo\Academic\AcademicPeriodsSeeder;
+use Database\Seeders\Demo\Academic\DevelopmentCurriculumSeeder;
+use Database\Seeders\Demo\DemoSuiteSeeder;
+use Database\Seeders\Demo\Projects\ProjectPeriodDemoSeeder;
+use Database\Seeders\Demo\Projects\RepositoriesDemoSeeder;
+use Database\Seeders\Demo\Users\StaffAccountsSeeder;
+use Database\Seeders\Demo\Users\Students\DroppedSeeder;
+use Database\Seeders\Demo\Users\Students\FreshCohortSeeder;
+use Database\Seeders\Demo\Users\Students\GraduatedStageSeeder;
+use Database\Seeders\Demo\Users\Students\MidProgressSeeder;
+use Database\Seeders\Demo\Users\Students\NearGraduationSeeder;
+use Database\Seeders\Demo\Users\Students\StudentsSuiteSeeder;
+use Database\Seeders\Demo\Users\Students\TemporaryLeaveSeeder;
+use Database\Seeders\Demo\Users\Students\TitledSeeder;
+use Database\Seeders\Demo\Users\Students\WithoutAnchorSeeder;
+use Database\Seeders\Demo\Users\TeachersPoolSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
+use Database\Seeders\Institution\CareerSeeder;
+use Database\Seeders\Institution\EducationLevelSeeder;
+use Database\Seeders\Institution\ProjectTypeSeeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -21,103 +33,61 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Seed the application's database.
+     *
+     * Uncomment ONE preset (or mix carefully). Prefer `--class=` for a single seeder;
+     * ready-made commands: docs/technical/database-seeders.md.
      */
     public function run(): void
     {
-        $this->call(CareerSeeder::class);
-        $this->call(ProjectTypeSeeder::class);
-        $this->call(EducationLevelSeeder::class);
-        $this->call(PermissionsSeeder::class);
-        $ticCareerId = Career::query()->where('code', 'TIC')->value('id');
+        // ------------------------------------------------------------------
+        // Preset A — foundation only (roles/permissions). Empty-ish bootstrap.
+        // ------------------------------------------------------------------
+        // $this->call([
+        //     PermissionsSeeder::class,
+        // ]);
 
-        $admin = User::factory()->staff()->create([
-            'first_name' => 'Admin',
-            'last_name' => 'Admin',
-            'email' => 'admin@example.com',
-            'user_type' => UserType::Staff,
-        ]);
-        $admin->assignRole(UserRoles::ADMIN);
+        // ------------------------------------------------------------------
+        // Preset B — institution catalogs only (no fake users). Good for staging
+        // mirrors where catalogs are preloaded and the rest is created in the UI.
+        // ------------------------------------------------------------------
+        // $this->call([
+        //     PermissionsSeeder::class,
+        //     EducationLevelSeeder::class,
+        //     CareerSeeder::class,
+        //     ProjectTypeSeeder::class,
+        // ]);
 
-        $director = User::factory()->staff()->create([
-            'first_name' => 'Director',
-            'last_name' => 'General',
-            'email' => 'director@example.com',
-            'user_type' => UserType::Staff,
-        ]);
-        $director->assignRole(UserRoles::DIRECTOR);
-
-        $directorCarrera = User::factory()->teacher()->create([
-            'first_name' => 'Director',
-            'last_name' => 'TIC',
-            'email' => 'director.tic@example.com',
-            'user_type' => UserType::Workforce,
-        ]);
-        $directorCarrera->assignRole(UserRoles::CAREER_DIRECTOR);
-        TeacherProfile::query()->create([
-            'user_id' => $directorCarrera->id,
-            'primary_career_id' => $ticCareerId,
-            'can_be_advisor' => true,
-        ]);
-        $careerAssignmentStartsAt = now()->startOfYear()->toDateString();
-
-        CareerAssignment::query()->create([
-            'user_id' => $directorCarrera->id,
-            'career_id' => $ticCareerId,
-            'position' => CareerPosition::CareerDirector,
-            'starts_at' => $careerAssignmentStartsAt,
+        // ------------------------------------------------------------------
+        // Preset C — local full demo (default). NEVER enable in production.
+        // Catalogs + periods + curriculum + staff/teachers/students + advisors.
+        // ------------------------------------------------------------------
+        $this->call([
+            PermissionsSeeder::class,
+            EducationLevelSeeder::class,
+            CareerSeeder::class,
+            ProjectTypeSeeder::class,
+            DemoSuiteSeeder::class,
         ]);
 
-        $docente = User::factory()->teacher()->create([
-            'first_name' => 'Docente',
-            'last_name' => 'Docente',
-            'email' => 'docente@example.com',
-            'user_type' => UserType::Workforce,
-        ]);
-        $docente->assignRole(UserRoles::TEACHER);
-        TeacherProfile::query()->create([
-            'user_id' => $docente->id,
-            'primary_career_id' => $ticCareerId,
-            'can_be_advisor' => true,
-        ]);
-        CareerAssignment::query()->create([
-            'user_id' => $docente->id,
-            'career_id' => $ticCareerId,
-            'position' => CareerPosition::Teacher,
-            'starts_at' => $careerAssignmentStartsAt,
-        ]);
-
-        $alumno = User::factory()->student()->create([
-            'first_name' => 'Alumno',
-            'last_name' => 'Alumno',
-            'email' => 'alumno@example.com',
-            'user_type' => UserType::Academic,
-        ]);
-        $alumno->assignRole(UserRoles::STUDENT);
-        StudentProfile::query()->create([
-            'user_id' => $alumno->id,
-            'career_id' => $ticCareerId,
-            'academic_status' => 'active',
-        ]);
-
-        $docentes = User::factory(10)->teacher()->create();
-        $docentes->each(fn (User $user) => $user->assignRole(UserRoles::TEACHER));
-
-        $alumnos = User::factory(30)->student()->create();
-        $alumnos->each(fn (User $user) => $user->assignRole(UserRoles::STUDENT));
-
-        $this->call(UserProfileBackfillSeeder::class);
-
-        $users = $docentes->merge($alumnos);
-
-        Repository::factory(40)
-            ->create()
-            ->each(function (Repository $repository) use ($users, $admin): void {
-                $members = $users->random(fake()->numberBetween(2, 5))->pluck('id');
-                $repository->users()->attach($members->push($admin->id)->unique());
-
-                File::factory(fake()->numberBetween(1, 3))->create([
-                    'repository_id' => $repository->id,
-                ]);
-            });
+        // ------------------------------------------------------------------
+        // Optional single slices (keep commented; or use artisan --class=…)
+        // ------------------------------------------------------------------
+        // $this->call(AcademicPeriodsSeeder::class);
+        // $this->call(DevelopmentCurriculumSeeder::class);
+        // $this->call(StaffAccountsSeeder::class);
+        // $this->call(TeachersPoolSeeder::class);
+        // $this->call(StudentsSuiteSeeder::class);
+        // $this->call(FreshCohortSeeder::class);
+        // $this->call(MidProgressSeeder::class);
+        // $this->call(NearGraduationSeeder::class);
+        // $this->call(TemporaryLeaveSeeder::class);
+        // $this->call(DroppedSeeder::class);
+        // $this->call(GraduatedStageSeeder::class);
+        // $this->call(TitledSeeder::class);
+        // $this->call(WithoutAnchorSeeder::class);
+        // $this->call(ProjectPeriodDemoSeeder::class);
+        // $this->call(RepositoriesDemoSeeder::class);
+        // $this->call(AcademicAdvisorCapacitySeeder::class);
+        // $this->call(BusinessAdvisorScenariosSeeder::class);
     }
 }

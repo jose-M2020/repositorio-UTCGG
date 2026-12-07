@@ -4,7 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Enums\UserAccountStatus;
 use App\Models\User;
-use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Password;
 use Tests\TestCase;

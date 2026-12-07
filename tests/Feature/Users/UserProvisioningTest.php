@@ -10,7 +10,7 @@ use App\Models\StudentProfile;
 use App\Models\User;
 use App\Services\Users\UserProvisioningService;
 use App\Support\UserRoles;
-use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;

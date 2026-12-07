@@ -17,7 +17,7 @@ use App\Models\User;
 use App\Services\Academic\CurriculumService;
 use App\Services\Advisors\PeriodEnrollmentService;
 use App\Services\Repositories\RepositoryPlanSnapshotService;
-use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;

@@ -9,9 +9,9 @@ use App\Models\CareerAssignment;
 use App\Models\StudentProfile;
 use App\Models\TeacherProfile;
 use App\Models\User;
-use Database\Seeders\CareerSeeder;
-use Database\Seeders\EducationLevelSeeder;
-use Database\Seeders\ProjectTypeSeeder;
+use Database\Seeders\Institution\CareerSeeder;
+use Database\Seeders\Institution\EducationLevelSeeder;
+use Database\Seeders\Institution\ProjectTypeSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase

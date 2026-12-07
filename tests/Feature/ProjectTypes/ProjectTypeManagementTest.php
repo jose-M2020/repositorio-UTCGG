@@ -6,10 +6,10 @@ use App\Models\Career;
 use App\Models\ProjectType;
 use App\Models\Repository;
 use App\Models\User;
-use Database\Seeders\CareerSeeder;
-use Database\Seeders\EducationLevelSeeder;
-use Database\Seeders\PermissionsSeeder;
-use Database\Seeders\ProjectTypeSeeder;
+use Database\Seeders\Institution\CareerSeeder;
+use Database\Seeders\Institution\EducationLevelSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
+use Database\Seeders\Institution\ProjectTypeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

@@ -4,7 +4,7 @@ namespace Tests\Feature\Roles;
 
 use App\Models\User;
 use App\Support\RoleAssignPermissionSync;
-use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;

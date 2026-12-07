@@ -13,7 +13,7 @@ use App\Models\RepositoryAdvisor;
 use App\Models\User;
 use App\Services\Advisors\AdvisorCapacityResolver;
 use App\Services\Advisors\AdvisorDistributionService;
-use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

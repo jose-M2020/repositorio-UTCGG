@@ -11,7 +11,7 @@ use App\Models\RepositoryAdvisor;
 use App\Models\User;
 use App\Services\Advisors\AdvisorCapacityResolver;
 use App\Services\Advisors\EligibleAdvisorsQuery;
-use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

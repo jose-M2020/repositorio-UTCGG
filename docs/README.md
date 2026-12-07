@@ -25,6 +25,7 @@ Plantilla de módulo: [_templates/module.md](_templates/module.md).
 | Flujo institucional de asignación académica | [flows/academic-advisor-assignment.md](flows/academic-advisor-assignment.md) |
 | Avance de cohorte (incluye import CSV) y calendario | [flows/cohort-advance-and-calendar.md](flows/cohort-advance-and-calendar.md) |
 | Tablas, FKs, enums de BD | [technical/database-schema.md](technical/database-schema.md) |
+| Seeders (presets, comandos listos, cuentas demo) | [technical/database-seeders.md](technical/database-seeders.md) |
 
 ## Convención
 

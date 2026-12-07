@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\Seeders\Demo\Academic;
 
 use App\Models\Career;
 use App\Models\Curriculum;
@@ -10,7 +10,7 @@ use App\Services\Academic\CurriculumService;
 use Illuminate\Database\Seeder;
 
 /**
- * Example curriculum for local/dev/tests only. Production plans are configured in the UI.
+ * Dev-only example curriculum for TIC. Production plans are configured in the UI.
  */
 class DevelopmentCurriculumSeeder extends Seeder
 {

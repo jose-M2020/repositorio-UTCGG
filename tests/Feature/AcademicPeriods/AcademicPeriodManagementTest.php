@@ -6,7 +6,7 @@ use App\Enums\AcademicPeriodStatus;
 use App\Models\AcademicPeriod;
 use App\Models\User;
 use App\Services\Academic\AcademicPeriodService;
-use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

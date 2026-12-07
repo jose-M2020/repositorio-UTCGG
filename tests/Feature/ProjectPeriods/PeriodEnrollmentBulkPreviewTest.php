@@ -12,7 +12,7 @@ use App\Models\StudentProfile;
 use App\Models\User;
 use App\Services\Academic\CurriculumService;
 use App\Services\Advisors\PeriodEnrollmentService;
-use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

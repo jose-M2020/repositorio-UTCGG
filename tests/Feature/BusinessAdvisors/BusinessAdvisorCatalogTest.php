@@ -16,7 +16,7 @@ use App\Services\BusinessAdvisors\AttachBusinessAdvisor;
 use App\Services\BusinessAdvisors\MergeEntities;
 use App\Services\BusinessAdvisors\NameNormalizer;
 use App\Services\BusinessAdvisors\VerifyEntity;
-use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;

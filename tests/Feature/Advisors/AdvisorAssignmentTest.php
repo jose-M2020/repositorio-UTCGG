@@ -13,7 +13,7 @@ use App\Models\RepositoryAdvisor;
 use App\Models\User;
 use App\Services\Advisors\AdvisorAssignmentService;
 use App\Services\Advisors\AdvisorCapacityResolver;
-use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;

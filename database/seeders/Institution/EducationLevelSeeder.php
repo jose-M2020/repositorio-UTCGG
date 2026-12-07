@@ -1,10 +1,13 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\Seeders\Institution;
 
 use App\Models\EducationLevel;
 use Illuminate\Database\Seeder;
 
+/**
+ * Institution catalog: education levels (also manageable from the UI).
+ */
 class EducationLevelSeeder extends Seeder
 {
     public function run(): void

@@ -3,7 +3,7 @@
 namespace Tests\Feature\Errors;
 
 use App\Models\User;
-use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

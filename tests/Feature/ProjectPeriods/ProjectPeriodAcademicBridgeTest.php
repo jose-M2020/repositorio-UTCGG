@@ -9,7 +9,7 @@ use App\Models\ProjectType;
 use App\Models\User;
 use App\Services\Academic\ProjectPeriodBackfillService;
 use App\Services\Academic\ProjectPeriodStatusSyncService;
-use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;

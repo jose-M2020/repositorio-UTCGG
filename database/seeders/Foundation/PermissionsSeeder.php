@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\Seeders\Foundation;
 
 use App\Support\Permissions;
 use App\Support\RoleAssignPermissionSync;
@@ -10,11 +10,11 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
+/**
+ * Bootstrap roles and permissions. Safe for production / empty environments.
+ */
 class PermissionsSeeder extends Seeder
 {
-    /**
-     * Seed roles and permissions.
-     */
     public function run(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();

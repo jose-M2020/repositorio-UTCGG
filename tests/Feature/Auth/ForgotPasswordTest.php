@@ -5,7 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Enums\SetPasswordPurpose;
 use App\Models\User;
 use App\Notifications\SetPasswordNotification;
-use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;

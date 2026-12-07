@@ -1,10 +1,13 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\Seeders\Institution;
 
 use App\Models\ProjectType;
 use Illuminate\Database\Seeder;
 
+/**
+ * Institution catalog: project types (also manageable from the UI).
+ */
 class ProjectTypeSeeder extends Seeder
 {
     public function run(): void

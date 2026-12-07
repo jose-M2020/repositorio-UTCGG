@@ -7,7 +7,7 @@ use App\Enums\UserAccountStatus;
 use App\Models\User;
 use App\Notifications\SetPasswordNotification;
 use App\Support\UserRoles;
-use Database\Seeders\PermissionsSeeder;
+use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;

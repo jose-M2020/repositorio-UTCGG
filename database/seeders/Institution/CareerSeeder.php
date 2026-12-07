@@ -1,11 +1,14 @@
 <?php
 
-namespace Database\Seeders;
+namespace Database\Seeders\Institution;
 
 use App\Models\Career;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
+/**
+ * Institution catalog: careers (also manageable from the UI).
+ */
 class CareerSeeder extends Seeder
 {
     public function run(): void

@@ -20,6 +20,7 @@ Una sola pantalla: **Avance de cohorte** (`GET /academic/cohort-advance`).
 - Copy de UI en lenguaje de negocio; “ancla” queda para docs/código.
 - Layout del wizard: cabecera con modo, stepper en tarjeta, configurar en bloques 8/4 con resumen sticky y CTA, revisar con tabla (filtro de estado en columna), confirmar con resumen + tarjeta de ejecución (checkbox de confirmación).
 - El paso Revisar usa la `DataTable` compartida (desktop, filtro de estado en columna) y lista de cards (mobile, search + select de estado) con la misma selección; alumnos sin ancla se muestran como aviso, no como KPI.
+- Datos locales de prueba (cohortes con/sin ancla, límite de etapa, etc.): [../technical/database-seeders.md](../technical/database-seeders.md).
 - `?step=1|2|3` sincroniza el wizard; sin preview vigente no se entra a pasos 2/3.
 
 ## Actores
