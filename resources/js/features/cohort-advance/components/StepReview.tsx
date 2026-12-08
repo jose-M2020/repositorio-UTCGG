@@ -11,7 +11,10 @@ import {
 } from '@/shared/components/ui/select';
 import { AlertTriangle, Info } from 'lucide-react';
 import type { CohortPreviewResult, CohortPreviewRow } from '../types/api';
-import type { StageBoundaryDecision } from '../types';
+import type {
+  CohortAdvanceCareerOption,
+  StageBoundaryDecision,
+} from '../types';
 import { getRowStatus } from '../utils/actionLabels';
 import { downloadExcludedStudentsCsv } from '../utils/exportExcludedCsv';
 import {
@@ -22,8 +25,17 @@ import { StickyActionBar } from './StickyActionBar';
 import { StudentReviewList } from './StudentReviewList';
 import { StudentReviewTable } from './StudentReviewTable';
 
+const BOUNDARY_DECISION_ITEMS: Array<{
+  value: StageBoundaryDecision;
+  label: string;
+}> = [
+  { value: 'continue', label: 'Continuar al siguiente' },
+  { value: 'graduate_stage', label: 'Cerrar / egresar etapa' },
+];
+
 type StepReviewProps = {
   preview: CohortPreviewResult;
+  careers: CohortAdvanceCareerOption[];
   destinationPeriodCode: string;
   rowSelection: RowSelectionState;
   boundaryDecisions: Record<number, StageBoundaryDecision>;
@@ -38,6 +50,7 @@ type StepReviewProps = {
 
 export const StepReview = ({
   preview,
+  careers,
   destinationPeriodCode,
   rowSelection,
   boundaryDecisions,
@@ -123,7 +136,9 @@ export const StepReview = ({
       ) : null}
 
       {needsDecisionRows.length > 0 ? (
-        <Alert>
+        <Alert
+          className="border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100 *:data-[slot=alert-description]:text-amber-900/80 dark:*:data-[slot=alert-description]:text-amber-100/80"
+        >
           <AlertTriangle />
           <AlertTitle>
             {needsDecisionRows.length} alumnos requieren tu decisión
@@ -146,6 +161,7 @@ export const StepReview = ({
                   </p>
                 </div>
                 <Select
+                  items={BOUNDARY_DECISION_ITEMS}
                   value={boundaryDecisions[row.student_profile_id] ?? null}
                   onValueChange={(value) =>
                     onBoundaryDecisionChange(
@@ -161,10 +177,11 @@ export const StepReview = ({
                     <SelectValue placeholder="Elegir decisión" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="continue">Continuar al siguiente</SelectItem>
-                    <SelectItem value="graduate_stage">
-                      Cerrar / egresar etapa
-                    </SelectItem>
+                    {BOUNDARY_DECISION_ITEMS.map((item) => (
+                      <SelectItem key={item.value} value={item.value}>
+                        {item.label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -192,6 +209,7 @@ export const StepReview = ({
           <div className="hidden overflow-hidden rounded-xl border border-border bg-card shadow-sm md:block">
             <StudentReviewTable
               rows={preview.rows}
+              careers={careers}
               rowSelection={rowSelection}
               onRowSelectionChange={onRowSelectionChange}
             />

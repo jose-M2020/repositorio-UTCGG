@@ -17,6 +17,7 @@ import {
   getActionLabel,
   getRowStatus,
   isRowSelectable,
+  STATUS_BADGE_PROPS,
   STATUS_LABELS,
 } from '../utils/actionLabels';
 
@@ -79,10 +80,6 @@ export const StudentReviewList = ({
     });
   };
 
-  const selectedStatusLabel =
-    STATUS_FILTER_OPTIONS.find((option) => option.value === statusFilter)
-      ?.label ?? 'Todos';
-
   return (
     <div
       className="space-y-3 md:hidden"
@@ -97,6 +94,7 @@ export const StudentReviewList = ({
           aria-label="Buscar alumnos"
         />
         <Select
+          items={STATUS_FILTER_OPTIONS}
           value={statusFilter}
           onValueChange={(value) => {
             if (
@@ -113,9 +111,7 @@ export const StudentReviewList = ({
             className="h-10 w-full"
             aria-label="Filtrar por estado"
           >
-            <SelectValue placeholder="Estado">
-              Estado: {selectedStatusLabel}
-            </SelectValue>
+            <SelectValue placeholder="Estado" />
           </SelectTrigger>
           <SelectContent>
             {STATUS_FILTER_OPTIONS.map((option) => (
@@ -161,6 +157,13 @@ export const StudentReviewList = ({
                       {row.student_number}
                     </p>
                   ) : null}
+                  {row.career_code || row.career_name ? (
+                    <p className="text-xs text-muted-foreground">
+                      {[row.career_code, row.career_name]
+                        .filter(Boolean)
+                        .join(' — ')}
+                    </p>
+                  ) : null}
                   <p className="text-sm text-foreground/80">
                     {formatTermTransition(row.current_term, row.to_term)}
                   </p>
@@ -168,13 +171,8 @@ export const StudentReviewList = ({
                     {getActionLabel(row.action, row.to_term)}
                   </p>
                   <Badge
-                    variant={
-                      status === 'needs_decision'
-                        ? 'destructive'
-                        : status === 'skipped'
-                          ? 'secondary'
-                          : 'default'
-                    }
+                    variant={STATUS_BADGE_PROPS[status].variant}
+                    className={STATUS_BADGE_PROPS[status].className}
                   >
                     {STATUS_LABELS[status]}
                   </Badge>

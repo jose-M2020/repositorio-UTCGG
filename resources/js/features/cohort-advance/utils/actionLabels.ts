@@ -62,6 +62,26 @@ export const STATUS_LABELS: Record<CohortPreviewRowStatus, string> = {
   skipped: 'Omitido',
 };
 
+type StatusBadgeProps = {
+  variant: 'default' | 'secondary' | 'outline' | 'destructive';
+  className?: string;
+};
+
+/**
+ * Status chips: same family as before, but `will_update` uses soft primary
+ * (tint) instead of solid `default` green that matches the CTA.
+ */
+export const STATUS_BADGE_PROPS: Record<CohortPreviewRowStatus, StatusBadgeProps> =
+  {
+    will_update: {
+      variant: 'outline',
+      className:
+        'border-primary/20 bg-primary/10 text-primary dark:bg-primary/15',
+    },
+    needs_decision: { variant: 'destructive' },
+    skipped: { variant: 'secondary' },
+  };
+
 export const isRowSelectable = (row: CohortPreviewRow): boolean => {
   const status = getRowStatus(row);
   return status === 'will_update' || status === 'needs_decision';

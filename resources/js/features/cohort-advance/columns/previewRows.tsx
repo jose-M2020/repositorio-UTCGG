@@ -8,27 +8,31 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/shared/components/ui/tooltip';
+import type { CohortAdvanceCareerOption } from '../types';
 import type { CohortPreviewRow } from '../types/api';
 import {
   formatTermTransition,
   getActionLabel,
   getRowStatus,
+  STATUS_BADGE_PROPS,
   STATUS_LABELS,
 } from '../utils/actionLabels';
 
 const columnHelper = createDataTableColumnHelper<CohortPreviewRow>();
 
-const STATUS_BADGE_VARIANT: Record<
-  ReturnType<typeof getRowStatus>,
-  'default' | 'secondary' | 'outline' | 'destructive'
-> = {
-  will_update: 'default',
-  needs_decision: 'destructive',
-  skipped: 'secondary',
+type PreviewRowsColumnsOptions = {
+  careers?: CohortAdvanceCareerOption[];
 };
 
-export const createPreviewRowsColumns = () =>
-  columnHelper.columns([
+export const createPreviewRowsColumns = (
+  options: PreviewRowsColumnsOptions = {},
+) => {
+  const careerFilterItems = (options.careers ?? []).map((career) => ({
+    text: `${career.code} — ${career.name}`,
+    value: career.code,
+  }));
+
+  return columnHelper.columns([
     createSelectColumn<CohortPreviewRow>({ selectAll: 'page' }),
     columnHelper.accessor('full_name', {
       id: 'student',
@@ -76,6 +80,46 @@ export const createPreviewRowsColumns = () =>
             </p>
             {student_number ? (
               <p className="truncate text-xs text-slate-500">{student_number}</p>
+            ) : null}
+          </div>
+        );
+      },
+    }),
+    columnHelper.accessor((row) => row.career_code ?? row.career_name ?? '', {
+      id: 'career',
+      header: 'Carrera',
+      filterFn: (row, _columnId, filterValue) => {
+        const values = filterValue as string[] | undefined;
+        if (!values?.length) {
+          return true;
+        }
+        const code = row.original.career_code;
+        return code !== null && code !== undefined && values.includes(code);
+      },
+      enableColumnFilter: careerFilterItems.length > 0,
+      meta:
+        careerFilterItems.length > 0
+          ? {
+              filter: {
+                label: 'Carrera',
+                multiple: true,
+                items: careerFilterItems,
+              },
+            }
+          : undefined,
+      cell: ({ row }) => {
+        const { career_code, career_name } = row.original;
+        if (!career_code && !career_name) {
+          return <span className="text-slate-400">—</span>;
+        }
+
+        return (
+          <div className="min-w-0">
+            <p className="truncate font-medium text-slate-900 dark:text-slate-100">
+              {career_code ?? '—'}
+            </p>
+            {career_name ? (
+              <p className="truncate text-xs text-slate-500">{career_name}</p>
             ) : null}
           </div>
         );
@@ -161,11 +205,13 @@ export const createPreviewRowsColumns = () =>
       },
       cell: ({ row }) => {
         const status = getRowStatus(row.original);
+        const badge = STATUS_BADGE_PROPS[status];
         return (
-          <Badge variant={STATUS_BADGE_VARIANT[status]}>
+          <Badge variant={badge.variant} className={badge.className}>
             {STATUS_LABELS[status]}
           </Badge>
         );
       },
     }),
   ]);
+};

@@ -335,6 +335,7 @@ export const CohortAdvancePanel = ({
       {!showResult && step === 2 && preview ? (
         <StepReview
           preview={preview}
+          careers={careers}
           destinationPeriodCode={destination?.code ?? ''}
           rowSelection={rowSelection}
           boundaryDecisions={boundaryDecisions}

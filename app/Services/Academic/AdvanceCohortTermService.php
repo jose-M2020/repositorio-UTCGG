@@ -61,7 +61,11 @@ final class AdvanceCohortTermService
         );
 
         $baseQuery = StudentProfile::query()
-            ->with(['user:id,first_name,last_name,second_last_name', 'curriculum.stages'])
+            ->with([
+                'user:id,first_name,last_name,second_last_name',
+                'career:id,code,name',
+                'curriculum.stages',
+            ])
             ->where('academic_status', AcademicStatus::Active)
             ->whereNotNull('curriculum_id');
 
@@ -286,6 +290,8 @@ final class AdvanceCohortTermService
             'student_number' => $profile->student_number,
             'full_name' => $profile->user?->fullName() ?? '',
             'career_id' => $profile->career_id,
+            'career_code' => $profile->career?->code,
+            'career_name' => $profile->career?->name,
             'current_term' => $currentTerm,
             'to_term' => $toTerm,
             'anchor_period_id' => $profile->term_academic_period_id,

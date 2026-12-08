@@ -21,6 +21,8 @@ export type CohortPreviewRow = {
   full_name: string;
   student_number: string | null;
   career_id: number | null;
+  career_code?: string | null;
+  career_name?: string | null;
   current_term: number;
   to_term: number;
   at_stage_boundary: boolean;

@@ -33,7 +33,7 @@ Una sola pantalla: **Avance de cohorte** (`GET /academic/cohort-advance`).
 Operación **masiva** al abrir (o alinear) un periodo escolar: no marca “quién aprobó” uno a uno; aplica a activos con ancla (filtro opcional de carreras), con exclusión opcional en la UI.
 
 1. **Configurar:** periodo escolar destino, modo `advance` o `confirm`, carreras opcionales.
-2. **Revisar** (`preview=1`): lista alumnos activos **con ancla**; omite sin ancla (conteo aparte). El usuario desmarca excluidos y resuelve `needs_decision` en límite de etapa.
+2. **Revisar** (`preview=1`): lista alumnos activos **con ancla** (columnas: alumno, carrera, cuatrimestre, acción, límite, estado); omite sin ancla (conteo aparte). El usuario desmarca excluidos y resuelve `needs_decision` en límite de etapa. Cada fila incluye `career_code` / `career_name` además de `career_id`.
 3. **Confirmar** y **aplicar** (`preview=0`) con `excluded_student_ids[]` y `stage_boundary_decisions`.
 4. Modo `advance` (**pasaron al siguiente**): incrementa `current_term` y actualiza `term_academic_period_id` al destino; en último cuatrimestre de etapa exige decisión `continue` o `graduate_stage`.
 5. Modo `confirm` (**siguen en el mismo cuatrimestre**): actualiza solo el ancla (`term_academic_period_id`) sin cambiar `current_term`; registra `student_term_changes.reason = confirm`.
