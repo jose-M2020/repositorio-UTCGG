@@ -115,8 +115,39 @@ class CohortCalendarModuleTest extends TestCase
         ]);
     }
 
+    public function test_advance_cohort_filters_by_entry_academic_period(): void
+    {
+        $entryA = AcademicPeriod::factory()->forSlot(2024, 3, 40)->create();
+        $entryB = AcademicPeriod::factory()->forSlot(2025, 3, 43)->create();
+        $destination = AcademicPeriod::factory()->forSlot(2026, 1, 44)->create();
+
+        $fromA = $this->seedRegisteredStudent($entryA, 1, '2024A01');
+        $fromB = $this->seedRegisteredStudent($entryB, 1, '2025B01');
+
+        $service = app(AdvanceCohortTermService::class);
+        $director = User::factory()->create();
+        $director->assignRole('director');
+
+        $options = $service->listEntryGenerationOptions([$fromA->career_id]);
+        $optionIds = collect($options)->pluck('id')->all();
+        $this->assertContains($entryA->id, $optionIds);
+        $this->assertContains($entryB->id, $optionIds);
+
+        $preview = $service->run($director, [
+            'destination_academic_period_id' => $destination->id,
+            'mode' => AdvanceCohortTermService::MODE_ADVANCE,
+            'career_ids' => [$fromA->career_id],
+            'entry_academic_period_ids' => [$entryA->id],
+        ], preview: true);
+
+        $ids = collect($preview['rows'])->pluck('student_profile_id')->all();
+        $this->assertContains($fromA->id, $ids);
+        $this->assertNotContains($fromB->id, $ids);
+    }
+
     public function test_generate_project_periods_is_idempotent_and_skips_special_project(): void
     {
+
         $period = AcademicPeriod::factory()->forSlot(2020, 1, 10)->create();
         $this->seedRegisteredStudent($period, 6, '2024004');
 

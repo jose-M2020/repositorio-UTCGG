@@ -12,6 +12,16 @@ export type CohortAdvanceCareerOption = {
   name: string;
 };
 
+/** Intake cohort option keyed by entry_academic_period_id (generation is display only). */
+export type CohortAdvanceEntryGenerationOption = {
+  id: number;
+  code: string;
+  name: string;
+  sequence: number;
+  generation: string | null;
+  career_ids: number[];
+};
+
 /** Feature-only modes for AdvanceCohortTermService (not a DB enum). */
 export type CohortAdvanceMode = 'advance' | 'confirm';
 

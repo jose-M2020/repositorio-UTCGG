@@ -44,6 +44,7 @@ class CohortAdvanceController extends Controller implements HasMiddleware
 
         $periods = [];
         $careers = [];
+        $entryGenerations = [];
 
         if ($canAdvance) {
             $periods = AcademicPeriod::query()
@@ -58,9 +59,16 @@ class CohortAdvanceController extends Controller implements HasMiddleware
                 ])
                 ->all();
 
-            $careers = Career::query()
-                ->active()
-                ->orderBy('name')
+            $careerScope = $user->can(Permissions::TERMS_ADVANCE_ANY)
+                ? null
+                : $user->managedCareerIds()->all();
+
+            $careersQuery = Career::query()->active()->orderBy('name');
+            if (is_array($careerScope)) {
+                $careersQuery->whereIn('id', $careerScope === [] ? [0] : $careerScope);
+            }
+
+            $careers = $careersQuery
                 ->get(['id', 'code', 'name'])
                 ->map(fn (Career $career): array => [
                     'id' => $career->id,
@@ -68,6 +76,9 @@ class CohortAdvanceController extends Controller implements HasMiddleware
                     'name' => $career->name,
                 ])
                 ->all();
+
+            $entryGenerations = app(AdvanceCohortTermService::class)
+                ->listEntryGenerationOptions($careerScope);
         }
 
         $requestedTab = $request->query('tab');
@@ -78,6 +89,7 @@ class CohortAdvanceController extends Controller implements HasMiddleware
         return Inertia::render('panel/academic/cohort-advance', [
             'academicPeriods' => $periods,
             'careers' => $careers,
+            'entryGenerations' => $entryGenerations,
             'canAdvance' => $canAdvance,
             'canImport' => $canImport,
             'initialTab' => $initialTab,

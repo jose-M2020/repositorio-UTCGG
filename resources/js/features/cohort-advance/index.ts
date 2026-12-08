@@ -9,6 +9,7 @@ export type {
 } from './types/api';
 export type {
   CohortAdvanceCareerOption,
+  CohortAdvanceEntryGenerationOption,
   CohortAdvanceMode,
   CohortAdvancePeriodOption,
   CohortAdvanceTab,

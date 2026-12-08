@@ -26,6 +26,8 @@ class CohortAdvanceRequest extends FormRequest
             ])],
             'career_ids' => ['nullable', 'array'],
             'career_ids.*' => ['integer', 'exists:careers,id'],
+            'entry_academic_period_ids' => ['nullable', 'array'],
+            'entry_academic_period_ids.*' => ['integer', 'exists:academic_periods,id'],
             'preview' => ['sometimes', 'boolean'],
             'excluded_student_ids' => ['nullable', 'array'],
             'excluded_student_ids.*' => ['integer', 'exists:student_profiles,id'],
@@ -54,6 +56,9 @@ class CohortAdvanceRequest extends FormRequest
             'mode' => $validated['mode'],
             'career_ids' => isset($validated['career_ids'])
                 ? array_map('intval', $validated['career_ids'])
+                : null,
+            'entry_academic_period_ids' => isset($validated['entry_academic_period_ids'])
+                ? array_map('intval', $validated['entry_academic_period_ids'])
                 : null,
             'excluded_student_ids' => array_map(
                 'intval',

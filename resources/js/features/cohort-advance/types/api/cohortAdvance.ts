@@ -48,6 +48,7 @@ export type CohortAdvancePayload = {
   destination_academic_period_id: number;
   mode: CohortAdvanceMode;
   career_ids: number[];
+  entry_academic_period_ids: number[];
   preview: 0 | 1;
   excluded_student_ids: number[];
   stage_boundary_decisions: Record<string, StageBoundaryDecision>;

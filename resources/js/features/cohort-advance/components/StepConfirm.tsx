@@ -4,6 +4,7 @@ import { Button } from '@/shared/components/ui/button';
 import { Checkbox } from '@/shared/components/ui/checkbox';
 import type {
   CohortAdvanceCareerOption,
+  CohortAdvanceEntryGenerationOption,
   CohortAdvanceMode,
   CohortAdvancePeriodOption,
 } from '../types';
@@ -14,6 +15,8 @@ type StepConfirmProps = {
   mode: CohortAdvanceMode;
   selectedCareers: CohortAdvanceCareerOption[];
   careers: CohortAdvanceCareerOption[];
+  selectedEntryGenerations: CohortAdvanceEntryGenerationOption[];
+  entryGenerations: CohortAdvanceEntryGenerationOption[];
   applyCount: number;
   excludedCount: number;
   processing: boolean;
@@ -26,6 +29,8 @@ export const StepConfirm = ({
   mode,
   selectedCareers,
   careers,
+  selectedEntryGenerations,
+  entryGenerations,
   applyCount,
   excludedCount,
   processing,
@@ -42,6 +47,15 @@ export const StepConfirm = ({
       : selectedCareers.length === 0
         ? `Todas las carreras permitidas (${careers.length})`
         : selectedCareers.map((career) => career.code).join(', ');
+
+  const entryScopeLabel =
+    selectedEntryGenerations.length === 0
+      ? entryGenerations.length === 0
+        ? 'Sin ingresos registrados'
+        : `Todas las de ingreso (${entryGenerations.length})`
+      : selectedEntryGenerations
+          .map((entry) => entry.generation ?? entry.code)
+          .join(', ');
 
   const canApply = confirmed && applyCount > 0 && !processing;
 
@@ -108,6 +122,15 @@ export const StepConfirm = ({
                 </dt>
                 <dd className="text-sm font-semibold text-foreground">
                   {scopeLabel}
+                </dd>
+              </div>
+
+              <div className="flex flex-col gap-1 rounded-lg border border-border bg-muted/40 p-4">
+                <dt className="text-[11px] font-medium text-muted-foreground">
+                  Generación de ingreso
+                </dt>
+                <dd className="text-sm font-semibold text-foreground">
+                  {entryScopeLabel}
                 </dd>
               </div>
 

@@ -24,10 +24,82 @@ final class AdvanceCohortTermService
     ) {}
 
     /**
+     * Distinct intake cohorts (entry academic periods) that exist on active students.
+     *
+     * @param  list<int>|null  $careerIds  null/empty = all careers
+     * @return list<array{
+     *     id: int,
+     *     code: string,
+     *     name: string,
+     *     sequence: int,
+     *     generation: string|null,
+     *     career_ids: list<int>
+     * }>
+     */
+    public function listEntryGenerationOptions(?array $careerIds = null): array
+    {
+        $base = StudentProfile::query()
+            ->where('academic_status', AcademicStatus::Active)
+            ->whereNotNull('entry_academic_period_id');
+
+        if (is_array($careerIds) && $careerIds !== []) {
+            $base->whereIn('career_id', $careerIds);
+        }
+
+        $labels = (clone $base)
+            ->selectRaw('entry_academic_period_id, MAX(generation) as generation')
+            ->groupBy('entry_academic_period_id')
+            ->pluck('generation', 'entry_academic_period_id');
+
+        if ($labels->isEmpty()) {
+            return [];
+        }
+
+        $careerPairs = (clone $base)
+            ->select('entry_academic_period_id', 'career_id')
+            ->distinct()
+            ->get();
+
+        $careersByEntry = [];
+        foreach ($careerPairs as $pair) {
+            $entryId = (int) $pair->entry_academic_period_id;
+            $careersByEntry[$entryId] ??= [];
+            $careersByEntry[$entryId][] = (int) $pair->career_id;
+        }
+
+        $periods = AcademicPeriod::query()
+            ->whereIn('id', $labels->keys()->all())
+            ->ordered()
+            ->get(['id', 'code', 'name', 'sequence']);
+
+        return $periods
+            ->map(function (AcademicPeriod $period) use ($labels, $careersByEntry): array {
+                $generation = $labels->get($period->id);
+                $careerIdsForEntry = array_values(array_unique(
+                    $careersByEntry[$period->id] ?? [],
+                ));
+
+                return [
+                    'id' => $period->id,
+                    'code' => $period->code,
+                    'name' => $period->name,
+                    'sequence' => $period->sequence,
+                    'generation' => is_string($generation) && $generation !== ''
+                        ? $generation
+                        : null,
+                    'career_ids' => $careerIdsForEntry,
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
      * @param  array{
      *     destination_academic_period_id: int,
      *     mode: string,
      *     career_ids?: list<int>|null,
+     *     entry_academic_period_ids?: list<int>|null,
      *     stage_boundary_decisions?: array<int, string>,
      *     excluded_student_ids?: list<int>,
      * }  $input
@@ -54,6 +126,7 @@ final class AdvanceCohortTermService
         }
 
         $careerIds = $input['career_ids'] ?? null;
+        $entryPeriodIds = $input['entry_academic_period_ids'] ?? null;
         $decisions = $input['stage_boundary_decisions'] ?? [];
         $excludedIds = array_fill_keys(
             array_map('intval', $input['excluded_student_ids'] ?? []),
@@ -71,6 +144,10 @@ final class AdvanceCohortTermService
 
         if (is_array($careerIds) && $careerIds !== []) {
             $baseQuery->whereIn('career_id', $careerIds);
+        }
+
+        if (is_array($entryPeriodIds) && $entryPeriodIds !== []) {
+            $baseQuery->whereIn('entry_academic_period_id', $entryPeriodIds);
         }
 
         $withoutAnchor = (clone $baseQuery)->where(function ($query): void {

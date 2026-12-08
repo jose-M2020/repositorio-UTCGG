@@ -1,26 +1,18 @@
-import { useId } from 'react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
-import { ChoiceCardField, SelectField } from '@/shared/components/form';
+import {
+  ChoiceCardField,
+  ComboboxField,
+  SelectField,
+} from '@/shared/components/form';
 import { Button } from '@/shared/components/ui/button';
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/shared/components/ui/collapsible';
-import {
-  Combobox,
-  ComboboxChip,
-  ComboboxChips,
-  ComboboxChipsInput,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxValue,
-  useComboboxAnchor,
-} from '@/shared/components/ui/combobox';
 import type {
   CohortAdvanceCareerOption,
+  CohortAdvanceEntryGenerationOption,
   CohortAdvanceMode,
   CohortAdvancePeriodOption,
 } from '../types';
@@ -30,14 +22,19 @@ import { ConfigBlock } from './ConfigBlock';
 type StepConfigureProps = {
   academicPeriods: CohortAdvancePeriodOption[];
   careers: CohortAdvanceCareerOption[];
+  entryGenerations: CohortAdvanceEntryGenerationOption[];
   destinationId: string;
   mode: CohortAdvanceMode;
   selectedCareers: CohortAdvanceCareerOption[];
+  selectedEntryGenerations: CohortAdvanceEntryGenerationOption[];
   processing: boolean;
   configChangedNotice: boolean;
   onDestinationChange: (value: string) => void;
   onModeChange: (value: CohortAdvanceMode) => void;
   onCareersChange: (value: CohortAdvanceCareerOption[]) => void;
+  onEntryGenerationsChange: (
+    value: CohortAdvanceEntryGenerationOption[],
+  ) => void;
   onReview: () => void;
 };
 
@@ -61,18 +58,19 @@ const MODE_OPTIONS: Array<{
 export const StepConfigure = ({
   academicPeriods,
   careers,
+  entryGenerations,
   destinationId,
   mode,
   selectedCareers,
+  selectedEntryGenerations,
   processing,
   configChangedNotice,
   onDestinationChange,
   onModeChange,
   onCareersChange,
+  onEntryGenerationsChange,
   onReview,
 }: StepConfigureProps) => {
-  const careersInputId = useId();
-  const careersAnchor = useComboboxAnchor();
   const destination = academicPeriods.find(
     (period) => String(period.id) === destinationId,
   );
@@ -84,12 +82,36 @@ export const StepConfigure = ({
   const careerLabel = (career: CohortAdvanceCareerOption) =>
     `${career.code} — ${career.name}`;
 
+  const entryLabel = (entry: CohortAdvanceEntryGenerationOption) => {
+    const periodPart = `${entry.code} · ${entry.name}`;
+    return entry.generation
+      ? `${periodPart} (${entry.generation})`
+      : periodPart;
+  };
+
+  const selectedCareerIds = selectedCareers.map((career) => career.id);
+  const visibleEntryGenerations =
+    selectedCareerIds.length === 0
+      ? entryGenerations
+      : entryGenerations.filter((entry) =>
+          entry.career_ids.some((careerId) =>
+            selectedCareerIds.includes(careerId),
+          ),
+        );
+
   const scopeLabel =
     careers.length === 1
       ? careerLabel(careers[0])
       : selectedCareers.length === 0
         ? `Todas las permitidas (${careers.length})`
         : selectedCareers.map((career) => career.code).join(', ');
+
+  const entryScopeLabel =
+    selectedEntryGenerations.length === 0
+      ? visibleEntryGenerations.length === 0
+        ? 'Sin ingresos registrados'
+        : `Todas las de ingreso (${visibleEntryGenerations.length})`
+      : selectedEntryGenerations.map((entry) => entry.code).join(', ');
 
   const canReview = Boolean(destinationId) && !processing;
 
@@ -113,6 +135,12 @@ export const StepConfigure = ({
         <dt className="text-sm text-muted-foreground">Carreras</dt>
         <dd className="max-w-[60%] text-right text-sm font-semibold text-foreground">
           {scopeLabel}
+        </dd>
+      </div>
+      <div className="flex items-start justify-between gap-3">
+        <dt className="text-sm text-muted-foreground">Ingreso</dt>
+        <dd className="max-w-[60%] text-right text-sm font-semibold text-foreground">
+          {entryScopeLabel}
         </dd>
       </div>
     </dl>
@@ -211,80 +239,62 @@ export const StepConfigure = ({
 
           <ConfigBlock
             index="03"
-            title="Alcance por carreras"
-            description="Filtra programas específicos o deja vacío para incluir todas las carreras permitidas."
+            title="Alcance por carreras e ingreso"
+            description="Filtra por carrera y por periodo de ingreso (generación). Vacío = todas las opciones disponibles."
           >
-            {careers.length === 1 ? (
-              <p className="text-sm text-muted-foreground">
-                Carrera:{' '}
-                <span className="font-medium text-foreground">
-                  {careerLabel(careers[0])}
-                </span>
-              </p>
-            ) : careers.length > 1 ? (
-              <div className="space-y-2">
-                <label
-                  htmlFor={careersInputId}
-                  className="text-sm font-medium text-foreground"
-                >
-                  Carreras
-                  <span className="ml-1 font-normal text-muted-foreground">
-                    (vacío = todas las permitidas)
+            <div className="space-y-5">
+              {careers.length === 1 ? (
+                <p className="text-sm text-muted-foreground">
+                  Carrera:{' '}
+                  <span className="font-medium text-foreground">
+                    {careerLabel(careers[0])}
                   </span>
-                </label>
-                <Combobox
-                  multiple
+                </p>
+              ) : careers.length > 1 ? (
+                <ComboboxField
+                  id="cohort-advance-careers"
+                  label="Carreras"
+                  hint="Vacío = todas las permitidas"
                   items={careers}
                   value={selectedCareers}
                   onValueChange={onCareersChange}
                   itemToStringLabel={careerLabel}
+                  itemToChipLabel={(career) => career.code}
+                  getItemKey={(career) => career.id}
                   isItemEqualToValue={(left, right) => left.id === right.id}
-                >
-                  <ComboboxChips ref={careersAnchor} className="min-h-10 w-full">
-                    <ComboboxValue>
-                      {(value: CohortAdvanceCareerOption[]) => (
-                        <>
-                          {value.map((career) => (
-                            <ComboboxChip
-                              key={career.id}
-                              aria-label={careerLabel(career)}
-                            >
-                              {career.code}
-                            </ComboboxChip>
-                          ))}
-                          <ComboboxChipsInput
-                            id={careersInputId}
-                            placeholder={
-                              value.length > 0
-                                ? ''
-                                : 'Buscar carrera por nombre o clave…'
-                            }
-                            aria-label="Buscar carrera"
-                          />
-                        </>
-                      )}
-                    </ComboboxValue>
-                  </ComboboxChips>
-                  <ComboboxContent
-                    anchor={careersAnchor}
-                    className="w-(--anchor-width)"
-                  >
-                    <ComboboxEmpty>No se encontraron carreras.</ComboboxEmpty>
-                    <ComboboxList>
-                      {(career: CohortAdvanceCareerOption) => (
-                        <ComboboxItem key={career.id} value={career}>
-                          {careerLabel(career)}
-                        </ComboboxItem>
-                      )}
-                    </ComboboxList>
-                  </ComboboxContent>
-                </Combobox>
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                No hay carreras disponibles para tu alcance.
-              </p>
-            )}
+                  placeholder="Buscar carrera por nombre o clave…"
+                  emptyText="No se encontraron carreras."
+                  aria-label="Buscar carrera"
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  No hay carreras disponibles para tu alcance.
+                </p>
+              )}
+
+              {visibleEntryGenerations.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No hay generaciones de ingreso registradas para el alcance
+                  actual.
+                </p>
+              ) : (
+                <ComboboxField
+                  id="cohort-advance-entry-generations"
+                  label="Generación de ingreso"
+                  hint="Vacío = todas. El filtro usa el periodo de ingreso; la generación es solo etiqueta."
+                  items={visibleEntryGenerations}
+                  value={selectedEntryGenerations}
+                  onValueChange={onEntryGenerationsChange}
+                  itemToStringLabel={entryLabel}
+                  itemToChipLabel={(entry) => entry.generation ?? entry.code}
+                  getItemKey={(entry) => entry.id}
+                  isItemEqualToValue={(left, right) => left.id === right.id}
+                  placeholder="Buscar por periodo o generación…"
+                  emptyText="No se encontraron ingresos."
+                  aria-label="Buscar generación de ingreso"
+                />
+              )}
+            </div>
           </ConfigBlock>
 
           <div className="lg:hidden">

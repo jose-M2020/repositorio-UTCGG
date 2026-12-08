@@ -9,6 +9,7 @@ import type {
 } from '../types/api';
 import type {
   CohortAdvanceCareerOption,
+  CohortAdvanceEntryGenerationOption,
   CohortAdvanceMode,
   CohortAdvancePeriodOption,
   StageBoundaryDecision,
@@ -28,6 +29,7 @@ import { Stepper } from './Stepper';
 type CohortAdvancePanelProps = {
   academicPeriods: CohortAdvancePeriodOption[];
   careers: CohortAdvanceCareerOption[];
+  entryGenerations: CohortAdvanceEntryGenerationOption[];
 };
 
 type FlashProps = {
@@ -60,6 +62,7 @@ const writeStepToUrl = (step: WizardStep | null) => {
 export const CohortAdvancePanel = ({
   academicPeriods,
   careers,
+  entryGenerations,
 }: CohortAdvancePanelProps) => {
   const { flash } = usePage().props as FlashProps;
   const headingRef = useRef<HTMLDivElement>(null);
@@ -70,6 +73,9 @@ export const CohortAdvancePanel = ({
   const [destinationId, setDestinationId] = useState('');
   const [selectedCareers, setSelectedCareers] = useState<
     CohortAdvanceCareerOption[]
+  >([]);
+  const [selectedEntryGenerations, setSelectedEntryGenerations] = useState<
+    CohortAdvanceEntryGenerationOption[]
   >([]);
   const [preview, setPreview] = useState<CohortPreviewResult | null>(null);
   const [result, setResult] = useState<CohortApplyResult | null>(null);
@@ -149,6 +155,23 @@ export const CohortAdvancePanel = ({
 
   const handleCareersChange = (value: CohortAdvanceCareerOption[]) => {
     setSelectedCareers(value);
+    const careerIds = value.map((career) => career.id);
+    if (careerIds.length > 0) {
+      setSelectedEntryGenerations((current) =>
+        current.filter((entry) =>
+          entry.career_ids.some((careerId) => careerIds.includes(careerId)),
+        ),
+      );
+    }
+    if (preview) {
+      discardPreview(true);
+    }
+  };
+
+  const handleEntryGenerationsChange = (
+    value: CohortAdvanceEntryGenerationOption[],
+  ) => {
+    setSelectedEntryGenerations(value);
     if (preview) {
       discardPreview(true);
     }
@@ -176,6 +199,9 @@ export const CohortAdvancePanel = ({
       destination_academic_period_id: Number(destinationId),
       mode,
       career_ids: selectedCareers.map((career) => career.id),
+      entry_academic_period_ids: selectedEntryGenerations.map(
+        (entry) => entry.id,
+      ),
       preview: previewFlag ? 1 : 0,
       excluded_student_ids: excludedStudentIds,
       stage_boundary_decisions: decisions,
@@ -268,6 +294,7 @@ export const CohortAdvancePanel = ({
     setDestinationId('');
     setMode('advance');
     setSelectedCareers([]);
+    setSelectedEntryGenerations([]);
     discardPreview(false);
     setConfigChangedNotice(false);
     setRequestError(null);
@@ -320,14 +347,17 @@ export const CohortAdvancePanel = ({
         <StepConfigure
           academicPeriods={academicPeriods}
           careers={careers}
+          entryGenerations={entryGenerations}
           destinationId={destinationId}
           mode={mode}
           selectedCareers={selectedCareers}
+          selectedEntryGenerations={selectedEntryGenerations}
           processing={processing}
           configChangedNotice={configChangedNotice}
           onDestinationChange={handleDestinationChange}
           onModeChange={handleModeChange}
           onCareersChange={handleCareersChange}
+          onEntryGenerationsChange={handleEntryGenerationsChange}
           onReview={handleReview}
         />
       ) : null}
@@ -352,6 +382,8 @@ export const CohortAdvancePanel = ({
           mode={mode}
           selectedCareers={selectedCareers}
           careers={careers}
+          selectedEntryGenerations={selectedEntryGenerations}
+          entryGenerations={entryGenerations}
           applyCount={applyCount}
           excludedCount={excludedCount}
           processing={processing}

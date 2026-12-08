@@ -7,6 +7,9 @@ export type { InputFieldProps } from './InputField';
 export { SelectField } from './SelectField';
 export type { SelectFieldProps, SelectOption } from './SelectField';
 
+export { ComboboxField } from './ComboboxField';
+export type { ComboboxFieldProps } from './ComboboxField';
+
 export { TextareaField } from './TextareaField';
 export type { TextareaFieldProps } from './TextareaField';
 

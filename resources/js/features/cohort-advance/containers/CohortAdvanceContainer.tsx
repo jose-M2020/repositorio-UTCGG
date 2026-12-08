@@ -4,6 +4,7 @@ import { CohortAdvancePanel } from '../components/CohortAdvancePanel';
 import { TermImportPanel } from '../components/TermImportPanel';
 import type {
   CohortAdvanceCareerOption,
+  CohortAdvanceEntryGenerationOption,
   CohortAdvancePeriodOption,
   CohortAdvanceTab,
 } from '../types';
@@ -17,6 +18,7 @@ import {
 type CohortAdvanceContainerProps = {
   academicPeriods: CohortAdvancePeriodOption[];
   careers: CohortAdvanceCareerOption[];
+  entryGenerations: CohortAdvanceEntryGenerationOption[];
   canAdvance: boolean;
   canImport: boolean;
   initialTab: CohortAdvanceTab;
@@ -25,6 +27,7 @@ type CohortAdvanceContainerProps = {
 export const CohortAdvanceContainer = ({
   academicPeriods,
   careers,
+  entryGenerations,
   canAdvance,
   canImport,
   initialTab,
@@ -101,6 +104,7 @@ export const CohortAdvanceContainer = ({
             <CohortAdvancePanel
               academicPeriods={academicPeriods}
               careers={careers}
+              entryGenerations={entryGenerations}
             />
           </TabsContent>
           <TabsContent value="import" className="outline-none">
@@ -114,6 +118,7 @@ export const CohortAdvanceContainer = ({
             <CohortAdvancePanel
               academicPeriods={academicPeriods}
               careers={careers}
+              entryGenerations={entryGenerations}
             />
           ) : (
             <TermImportPanel />
