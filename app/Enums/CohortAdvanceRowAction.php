@@ -11,6 +11,8 @@ enum CohortAdvanceRowAction: string
     case SkipExcluded = 'skip_excluded';
     case SkipAlreadyAnchored = 'skip_already_anchored';
     case SkipNoNextTerm = 'skip_no_next_term';
+    case SkipDestinationNotForward = 'skip_destination_not_forward';
+    case SkipDestinationGap = 'skip_destination_gap';
 
     public function isSelectable(): bool
     {
@@ -28,7 +30,9 @@ enum CohortAdvanceRowAction: string
         return match ($this) {
             self::SkipExcluded,
             self::SkipAlreadyAnchored,
-            self::SkipNoNextTerm => true,
+            self::SkipNoNextTerm,
+            self::SkipDestinationNotForward,
+            self::SkipDestinationGap => true,
             default => false,
         };
     }

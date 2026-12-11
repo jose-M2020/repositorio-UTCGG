@@ -35,7 +35,9 @@ final class StudentLifecycle
     ): StudentProfile {
         $entry = $this->resolveEntryPeriod($profile, $options);
         if ($entry === null) {
-            return $profile;
+            throw ValidationException::withMessages([
+                'entry_academic_period_id' => 'No se encontró un periodo escolar de ingreso válido.',
+            ]);
         }
 
         $curriculum = $this->resolveCurriculum(
@@ -45,7 +47,11 @@ final class StudentLifecycle
         );
 
         if ($curriculum === null) {
-            return $profile;
+            throw ValidationException::withMessages([
+                'career' => 'No se pudo asignar plan de estudios a este alumno. '
+                    .'Verifica que la carrera tenga un plan activo cuya fecha “aplica desde” '
+                    .'sea anterior o igual al inicio del periodo escolar de ingreso.',
+            ]);
         }
 
         return DB::transaction(function () use ($profile, $curriculum, $entry, $options, $changedBy): StudentProfile {

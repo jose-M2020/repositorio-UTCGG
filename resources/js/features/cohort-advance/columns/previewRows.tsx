@@ -128,14 +128,23 @@ export const createPreviewRowsColumns = (
     columnHelper.display({
       id: 'term',
       header: 'Cuatrimestre',
-      cell: ({ row }) =>
-        formatTermTransition(row.original.current_term, row.original.to_term),
-    }),
-    columnHelper.accessor('action', {
-      id: 'action',
-      header: 'Acción',
-      cell: ({ row }) =>
-        getActionLabel(row.original.action, row.original.to_term),
+      cell: ({ row }) => {
+        const { current_term, to_term, action } = row.original;
+        const showSubtitle = action !== 'advance_term';
+
+        return (
+          <div className="min-w-0">
+            <p className="truncate font-medium text-slate-900 dark:text-slate-100">
+              {formatTermTransition(current_term, to_term)}
+            </p>
+            {showSubtitle ? (
+              <p className="truncate text-xs text-slate-500">
+                {getActionLabel(action, to_term)}
+              </p>
+            ) : null}
+          </div>
+        );
+      },
     }),
     columnHelper.accessor('at_stage_boundary', {
       id: 'stage_boundary',

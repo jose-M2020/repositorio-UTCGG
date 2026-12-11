@@ -6,7 +6,7 @@
 
 Planes versionados por carrera (`curricula`) con etapas por nivel (`curriculum_stages`) y requisitos de proyecto por cuatrimestre (`curriculum_requirements`).
 No cubre periodos escolares: [10-academic-periods.md](10-academic-periods.md).
-No cubre asignación de alumnos al plan ni avance de cohorte: [99-known-gaps.md](99-known-gaps.md).
+No cubre asignación de alumnos al plan ni avance de cohorte: [03-users-and-profiles.md](03-users-and-profiles.md), [flows/cohort-advance-and-calendar.md](../flows/cohort-advance-and-calendar.md).
 
 ## Actores
 

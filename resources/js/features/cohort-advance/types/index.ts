@@ -20,6 +20,7 @@ export type CohortAdvanceEntryGenerationOption = {
   sequence: number;
   generation: string | null;
   career_ids: number[];
+  min_anchor_sequence: number | null;
 };
 
 /** Feature-only modes for AdvanceCohortTermService (not a DB enum). */

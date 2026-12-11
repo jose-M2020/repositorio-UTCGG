@@ -1,9 +1,5 @@
 import { ArrowRight, ChevronDown } from 'lucide-react';
-import {
-  ChoiceCardField,
-  ComboboxField,
-  SelectField,
-} from '@/shared/components/form';
+import { ChoiceCardField, ComboboxField } from '@/shared/components/form';
 import { Button } from '@/shared/components/ui/button';
 import {
   Collapsible,
@@ -20,16 +16,15 @@ import { modeExampleLabel } from '../utils/actionLabels';
 import { ConfigBlock } from './ConfigBlock';
 
 type StepConfigureProps = {
-  academicPeriods: CohortAdvancePeriodOption[];
   careers: CohortAdvanceCareerOption[];
-  entryGenerations: CohortAdvanceEntryGenerationOption[];
-  destinationId: string;
+  visibleEntryGenerations: CohortAdvanceEntryGenerationOption[];
+  destination: CohortAdvancePeriodOption | undefined;
+  hasAnchoredStudents: boolean;
   mode: CohortAdvanceMode;
   selectedCareers: CohortAdvanceCareerOption[];
   selectedEntryGenerations: CohortAdvanceEntryGenerationOption[];
   processing: boolean;
   configChangedNotice: boolean;
-  onDestinationChange: (value: string) => void;
   onModeChange: (value: CohortAdvanceMode) => void;
   onCareersChange: (value: CohortAdvanceCareerOption[]) => void;
   onEntryGenerationsChange: (
@@ -56,27 +51,20 @@ const MODE_OPTIONS: Array<{
 ];
 
 export const StepConfigure = ({
-  academicPeriods,
   careers,
-  entryGenerations,
-  destinationId,
+  visibleEntryGenerations,
+  destination,
+  hasAnchoredStudents,
   mode,
   selectedCareers,
   selectedEntryGenerations,
   processing,
   configChangedNotice,
-  onDestinationChange,
   onModeChange,
   onCareersChange,
   onEntryGenerationsChange,
   onReview,
 }: StepConfigureProps) => {
-  const destination = academicPeriods.find(
-    (period) => String(period.id) === destinationId,
-  );
-  const currentPeriod = academicPeriods.find(
-    (period) => period.status === 'current',
-  );
   const selectedMode = MODE_OPTIONS.find((option) => option.value === mode);
 
   const careerLabel = (career: CohortAdvanceCareerOption) =>
@@ -88,16 +76,6 @@ export const StepConfigure = ({
       ? `${periodPart} (${entry.generation})`
       : periodPart;
   };
-
-  const selectedCareerIds = selectedCareers.map((career) => career.id);
-  const visibleEntryGenerations =
-    selectedCareerIds.length === 0
-      ? entryGenerations
-      : entryGenerations.filter((entry) =>
-          entry.career_ids.some((careerId) =>
-            selectedCareerIds.includes(careerId),
-          ),
-        );
 
   const scopeLabel =
     careers.length === 1
@@ -113,7 +91,7 @@ export const StepConfigure = ({
         : `Todas las de ingreso (${visibleEntryGenerations.length})`
       : selectedEntryGenerations.map((entry) => entry.code).join(', ');
 
-  const canReview = Boolean(destinationId) && !processing;
+  const canReview = Boolean(destination) && !processing;
 
   const summaryBody = (
     <dl className="flex flex-col gap-3">
@@ -177,8 +155,8 @@ export const StepConfigure = ({
           Configurar avance
         </h2>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Define periodo destino, la regla de transición y el alcance por
-          carreras antes de revisar el listado.
+          Define el alcance, el periodo destino y la regla de transición antes
+          de revisar el listado.
         </p>
       </div>
 
@@ -192,53 +170,6 @@ export const StepConfigure = ({
         <div className="flex flex-col gap-5 lg:col-span-8">
           <ConfigBlock
             index="01"
-            title="Periodo escolar destino"
-            description="Elige el ciclo académico al que se asociarán los alumnos."
-            trailing={
-              currentPeriod ? (
-                <span className="inline-flex shrink-0 items-center rounded-full bg-muted px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
-                  Actual: {currentPeriod.code}
-                </span>
-              ) : null
-            }
-          >
-            <SelectField
-              id="destination-period"
-              name="destination_academic_period_id"
-              label="Periodo destino"
-              placeholder="Selecciona un periodo…"
-              value={destinationId || null}
-              onValueChange={(value) => onDestinationChange(value ?? '')}
-              triggerClassName="h-10"
-              aria-label="Periodo escolar destino"
-              options={academicPeriods.map((period) => ({
-                value: String(period.id),
-                label: `${period.code} · ${period.name}`,
-              }))}
-            />
-          </ConfigBlock>
-
-          <ConfigBlock
-            index="02"
-            title="Regla de transición académica"
-            description="Define qué ocurrió con el cuatrimestre del plan de estudios."
-          >
-            <ChoiceCardField
-              name="advance_mode"
-              legend="Qué ocurrió con la cohorte"
-              value={mode}
-              onValueChange={onModeChange}
-              options={MODE_OPTIONS.map((option) => ({
-                value: option.value,
-                label: option.label,
-                description: option.hint,
-                badge: `Ej. ${modeExampleLabel(option.value)}`,
-              }))}
-            />
-          </ConfigBlock>
-
-          <ConfigBlock
-            index="03"
             title="Alcance por carreras e ingreso"
             description="Filtra por carrera y por periodo de ingreso (generación). Vacío = todas las opciones disponibles."
           >
@@ -295,6 +226,38 @@ export const StepConfigure = ({
                 />
               )}
             </div>
+          </ConfigBlock>
+
+          {!hasAnchoredStudents ? (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+              No hay alumnos activos con periodo asignado en este alcance. Usa
+              Por archivo (CSV) para asignar su periodo inicial.
+            </p>
+          ) : !destination ? (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+              No existe el periodo escolar inmediato siguiente en el catálogo.
+              Créalo primero en Periodos escolares para poder avanzar esta
+              cohorte.
+            </p>
+          ) : null}
+
+          <ConfigBlock
+            index="02"
+            title="Regla de transición académica"
+            description="Define qué ocurrió con el cuatrimestre del plan de estudios."
+          >
+            <ChoiceCardField
+              name="advance_mode"
+              legend="Qué ocurrió con la cohorte"
+              value={mode}
+              onValueChange={onModeChange}
+              options={MODE_OPTIONS.map((option) => ({
+                value: option.value,
+                label: option.label,
+                description: option.hint,
+                badge: `Ej. ${modeExampleLabel(option.value)}`,
+              }))}
+            />
           </ConfigBlock>
 
           <div className="lg:hidden">

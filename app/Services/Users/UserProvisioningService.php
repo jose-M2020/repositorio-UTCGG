@@ -271,7 +271,7 @@ final class UserProvisioningService
         );
 
         if ($createOnly && $profile->curriculum_id === null) {
-            $registered = $this->studentLifecycle->registerStudent($profile, null, [
+            $this->studentLifecycle->registerStudent($profile, null, [
                 'admission_date' => $data['admission_date'] ?? null,
                 'admission_year' => $data['admission_year'] ?? null,
                 'education_level_id' => $data['education_level_id'] ?? null,
@@ -279,15 +279,6 @@ final class UserProvisioningService
                 'entry_academic_period_id' => $data['entry_academic_period_id'] ?? null,
                 'current_term' => $data['current_term'] ?? null,
             ]);
-
-            if ($registered->curriculum_id === null) {
-                throw ValidationException::withMessages([
-                    'career' => 'No se pudo asignar plan de estudios a este alumno. '
-                        .'Verifica que la carrera tenga un plan activo cuya fecha “aplica desde” '
-                        .'sea anterior o igual al inicio del periodo escolar de ingreso, '
-                        .'y que exista al menos un periodo escolar.',
-                ]);
-            }
         }
     }
 

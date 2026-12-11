@@ -19,6 +19,7 @@ type CohortAdvanceContainerProps = {
   academicPeriods: CohortAdvancePeriodOption[];
   careers: CohortAdvanceCareerOption[];
   entryGenerations: CohortAdvanceEntryGenerationOption[];
+  minAnchorSequence: number | null;
   canAdvance: boolean;
   canImport: boolean;
   initialTab: CohortAdvanceTab;
@@ -28,6 +29,7 @@ export const CohortAdvanceContainer = ({
   academicPeriods,
   careers,
   entryGenerations,
+  minAnchorSequence,
   canAdvance,
   canImport,
   initialTab,
@@ -105,6 +107,7 @@ export const CohortAdvanceContainer = ({
               academicPeriods={academicPeriods}
               careers={careers}
               entryGenerations={entryGenerations}
+              minAnchorSequence={minAnchorSequence}
             />
           </TabsContent>
           <TabsContent value="import" className="outline-none">
@@ -119,6 +122,7 @@ export const CohortAdvanceContainer = ({
               academicPeriods={academicPeriods}
               careers={careers}
               entryGenerations={entryGenerations}
+              minAnchorSequence={minAnchorSequence}
             />
           ) : (
             <TermImportPanel />

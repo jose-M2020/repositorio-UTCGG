@@ -33,7 +33,8 @@ final class AdvanceCohortTermService
      *     name: string,
      *     sequence: int,
      *     generation: string|null,
-     *     career_ids: list<int>
+     *     career_ids: list<int>,
+     *     min_anchor_sequence: int|null
      * }>
      */
     public function listEntryGenerationOptions(?array $careerIds = null): array
@@ -67,17 +68,25 @@ final class AdvanceCohortTermService
             $careersByEntry[$entryId][] = (int) $pair->career_id;
         }
 
+        $minAnchorByEntry = (clone $base)
+            ->join('academic_periods', 'academic_periods.id', '=', 'student_profiles.term_academic_period_id')
+            ->whereNotNull('student_profiles.current_term')
+            ->selectRaw('student_profiles.entry_academic_period_id, MIN(academic_periods.sequence) as min_anchor_sequence')
+            ->groupBy('student_profiles.entry_academic_period_id')
+            ->pluck('min_anchor_sequence', 'entry_academic_period_id');
+
         $periods = AcademicPeriod::query()
             ->whereIn('id', $labels->keys()->all())
             ->ordered()
             ->get(['id', 'code', 'name', 'sequence']);
 
         return $periods
-            ->map(function (AcademicPeriod $period) use ($labels, $careersByEntry): array {
+            ->map(function (AcademicPeriod $period) use ($labels, $careersByEntry, $minAnchorByEntry): array {
                 $generation = $labels->get($period->id);
                 $careerIdsForEntry = array_values(array_unique(
                     $careersByEntry[$period->id] ?? [],
                 ));
+                $minAnchor = $minAnchorByEntry->get($period->id);
 
                 return [
                     'id' => $period->id,
@@ -88,10 +97,39 @@ final class AdvanceCohortTermService
                         ? $generation
                         : null,
                     'career_ids' => $careerIdsForEntry,
+                    'min_anchor_sequence' => $minAnchor !== null ? (int) $minAnchor : null,
                 ];
             })
             ->values()
             ->all();
+    }
+
+    /**
+     * Lowest anchor sequence among active anchored students in scope.
+     *
+     * @param  list<int>|null  $careerIds
+     * @param  list<int>|null  $entryPeriodIds
+     */
+    public function resolveMinAnchorSequence(
+        ?array $careerIds = null,
+        ?array $entryPeriodIds = null,
+    ): ?int {
+        $query = StudentProfile::query()
+            ->join('academic_periods', 'academic_periods.id', '=', 'student_profiles.term_academic_period_id')
+            ->where('student_profiles.academic_status', AcademicStatus::Active)
+            ->whereNotNull('student_profiles.current_term');
+
+        if (is_array($careerIds) && $careerIds !== []) {
+            $query->whereIn('student_profiles.career_id', $careerIds);
+        }
+
+        if (is_array($entryPeriodIds) && $entryPeriodIds !== []) {
+            $query->whereIn('student_profiles.entry_academic_period_id', $entryPeriodIds);
+        }
+
+        $min = $query->min('academic_periods.sequence');
+
+        return $min !== null ? (int) $min : null;
     }
 
     /**
@@ -138,6 +176,7 @@ final class AdvanceCohortTermService
                 'user:id,first_name,last_name,second_last_name',
                 'career:id,code,name',
                 'curriculum.stages',
+                'termAcademicPeriod:id,sequence,code',
             ])
             ->where('academic_status', AcademicStatus::Active)
             ->whereNotNull('curriculum_id');
@@ -251,7 +290,25 @@ final class AdvanceCohortTermService
         array $decisions,
         User $actor,
     ): void {
-        $profile = StudentProfile::query()->whereKey($profile->id)->lockForUpdate()->firstOrFail();
+        $profile = StudentProfile::query()
+            ->with('termAcademicPeriod:id,sequence')
+            ->whereKey($profile->id)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        $anchorSequence = $profile->termAcademicPeriod?->sequence;
+        if ($anchorSequence !== null && $destination->sequence <= (int) $anchorSequence) {
+            throw ValidationException::withMessages([
+                'destination_academic_period_id' => 'El periodo destino debe ser posterior al ancla actual del alumno.',
+            ]);
+        }
+
+        if ($anchorSequence !== null && $destination->sequence > (int) $anchorSequence + 1) {
+            throw ValidationException::withMessages([
+                'destination_academic_period_id' => 'El avance por cohorte solo permite avanzar al periodo inmediato siguiente.',
+            ]);
+        }
+
         $curriculum = $profile->curriculum()->with('stages')->first();
 
         if ($curriculum === null) {
@@ -335,7 +392,12 @@ final class AdvanceCohortTermService
         $needsDecision = false;
         $stageBoundaryDecision = null;
 
-        if ($mode === self::MODE_CONFIRM) {
+        $anchorSequence = $profile->termAcademicPeriod?->sequence;
+        if ($anchorSequence !== null && $destination->sequence <= (int) $anchorSequence) {
+            $action = CohortAdvanceRowAction::SkipDestinationNotForward;
+        } elseif ($anchorSequence !== null && $destination->sequence > (int) $anchorSequence + 1) {
+            $action = CohortAdvanceRowAction::SkipDestinationGap;
+        } elseif ($mode === self::MODE_CONFIRM) {
             $action = CohortAdvanceRowAction::AnchorOnly;
             if ($profile->term_academic_period_id === $destination->id) {
                 $action = CohortAdvanceRowAction::SkipAlreadyAnchored;

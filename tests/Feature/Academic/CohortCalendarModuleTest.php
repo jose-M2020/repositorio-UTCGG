@@ -145,6 +145,98 @@ class CohortCalendarModuleTest extends TestCase
         $this->assertNotContains($fromB->id, $ids);
     }
 
+    public function test_advance_cohort_skips_destination_not_forward(): void
+    {
+        $earlier = AcademicPeriod::factory()->forSlot(2021, 1, 30)->create();
+        $anchor = AcademicPeriod::factory()->forSlot(2021, 2, 31)->create();
+        $profile = $this->seedRegisteredStudent($anchor, 2, '2024B01');
+
+        $director = User::factory()->create();
+        $director->assignRole('director');
+        $service = app(AdvanceCohortTermService::class);
+
+        $preview = $service->run($director, [
+            'destination_academic_period_id' => $earlier->id,
+            'mode' => AdvanceCohortTermService::MODE_ADVANCE,
+            'career_ids' => [$profile->career_id],
+        ], preview: true);
+
+        $row = collect($preview['rows'])->firstWhere('student_profile_id', $profile->id);
+        $this->assertNotNull($row);
+        $this->assertSame('skip_destination_not_forward', $row['action']);
+
+        $sameAnchorPreview = $service->run($director, [
+            'destination_academic_period_id' => $anchor->id,
+            'mode' => AdvanceCohortTermService::MODE_CONFIRM,
+            'career_ids' => [$profile->career_id],
+        ], preview: true);
+
+        $sameRow = collect($sameAnchorPreview['rows'])->firstWhere('student_profile_id', $profile->id);
+        $this->assertNotNull($sameRow);
+        $this->assertSame('skip_destination_not_forward', $sameRow['action']);
+
+        $applied = $service->run($director, [
+            'destination_academic_period_id' => $earlier->id,
+            'mode' => AdvanceCohortTermService::MODE_ADVANCE,
+            'career_ids' => [$profile->career_id],
+        ], preview: false);
+
+        $this->assertSame(0, $applied['processed']);
+        $profile->refresh();
+        $this->assertSame(2, $profile->current_term);
+        $this->assertSame($anchor->id, $profile->term_academic_period_id);
+    }
+
+    public function test_advance_cohort_skips_destination_gap_of_two_or_more_slots(): void
+    {
+        $anchor = AcademicPeriod::factory()->forSlot(2023, 1, 60)->create();
+        AcademicPeriod::factory()->forSlot(2023, 2, 61)->create();
+        $skippedSlotDestination = AcademicPeriod::factory()->forSlot(2023, 3, 62)->create();
+        $profile = $this->seedRegisteredStudent($anchor, 2, '2024D01');
+
+        $director = User::factory()->create();
+        $director->assignRole('director');
+        $service = app(AdvanceCohortTermService::class);
+
+        $preview = $service->run($director, [
+            'destination_academic_period_id' => $skippedSlotDestination->id,
+            'mode' => AdvanceCohortTermService::MODE_ADVANCE,
+            'career_ids' => [$profile->career_id],
+        ], preview: true);
+
+        $row = collect($preview['rows'])->firstWhere('student_profile_id', $profile->id);
+        $this->assertNotNull($row);
+        $this->assertSame('skip_destination_gap', $row['action']);
+
+        $applied = $service->run($director, [
+            'destination_academic_period_id' => $skippedSlotDestination->id,
+            'mode' => AdvanceCohortTermService::MODE_ADVANCE,
+            'career_ids' => [$profile->career_id],
+        ], preview: false);
+
+        $this->assertSame(0, $applied['processed']);
+        $profile->refresh();
+        $this->assertSame(2, $profile->current_term);
+        $this->assertSame($anchor->id, $profile->term_academic_period_id);
+    }
+
+    public function test_entry_generation_options_include_min_anchor_sequence(): void
+    {
+        $anchor = AcademicPeriod::factory()->forSlot(2022, 1, 50)->create();
+        AcademicPeriod::factory()->forSlot(2022, 2, 51)->create();
+        $profile = $this->seedRegisteredStudent($anchor, 1, '2024C01');
+
+        $service = app(AdvanceCohortTermService::class);
+        $options = $service->listEntryGenerationOptions([$profile->career_id]);
+        $option = collect($options)->firstWhere('id', $anchor->id);
+
+        $this->assertNotNull($option);
+        $this->assertSame(50, $option['min_anchor_sequence']);
+
+        $minAnchor = $service->resolveMinAnchorSequence([$profile->career_id], [$anchor->id]);
+        $this->assertSame(50, $minAnchor);
+    }
+
     public function test_generate_project_periods_is_idempotent_and_skips_special_project(): void
     {
 
@@ -273,7 +365,8 @@ class CohortCalendarModuleTest extends TestCase
                 ->component('panel/academic/cohort-advance')
                 ->where('canAdvance', true)
                 ->where('canImport', true)
-                ->where('initialTab', 'cohort'));
+                ->where('initialTab', 'cohort')
+                ->has('minAnchorSequence'));
     }
 
     public function test_http_term_import_preview_with_csv(): void

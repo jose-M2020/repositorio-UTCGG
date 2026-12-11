@@ -11,6 +11,8 @@ export const COHORT_PREVIEW_ROW_ACTION = {
   SKIP_EXCLUDED: 'skip_excluded',
   SKIP_ALREADY_ANCHORED: 'skip_already_anchored',
   SKIP_NO_NEXT_TERM: 'skip_no_next_term',
+  SKIP_DESTINATION_NOT_FORWARD: 'skip_destination_not_forward',
+  SKIP_DESTINATION_GAP: 'skip_destination_gap',
 } as const;
 
 export type CohortPreviewRowAction =

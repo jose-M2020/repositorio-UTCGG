@@ -43,6 +43,8 @@ No cubre elegibilidad como asesor académico: ver [07-academic-advisors.md](07-a
 | USR-R14 | `generation` y `education_level_id` del alumno los mantiene el servicio de ciclo de vida; no se editan manualmente en formularios. |
 | USR-R15 | Si `academic_status` ≠ `active`, el cuatrimestre queda congelado (no avanza por cohorte hasta reanudar). |
 | USR-R16 | Acciones de ciclo de vida (egreso de etapa, baja, reanudar) requieren `students.lifecycle` (carreras del gestor) o `students.lifecycle.any`. |
+| USR-R17 | Fuente de verdad del ingreso = `entry_academic_period_id`; `generation` es solo etiqueta de ciclo. |
+| USR-R18 | La posición académica viva es el ancla (`current_term` + `term_academic_period_id`). No se deduce el cuatrimestre actual a partir de generación + periodo escolar institucional. Alumnos de la misma generación pueden tener anclas distintas (p. ej. reprobados con `confirm` vs bloque con `advance`). |
 
 ## Ciclo de vida
 
@@ -87,10 +89,12 @@ sequenceDiagram
 | USR-09 | Director | Alta de docente con `can_be_advisor = false`, o acción “Dejar de ser asesor” sobre un docente activo | `teacher_profiles.can_be_advisor` queda en `false`; no se le pueden asignar proyectos nuevos como asesor | USR-R12 |
 | USR-10 | Director con `students.lifecycle` | Egresa etapa de alumno activo en TIC | `student_stage_records` pasa a `graduated`; `academic_status = graduated`; `current_term` no cambia | USR-R15 |
 | USR-11 | Director | Reanuda alumno egresado de etapa TSU con etapa de ingeniería pendiente | `academic_status = active`; `current_term` = primer cuatrimestre de la siguiente etapa; un solo `in_progress` en `student_stage_records` | USR-R16 |
+| USR-12 | Director | Alta alumno con periodo de ingreso `2025-3` y plan aplicable | `entry_academic_period_id` = ese periodo; `generation` autogenerada; ancla inicial con `term_academic_period_id` = ingreso y `current_term` de arranque | USR-R13, USR-R17 |
+| USR-13 | Director | Misma generación de ingreso: el bloque hizo `advance` a cua. 3 / periodo P+1; dos reprobados hicieron `confirm` | Los dos irregulares quedan con el mismo `entry_academic_period_id` / etiqueta de generación, `current_term` sin +1 y `term_academic_period_id` = P+1; el bloque tiene `current_term` +1 | USR-R18 |
 
 ## Referencias
 
 - Código: `app/Services/Users/UserProvisioningService.php`, `app/Services/Academic/StudentLifecycle.php`, `app/Support/UserRoles.php`
 - Tablas: `users`, `student_profiles`, `student_stage_records`, `student_term_changes`, `teacher_profiles`, `staff_profiles`, `career_assignments` ([database-schema](../technical/database-schema.md))
 - Permisos: `users.*`, `users.assign.{role}`, `users.career.any`, `users.password-link`
-- Relacionados: [02-roles-and-permissions.md](02-roles-and-permissions.md), [04-catalogs.md](04-catalogs.md)
+- Relacionados: [02-roles-and-permissions.md](02-roles-and-permissions.md), [04-catalogs.md](04-catalogs.md), [flows/cohort-advance-and-calendar.md](../flows/cohort-advance-and-calendar.md#generación-vs-ancla)

@@ -9,6 +9,8 @@ const ACTION_LABELS: Record<CohortPreviewRowAction, string> = {
   skip_excluded: 'Excluido por ti',
   skip_already_anchored: 'Omitido: ya está en el periodo destino',
   skip_no_next_term: 'Omitido: sin cuatrimestre siguiente',
+  skip_destination_not_forward: 'Omitido: el destino no es posterior al ancla',
+  skip_destination_gap: 'Omitido: el destino salta más de un periodo (corre periodo por periodo)',
 };
 
 export const formatTermOrdinal = (term: number): string => `${term}.º`;

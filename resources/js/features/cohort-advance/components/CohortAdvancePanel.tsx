@@ -15,6 +15,7 @@ import type {
   StageBoundaryDecision,
   WizardStep,
 } from '../types';
+import { resolveScopeMinAnchorSequence } from '../utils/destinationHints';
 import {
   buildDefaultRowSelection,
   selectedEligibleCount,
@@ -30,6 +31,7 @@ type CohortAdvancePanelProps = {
   academicPeriods: CohortAdvancePeriodOption[];
   careers: CohortAdvanceCareerOption[];
   entryGenerations: CohortAdvanceEntryGenerationOption[];
+  minAnchorSequence: number | null;
 };
 
 type FlashProps = {
@@ -63,6 +65,7 @@ export const CohortAdvancePanel = ({
   academicPeriods,
   careers,
   entryGenerations,
+  minAnchorSequence,
 }: CohortAdvancePanelProps) => {
   const { flash } = usePage().props as FlashProps;
   const headingRef = useRef<HTMLDivElement>(null);
@@ -70,7 +73,6 @@ export const CohortAdvancePanel = ({
   const [step, setStep] = useState<WizardStep>(1);
   const [showResult, setShowResult] = useState(false);
   const [mode, setMode] = useState<CohortAdvanceMode>('advance');
-  const [destinationId, setDestinationId] = useState('');
   const [selectedCareers, setSelectedCareers] = useState<
     CohortAdvanceCareerOption[]
   >([]);
@@ -87,9 +89,28 @@ export const CohortAdvancePanel = ({
   const [configChangedNotice, setConfigChangedNotice] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
 
-  const destination = academicPeriods.find(
-    (period) => String(period.id) === destinationId,
+  const selectedCareerIds = selectedCareers.map((career) => career.id);
+  const visibleEntryGenerations =
+    selectedCareerIds.length === 0
+      ? entryGenerations
+      : entryGenerations.filter((entry) =>
+          entry.career_ids.some((careerId) =>
+            selectedCareerIds.includes(careerId),
+          ),
+        );
+
+  const scopeMinAnchorSequence = resolveScopeMinAnchorSequence(
+    selectedEntryGenerations,
+    visibleEntryGenerations,
+    minAnchorSequence,
   );
+  const destination =
+    scopeMinAnchorSequence !== null
+      ? academicPeriods.find(
+          (period) => period.sequence === scopeMinAnchorSequence + 1,
+        )
+      : undefined;
+  const destinationId = destination ? String(destination.id) : '';
 
   useEffect(() => {
     const initial = readStepFromUrl();
@@ -136,13 +157,6 @@ export const CohortAdvancePanel = ({
     setConfigChangedNotice(showNotice);
     if (step !== 1) {
       goToStep(1);
-    }
-  };
-
-  const handleDestinationChange = (value: string) => {
-    setDestinationId(value);
-    if (preview) {
-      discardPreview(true);
     }
   };
 
@@ -291,7 +305,6 @@ export const CohortAdvancePanel = ({
   };
 
   const handleReset = () => {
-    setDestinationId('');
     setMode('advance');
     setSelectedCareers([]);
     setSelectedEntryGenerations([]);
@@ -345,16 +358,15 @@ export const CohortAdvancePanel = ({
 
       {!showResult && step === 1 ? (
         <StepConfigure
-          academicPeriods={academicPeriods}
           careers={careers}
-          entryGenerations={entryGenerations}
-          destinationId={destinationId}
+          visibleEntryGenerations={visibleEntryGenerations}
+          destination={destination}
+          hasAnchoredStudents={scopeMinAnchorSequence !== null}
           mode={mode}
           selectedCareers={selectedCareers}
           selectedEntryGenerations={selectedEntryGenerations}
           processing={processing}
           configChangedNotice={configChangedNotice}
-          onDestinationChange={handleDestinationChange}
           onModeChange={handleModeChange}
           onCareersChange={handleCareersChange}
           onEntryGenerationsChange={handleEntryGenerationsChange}

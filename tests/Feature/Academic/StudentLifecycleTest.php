@@ -154,4 +154,34 @@ class StudentLifecycleTest extends TestCase
 
         $this->assertSame(1, $count);
     }
+
+    public function test_register_student_fails_when_no_entry_period_exists(): void
+    {
+        $ticId = $this->careerId('TIC');
+        $profile = StudentProfile::query()->create([
+            'user_id' => User::factory()->student()->create()->id,
+            'career_id' => $ticId,
+        ]);
+
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+
+        $this->lifecycle->registerStudent($profile);
+    }
+
+    public function test_register_student_fails_when_no_applicable_curriculum_exists(): void
+    {
+        $period = AcademicPeriod::factory()->forSlot(2015, 1, 1)->create();
+        $ticId = $this->careerId('TIC');
+
+        $profile = StudentProfile::query()->create([
+            'user_id' => User::factory()->student()->create()->id,
+            'career_id' => $ticId,
+        ]);
+
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+
+        $this->lifecycle->registerStudent($profile, null, [
+            'entry_academic_period_id' => $period->id,
+        ]);
+    }
 }

@@ -11,6 +11,55 @@ En este flujo se usan términos técnicos (**ancla**, `advance`, `confirm`); el 
 | Modo **`confirm`** | **Siguen** en el mismo cuatrimestre del plan; solo se actualiza el periodo escolar del ancla. |
 | **Import CSV** | Misma información (cuatrimestre + periodo), puesta **alumno por alumno** desde archivo; no es el +1 masivo. |
 
+## Generación vs ancla
+
+### Por qué existe el ancla
+
+El calendario institucional (`academic_periods`) avanza igual para toda la escuela. El **cuatrimestre del plan** (`current_term`) solo sube cuando el alumno **sí** avanzó académicamente.
+
+Si el sistema dedujera el cuatri solo con “generación de ingreso + periodo escolar de hoy”, mentiría sobre reprobados, rezagos y retornos: les asignaría el cuatri de sus compañeros aunque sigan cursando uno anterior.
+
+Por eso la posición viva es el **ancla** (`current_term` + `term_academic_period_id`):
+
+- dice en qué cuatri del plan está **este** alumno;
+- dice para qué periodo escolar esa posición está confirmada;
+- alimenta proyección a calendario e inscripción a periodos de proyecto.
+
+La **generación** (`generation` / filtro por `entry_academic_period_id`) responde “¿con quién ingresó?”, no “¿en qué cuatri va hoy?”.
+
+### Cuándo cuatri y periodo de la generación no coinciden
+
+En el camino feliz (nadie se rezaga), al avanzar de periodo con `advance` el ancla suele quedar alineada con el eslabón siguiente de esa generación (cua. N en periodo P → cua. N+1 en periodo P+1).
+
+Deja de coincidir cuando el alumno es **irregular** respecto al bloque:
+
+| Caso | Qué ocurre con el ancla | Operación típica |
+|------|-------------------------|------------------|
+| Reprobó / no pasó (p. ej. 2 de la gen.) | Mismo `current_term`; el periodo escolar nuevo sí corre | Excluir del `advance` del bloque; luego `confirm` (o CSV) |
+| Bloque sí avanzó | `current_term + 1` + periodo destino | `advance` masivo al **siguiente** periodo del ancla |
+| Baja / retorno / corrección puntual | Posición explícita (puede no ser el slot “esperado” de la gen.) | Lifecycle / CSV |
+| Carga inicial o excepción | Cuatri + periodo indicados fila a fila | CSV |
+
+Ejemplo: generación con ingreso en `2025-3` como cua. 1. La mayoría está en cua. 2 anclada a `2026-1` y pasa a cua. 3 en `2026-2` (`advance`). Dos que no pasaron se excluyen y con `confirm` quedan en **cua. 2 anclada a `2026-2`**: misma etiqueta de generación, distinta posición. Clases y proyectos los siguen por **su** ancla, no por el cuatri “esperado” de la etiqueta `2025-2028`.
+
+### Qué no hace el avance masivo (y por qué existe “Periodo destino”)
+
+- **Solo avanza al periodo inmediato siguiente (`anchor.sequence + 1`):** el avance masivo no permite atrasar el ancla ni saltar 2 o más periodos en un solo paso. Si un alumno en `2026-1` saltara directo a `2026-3` con `+1` cuatrimestre, quedaría desfasado respecto a su generación; si la escuela olvidó correr un periodo, se corre `2026-2` y luego `2026-3` (respetando límites de etapa e irregulares de cada ciclo), o se ajusta directo por **CSV**.
+- **Por qué existe “Periodo destino”:** no significa “súmale +1 periodo a lo que tenga cada alumno”, sino **“estamos abriendo el periodo X en la universidad”**. Eso garantiza **idempotencia** (si lo corres dos veces para `2026-2`, quienes ya están en `2026-2` se omiten) y permite operar de forma segura cuando una carrera ya avanzó y otra aún no.
+- **Todas las generaciones comparten el mismo periodo escolar:** el calendario institucional corre igual para toda la escuela (todos viven en `2026-2`). Lo que varía entre generaciones o irregulares es su `current_term` (1.º, 4.º, 7.º…), no la fecha actual.
+
+### Casos reales en el avance de cohorte
+
+| Situación | Qué pasa en el sistema | Cómo se opera |
+|-----------|------------------------|---------------|
+| **Avance normal de todas las generaciones** | Todos están en `2026-1`; se abre `2026-2`. | Un `advance` a `2026-2`: cada alumno sube `+1` cuatrimestre (1→2, 4→5, 7→8) y su ancla queda en `2026-2`. |
+| **Una carrera ya avanzó ayer y hoy corre el director general** | TIC ya está en `2026-2`; el resto sigue en `2026-1`. | Al correr `advance` a `2026-2` para todas las carreras, los de `2026-1` avanzan y los de TIC se omiten solos (`skip_destination_not_forward`); **no** pasan a `2026-3`. |
+| **2 alumnos reprobaron / no pasaron** | El bloque avanza de cuatrimestre; los 2 siguen en el mismo cuatri pero en el periodo nuevo. | En Revisar se excluyen los 2 del `advance`; después se corre `confirm` a `2026-2` solo para ellos (o se ajustan por CSV). |
+| **Se olvidó correr un periodo (atraso de 2 periodos)** | Todos siguen anclados en `2026-1` pero ya empieza `2026-3`. | Se corre primero `2026-2` (resolviendo límites de etapa y reprobados de ese ciclo) y luego `2026-3`. Intentar saltar directo a `2026-3` omite filas con `skip_destination_gap`. |
+| **Reingreso tras baja o corrección puntual de cuatrimestre** | El alumno necesita fijar un cuatrimestre/periodo específico que no es `+1`. | Ciclo de vida del alumno (`resume`) o **Por archivo (CSV)**. |
+
+Reglas de perfil relacionadas: [USR-R13](../business/03-users-and-profiles.md) … [USR-R18](../business/03-users-and-profiles.md).
+
 ## UI del panel
 
 Una sola pantalla: **Avance de cohorte** (`GET /academic/cohort-advance`).
@@ -32,11 +81,11 @@ Una sola pantalla: **Avance de cohorte** (`GET /academic/cohort-advance`).
 
 Operación **masiva** al abrir (o alinear) un periodo escolar: no marca “quién aprobó” uno a uno; aplica a activos con ancla (filtro opcional de carreras), con exclusión opcional en la UI.
 
-1. **Configurar:** periodo escolar destino, modo `advance` o `confirm`, carreras opcionales y **generaciones de ingreso** opcionales. El filtro de ingreso usa `entry_academic_period_id` (fuente de verdad); `generation` solo se muestra como etiqueta. Las opciones del select son periodos de ingreso que **existen** en alumnos activos del alcance (no se inventan rangos).
-2. **Revisar** (`preview=1`): lista alumnos activos **con ancla** (columnas: alumno, carrera, cuatrimestre, acción, límite, estado); omite sin ancla (conteo aparte). El usuario desmarca excluidos y resuelve `needs_decision` en límite de etapa. Cada fila incluye `career_code` / `career_name` además de `career_id`.
+1. **Configurar:** alcance (carreras + generaciones de ingreso) → periodo escolar destino → modo `advance` o `confirm`. El filtro de ingreso usa `entry_academic_period_id` (fuente de verdad); `generation` solo se muestra como etiqueta. Las opciones de ingreso son periodos que **existen** en alumnos activos del alcance. El listado de **periodo destino** solo ofrece el periodo inmediato siguiente (`min_anchor_sequence + 1`) del alcance; no se permite atrasar, repetir ni saltar 2 o más periodos.
+2. **Revisar** (`preview=1`): lista alumnos activos **con ancla** (columnas: alumno, carrera, cuatrimestre, límite, estado); omite sin ancla (conteo aparte). Si el destino no es posterior al ancla del alumno → `skip_destination_not_forward`; si salta más de un periodo → `skip_destination_gap`. El usuario desmarca excluidos y resuelve `needs_decision` en límite de etapa. Cada fila incluye `career_code` / `career_name` además de `career_id`.
 3. **Confirmar** y **aplicar** (`preview=0`) con `excluded_student_ids[]` y `stage_boundary_decisions`.
 4. Modo `advance` (**pasaron al siguiente**): incrementa `current_term` y actualiza `term_academic_period_id` al destino; en último cuatrimestre de etapa exige decisión `continue` o `graduate_stage`.
-5. Modo `confirm` (**siguen en el mismo cuatrimestre**): actualiza solo el ancla (`term_academic_period_id`) sin cambiar `current_term`; registra `student_term_changes.reason = confirm`.
+5. Modo `confirm` (**siguen en el mismo cuatrimestre**): actualiza solo el ancla (`term_academic_period_id`) sin cambiar `current_term`; registra `student_term_changes.reason = confirm`. El destino debe ser un periodo **posterior** al ancla actual.
 6. **Apply recalcula** desde la BD con los mismos parámetros (no hay `preview_token` ni snapshot). Cada alumno corre en su propia transacción + `lockForUpdate`; fallos parciales se reportan en `errors[]` / flash `cohortResult`.
 
 Rutas: `academic/cohort-advance` (GET/POST). Permisos: `terms.advance` / `terms.advance.any` (POST); GET también admite `terms.import` para abrir la pestaña CSV.
