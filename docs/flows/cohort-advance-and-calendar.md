@@ -62,10 +62,12 @@ Reglas de perfil relacionadas: [USR-R13](../business/03-users-and-profiles.md) �
 
 ## UI del panel
 
-Una sola pantalla: **Avance de cohorte** (`GET /academic/cohort-advance`).
+Dos pantallas bajo **Avance de cohorte**:
 
-- Pestaña **Por cohorte** — avance masivo (`terms.advance` / `terms.advance.any`) como **wizard de 3 pasos**: Configurar → Revisar alumnos → Confirmar y aplicar, más pantalla de resultado.
-- Pestaña **Por archivo (CSV)** — importación (`terms.import`), en `?tab=import`.
+- **Estado de cohortes** (`GET /academic/cohort-advance`): vista principal que compara los alumnos activos contra el periodo escolar vigente de hoy (por fecha `starts_at <= hoy <= ends_at`, o fallback al periodo `current`). Agrupa **Por carrera**, **Por generación** o **Carrera y generación**, muestra cuatrimestres, periodo actual del grupo y estado (`Al día`, `Pendiente de avance`, `Parcial`, `Atrasado (2+ periodos)`, `Sin periodo asignado`) con desglose rápido para grupos mixtos y accesos directos a ejecutar el avance pre-filtrado o abrir CSV.
+- **Ejecutar avance** (`GET /academic/cohort-advance/run`):
+  - Pestaña **Por cohorte** — avance masivo (`terms.advance` / `terms.advance.any`) como **wizard de 3 pasos**: Configurar → Revisar alumnos → Confirmar y aplicar, más pantalla de resultado. Acepta `?career_id=&entry_period_id=` para pre-filtrar desde el hub.
+  - Pestaña **Por archivo (CSV)** — importación (`terms.import`), en `/academic/cohort-advance/run?tab=import`.
 - Copy de UI en lenguaje de negocio; “ancla” queda para docs/código.
 - Layout del wizard: cabecera con modo, stepper en tarjeta, configurar en bloques 8/4 con resumen sticky y CTA, revisar con tabla (filtro de estado en columna), confirmar con resumen + tarjeta de ejecución (checkbox de confirmación).
 - El paso Revisar usa la `DataTable` compartida (desktop, filtro de estado en columna) y lista de cards (mobile, search + select de estado) con la misma selección; alumnos sin ancla se muestran como aviso, no como KPI.

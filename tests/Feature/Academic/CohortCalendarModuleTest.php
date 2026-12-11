@@ -353,7 +353,7 @@ class CohortCalendarModuleTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_http_student_terms_page_exposes_tabs_for_director(): void
+    public function test_http_student_terms_page_exposes_overview_and_run_wizard_for_director(): void
     {
         $director = User::factory()->create();
         $director->assignRole('director');
@@ -363,6 +363,15 @@ class CohortCalendarModuleTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('panel/academic/cohort-advance')
+                ->where('canAdvance', true)
+                ->where('canImport', true)
+                ->has('overview'));
+
+        $this->actingAs($director)
+            ->get(route('academic.cohort-advance.run'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('panel/academic/cohort-advance-run')
                 ->where('canAdvance', true)
                 ->where('canImport', true)
                 ->where('initialTab', 'cohort')

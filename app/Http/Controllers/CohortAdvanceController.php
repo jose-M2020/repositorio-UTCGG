@@ -7,6 +7,7 @@ use App\Http\Requests\CohortAdvanceRequest;
 use App\Models\AcademicPeriod;
 use App\Models\Career;
 use App\Services\Academic\AdvanceCohortTermService;
+use App\Services\Academic\CohortStatusOverviewService;
 use App\Support\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +25,7 @@ class CohortAdvanceController extends Controller implements HasMiddleware
             'auth',
             new Middleware(
                 'permission:'.Permissions::TERMS_ADVANCE.'|'.Permissions::TERMS_ADVANCE_ANY.'|'.Permissions::TERMS_IMPORT,
-                only: ['index'],
+                only: ['index', 'run'],
             ),
             new Middleware(
                 'permission:'.Permissions::TERMS_ADVANCE.'|'.Permissions::TERMS_ADVANCE_ANY,
@@ -33,7 +34,29 @@ class CohortAdvanceController extends Controller implements HasMiddleware
         ];
     }
 
-    public function index(Request $request): Response
+    public function index(
+        Request $request,
+        CohortStatusOverviewService $overviewService,
+    ): Response {
+        $user = $request->user();
+        $canAdvance = $user !== null && (
+            $user->can(Permissions::TERMS_ADVANCE)
+            || $user->can(Permissions::TERMS_ADVANCE_ANY)
+        );
+        $canImport = $user !== null && $user->can(Permissions::TERMS_IMPORT);
+
+        $careerScope = $user !== null && $user->can(Permissions::TERMS_ADVANCE_ANY)
+            ? null
+            : ($user?->managedCareerIds()->all() ?? []);
+
+        return Inertia::render('panel/academic/cohort-advance', [
+            'overview' => $overviewService->summarize($careerScope),
+            'canAdvance' => $canAdvance,
+            'canImport' => $canImport,
+        ]);
+    }
+
+    public function run(Request $request): Response
     {
         $user = $request->user();
         $canAdvance = $user !== null && (
@@ -88,7 +111,10 @@ class CohortAdvanceController extends Controller implements HasMiddleware
             ? 'import'
             : ($canAdvance ? 'cohort' : 'import');
 
-        return Inertia::render('panel/academic/cohort-advance', [
+        $initialCareerIds = $this->parseIntList($request->query('career_id'));
+        $initialEntryPeriodIds = $this->parseIntList($request->query('entry_period_id'));
+
+        return Inertia::render('panel/academic/cohort-advance-run', [
             'academicPeriods' => $periods,
             'careers' => $careers,
             'entryGenerations' => $entryGenerations,
@@ -96,6 +122,8 @@ class CohortAdvanceController extends Controller implements HasMiddleware
             'canAdvance' => $canAdvance,
             'canImport' => $canImport,
             'initialTab' => $initialTab,
+            'initialCareerIds' => $initialCareerIds,
+            'initialEntryPeriodIds' => $initialEntryPeriodIds,
         ]);
     }
 
@@ -122,12 +150,35 @@ class CohortAdvanceController extends Controller implements HasMiddleware
             return back()->with('cohortPreview', $result);
         }
 
-        $message = $result['processed'] === 1
-            ? 'Se procesó 1 alumno.'
-            : "Se procesaron {$result['processed']} alumnos.";
+        $message = sprintf(
+            'Avance aplicado: %d actualizados, %d omitidos.',
+            $result['processed'],
+            $result['skipped'],
+        );
 
         return back()
-            ->with('status', $message)
-            ->with('cohortResult', $result);
+            ->with('cohortResult', $result)
+            ->with('status', $message);
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function parseIntList(mixed $raw): array
+    {
+        if (is_array($raw)) {
+            $values = $raw;
+        } elseif (is_string($raw) && $raw !== '') {
+            $values = explode(',', $raw);
+        } elseif (is_int($raw)) {
+            $values = [$raw];
+        } else {
+            return [];
+        }
+
+        return array_values(array_unique(array_filter(
+            array_map('intval', $values),
+            fn (int $id): bool => $id > 0,
+        )));
     }
 }

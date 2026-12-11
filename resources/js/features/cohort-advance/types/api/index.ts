@@ -6,4 +6,9 @@ export {
   type CohortPreviewRow,
   type CohortPreviewRowAction,
 } from './cohortAdvance';
+export type {
+  CohortOverviewBucket,
+  CohortReferencePeriod,
+  CohortStatusOverview,
+} from './cohortOverview';
 export type { TermImportResult } from './termImport';

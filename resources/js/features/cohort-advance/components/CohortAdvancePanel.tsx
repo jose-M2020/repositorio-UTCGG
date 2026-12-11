@@ -32,6 +32,8 @@ type CohortAdvancePanelProps = {
   careers: CohortAdvanceCareerOption[];
   entryGenerations: CohortAdvanceEntryGenerationOption[];
   minAnchorSequence: number | null;
+  initialCareerIds?: number[];
+  initialEntryPeriodIds?: number[];
 };
 
 type FlashProps = {
@@ -66,6 +68,8 @@ export const CohortAdvancePanel = ({
   careers,
   entryGenerations,
   minAnchorSequence,
+  initialCareerIds = [],
+  initialEntryPeriodIds = [],
 }: CohortAdvancePanelProps) => {
   const { flash } = usePage().props as FlashProps;
   const headingRef = useRef<HTMLDivElement>(null);
@@ -75,10 +79,16 @@ export const CohortAdvancePanel = ({
   const [mode, setMode] = useState<CohortAdvanceMode>('advance');
   const [selectedCareers, setSelectedCareers] = useState<
     CohortAdvanceCareerOption[]
-  >([]);
+  >(() =>
+    careers.filter((career) => initialCareerIds.includes(career.id)),
+  );
   const [selectedEntryGenerations, setSelectedEntryGenerations] = useState<
     CohortAdvanceEntryGenerationOption[]
-  >([]);
+  >(() =>
+    entryGenerations.filter((entry) =>
+      initialEntryPeriodIds.includes(entry.id),
+    ),
+  );
   const [preview, setPreview] = useState<CohortPreviewResult | null>(null);
   const [result, setResult] = useState<CohortApplyResult | null>(null);
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
@@ -326,7 +336,7 @@ export const CohortAdvancePanel = ({
 
   const stepHints: Partial<Record<WizardStep, string>> = {};
   if (destination) {
-    stepHints[1] = `${destination.code} · ${
+    stepHints[1] = `${destination.name} · ${
       mode === 'advance' ? 'Subir +1 cuatrimestre' : 'Mismo cuatrimestre'
     }`;
   }
@@ -378,7 +388,7 @@ export const CohortAdvancePanel = ({
         <StepReview
           preview={preview}
           careers={careers}
-          destinationPeriodCode={destination?.code ?? ''}
+          destinationPeriodCode={destination?.name ?? ''}
           rowSelection={rowSelection}
           boundaryDecisions={boundaryDecisions}
           onRowSelectionChange={setRowSelection}

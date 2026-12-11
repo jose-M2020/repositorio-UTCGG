@@ -125,7 +125,7 @@ export const StepReview = ({
           <AlertDescription>
             No entran en este avance. Puedes tratarlos en{' '}
             <Link
-              href="/academic/cohort-advance?tab=import"
+              href="/academic/cohort-advance/run?tab=import"
               className="font-medium underline underline-offset-2"
             >
               Por archivo (CSV)
@@ -196,7 +196,7 @@ export const StepReview = ({
           <p>
             Revisa el alcance de carreras o usa{' '}
             <Link
-              href="/academic/cohort-advance?tab=import"
+              href="/academic/cohort-advance/run?tab=import"
               className="underline underline-offset-2"
             >
               Por archivo (CSV)

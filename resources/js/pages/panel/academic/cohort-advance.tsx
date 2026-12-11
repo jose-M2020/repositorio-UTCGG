@@ -1,43 +1,26 @@
 import { Head } from '@inertiajs/react';
-import { CohortAdvanceContainer } from '@/features/cohort-advance';
-import type {
-  CohortAdvanceCareerOption,
-  CohortAdvanceEntryGenerationOption,
-  CohortAdvancePeriodOption,
-  CohortAdvanceTab,
-} from '@/features/cohort-advance';
+import { CohortOverviewContainer } from '@/features/cohort-advance';
+import type { CohortStatusOverview } from '@/features/cohort-advance';
 
 type PageProps = {
-  academicPeriods: CohortAdvancePeriodOption[];
-  careers: CohortAdvanceCareerOption[];
-  entryGenerations: CohortAdvanceEntryGenerationOption[];
-  minAnchorSequence: number | null;
+  overview: CohortStatusOverview;
   canAdvance: boolean;
   canImport: boolean;
-  initialTab: CohortAdvanceTab;
 };
 
-const CohortAdvancePage = ({
-  academicPeriods,
-  careers,
-  entryGenerations,
-  minAnchorSequence,
+const CohortAdvanceOverviewPage = ({
+  overview,
   canAdvance,
   canImport,
-  initialTab,
 }: PageProps) => (
   <>
     <Head title="Avance de cohorte" />
-    <CohortAdvanceContainer
-      academicPeriods={academicPeriods}
-      careers={careers}
-      entryGenerations={entryGenerations}
-      minAnchorSequence={minAnchorSequence}
+    <CohortOverviewContainer
+      overview={overview}
       canAdvance={canAdvance}
       canImport={canImport}
-      initialTab={initialTab}
     />
   </>
 );
 
-export default CohortAdvancePage;
+export default CohortAdvanceOverviewPage;

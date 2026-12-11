@@ -22,6 +22,8 @@ Route::post('academic-periods/{academic_period}/generate-project-periods', [Acad
 
 Route::get('academic/cohort-advance', [CohortAdvanceController::class, 'index'])
     ->name('academic.cohort-advance.index');
+Route::get('academic/cohort-advance/run', [CohortAdvanceController::class, 'run'])
+    ->name('academic.cohort-advance.run');
 Route::post('academic/cohort-advance', [CohortAdvanceController::class, 'store'])
     ->name('academic.cohort-advance.store');
 

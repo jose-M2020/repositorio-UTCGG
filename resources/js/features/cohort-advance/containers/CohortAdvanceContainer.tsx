@@ -1,5 +1,7 @@
+import { Link } from '@inertiajs/react';
 import { useState } from 'react';
-import { FileUp, Users } from 'lucide-react';
+import { ArrowLeft, FileUp, Users } from 'lucide-react';
+import { index as cohortAdvanceIndex } from '@/routes/academic/cohort-advance';
 import { CohortAdvancePanel } from '../components/CohortAdvancePanel';
 import { TermImportPanel } from '../components/TermImportPanel';
 import type {
@@ -23,6 +25,8 @@ type CohortAdvanceContainerProps = {
   canAdvance: boolean;
   canImport: boolean;
   initialTab: CohortAdvanceTab;
+  initialCareerIds?: number[];
+  initialEntryPeriodIds?: number[];
 };
 
 export const CohortAdvanceContainer = ({
@@ -33,6 +37,8 @@ export const CohortAdvanceContainer = ({
   canAdvance,
   canImport,
   initialTab,
+  initialCareerIds = [],
+  initialEntryPeriodIds = [],
 }: CohortAdvanceContainerProps) => {
   const availableTabs: CohortAdvanceTab[] = [
     ...(canAdvance ? (['cohort'] as const) : []),
@@ -70,11 +76,15 @@ export const CohortAdvanceContainer = ({
   const pageHeader = (
     <header className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
       <div className="space-y-1.5">
-        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          Administración
-        </p>
+        <Link
+          href={cohortAdvanceIndex.url()}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
+          Volver al estado de cohortes
+        </Link>
         <h1 className="text-3xl font-semibold tracking-tight text-foreground text-balance">
-          Avance de cohorte
+          Ejecutar avance de cohorte
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground text-pretty">
           Actualiza el cuatrimestre y el periodo escolar de los alumnos de forma
@@ -108,6 +118,8 @@ export const CohortAdvanceContainer = ({
               careers={careers}
               entryGenerations={entryGenerations}
               minAnchorSequence={minAnchorSequence}
+              initialCareerIds={initialCareerIds}
+              initialEntryPeriodIds={initialEntryPeriodIds}
             />
           </TabsContent>
           <TabsContent value="import" className="outline-none">
@@ -123,6 +135,8 @@ export const CohortAdvanceContainer = ({
               careers={careers}
               entryGenerations={entryGenerations}
               minAnchorSequence={minAnchorSequence}
+              initialCareerIds={initialCareerIds}
+              initialEntryPeriodIds={initialEntryPeriodIds}
             />
           ) : (
             <TermImportPanel />

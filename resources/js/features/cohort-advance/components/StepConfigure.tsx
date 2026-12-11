@@ -67,15 +67,9 @@ export const StepConfigure = ({
 }: StepConfigureProps) => {
   const selectedMode = MODE_OPTIONS.find((option) => option.value === mode);
 
-  const careerLabel = (career: CohortAdvanceCareerOption) =>
-    `${career.code} — ${career.name}`;
+  const careerLabel = (career: CohortAdvanceCareerOption) => `${career.code} — ${career.name}`;
 
-  const entryLabel = (entry: CohortAdvanceEntryGenerationOption) => {
-    const periodPart = `${entry.code} · ${entry.name}`;
-    return entry.generation
-      ? `${periodPart} (${entry.generation})`
-      : periodPart;
-  };
+  const entryLabel = (entry: CohortAdvanceEntryGenerationOption) => entry.generation ?? `${entry.code} · ${entry.name}`;
 
   const scopeLabel =
     careers.length === 1
@@ -89,7 +83,9 @@ export const StepConfigure = ({
       ? visibleEntryGenerations.length === 0
         ? 'Sin ingresos registrados'
         : `Todas las de ingreso (${visibleEntryGenerations.length})`
-      : selectedEntryGenerations.map((entry) => entry.code).join(', ');
+      : selectedEntryGenerations
+          .map((entry) => entry.generation ?? entry.code)
+          .join(', ');
 
   const canReview = Boolean(destination) && !processing;
 
@@ -98,9 +94,7 @@ export const StepConfigure = ({
       <div className="flex items-start justify-between gap-3">
         <dt className="text-sm text-muted-foreground">Periodo destino</dt>
         <dd className="text-right text-sm font-semibold text-foreground">
-          {destination
-            ? `${destination.code} · ${destination.name}`
-            : 'Sin elegir'}
+          {destination ? destination.name : 'Sin elegir'}
         </dd>
       </div>
       <div className="flex items-start justify-between gap-3">
@@ -296,7 +290,7 @@ export const StepConfigure = ({
                   Periodo
                 </span>
                 <span className="mt-1 text-lg font-semibold tabular-nums text-primary">
-                  {destination?.code ?? '—'}
+                  {destination ? destination.name : '—'}
                 </span>
               </div>
               <div className="flex flex-col border-l border-border pl-3">

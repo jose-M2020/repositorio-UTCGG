@@ -98,7 +98,7 @@ export const StepConfirm = ({
                   Periodo destino
                 </dt>
                 <dd className="text-sm font-semibold tabular-nums text-foreground">
-                  {destination.code} · {destination.name}
+                  {destination.name}
                 </dd>
               </div>
 
