@@ -26,6 +26,8 @@ export type SelectFieldProps = {
   info?: ReactNode;
   required?: boolean;
   disabled?: boolean;
+  /** Keep the label for a11y but hide it visually (e.g. dense table cells). */
+  hideLabel?: boolean;
   /** Controlled value. Use `null` or `""` for placeholder. */
   value?: string | null;
   /** Uncontrolled initial value. */
@@ -55,6 +57,7 @@ export const SelectField = ({
   info,
   required = false,
   disabled = false,
+  hideLabel = false,
   value,
   defaultValue = null,
   onValueChange,
@@ -86,6 +89,7 @@ export const SelectField = ({
       hint={hint}
       info={info}
       required={required}
+      hideLabel={hideLabel}
       className={fieldClassName}
     >
       <Select

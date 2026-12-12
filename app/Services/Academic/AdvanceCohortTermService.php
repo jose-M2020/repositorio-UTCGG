@@ -175,7 +175,7 @@ final class AdvanceCohortTermService
             ->with([
                 'user:id,first_name,last_name,second_last_name',
                 'career:id,code,name',
-                'curriculum.stages',
+                'curriculum.stages.educationLevel:id,code,name',
                 'termAcademicPeriod:id,sequence,code',
             ])
             ->where('academic_status', AcademicStatus::Active)
@@ -235,7 +235,7 @@ final class AdvanceCohortTermService
             if ($action === CohortAdvanceRowAction::NeedsDecision) {
                 $errors[] = [
                     'student_profile_id' => $profile->id,
-                    'message' => 'Falta decisión en límite de etapa.',
+                    'message' => 'Falta decisión al final de etapa.',
                 ];
                 $row['applied'] = false;
                 $row['error'] = $errors[array_key_last($errors)]['message'];
@@ -275,9 +275,48 @@ final class AdvanceCohortTermService
             'processed' => $processed,
             'skipped' => $skipped,
             'errors' => $errors,
-            'rows' => $rows,
+            'rows' => $this->sortPreviewRows($rows),
             'without_anchor' => $withoutAnchor,
         ];
+    }
+
+    /**
+     * Order by status, then by name.
+     * Kept server-side so future pagination stays correct.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    private function sortPreviewRows(array $rows): array
+    {
+        usort($rows, function (array $left, array $right): int {
+            $rankDelta = $this->previewRowSortRank($left) <=> $this->previewRowSortRank($right);
+            if ($rankDelta !== 0) {
+                return $rankDelta;
+            }
+
+            return strcasecmp((string) ($left['full_name'] ?? ''), (string) ($right['full_name'] ?? ''));
+        });
+
+        return array_values($rows);
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     */
+    private function previewRowSortRank(array $row): int
+    {
+        $action = CohortAdvanceRowAction::tryFrom((string) ($row['action'] ?? ''));
+
+        if (($row['needs_decision'] ?? false) === true || $action === CohortAdvanceRowAction::NeedsDecision) {
+            return 0;
+        }
+
+        if ($action !== null && $action->isSkipped()) {
+            return 2;
+        }
+
+        return 1;
     }
 
     /**
@@ -309,7 +348,7 @@ final class AdvanceCohortTermService
             ]);
         }
 
-        $curriculum = $profile->curriculum()->with('stages')->first();
+        $curriculum = $profile->curriculum()->with('stages.educationLevel:id,code,name')->first();
 
         if ($curriculum === null) {
             throw ValidationException::withMessages([
@@ -342,7 +381,7 @@ final class AdvanceCohortTermService
 
             if ($decision === null) {
                 throw ValidationException::withMessages([
-                    'stage_boundary_decisions' => 'Falta decisión en límite de etapa.',
+                    'stage_boundary_decisions' => 'Falta decisión al final de etapa.',
                 ]);
             }
 
@@ -423,16 +462,21 @@ final class AdvanceCohortTermService
             }
         }
 
+        $stageName = $stage?->educationLevel?->name ?? $stage?->degree_title;
+
         $row = [
             'student_profile_id' => $profile->id,
             'user_id' => $profile->user_id,
             'student_number' => $profile->student_number,
             'full_name' => $profile->user?->fullName() ?? '',
+            'generation' => $profile->generation,
             'career_id' => $profile->career_id,
             'career_code' => $profile->career?->code,
             'career_name' => $profile->career?->name,
             'current_term' => $currentTerm,
             'to_term' => $toTerm,
+            'stage_name' => $stageName,
+            'stage_code' => $stage?->educationLevel?->code,
             'anchor_period_id' => $profile->term_academic_period_id,
             'destination_period_id' => $destination->id,
             'destination_period_code' => $destination->code,

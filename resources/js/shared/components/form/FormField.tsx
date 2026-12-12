@@ -14,6 +14,8 @@ export type FormFieldProps = {
   hint?: string;
   info?: ReactNode;
   required?: boolean;
+  /** Keep the label for a11y but hide it visually (e.g. dense table cells). */
+  hideLabel?: boolean;
   className?: string;
   children: ReactNode;
 };
@@ -67,12 +69,24 @@ export const FormField = ({
   hint,
   info,
   required = false,
+  hideLabel = false,
   className,
   children,
 }: FormFieldProps) => {
   return (
-    <div className={cn('group/field space-y-2', className)}>
-      <div className="flex items-center gap-1.5">
+    <div
+      className={cn(
+        'group/field space-y-2',
+        hideLabel && 'space-y-0',
+        className,
+      )}
+    >
+      <div
+        className={cn(
+          'flex items-center gap-1.5',
+          hideLabel && 'sr-only',
+        )}
+      >
         <label
           htmlFor={id}
           className="text-sm leading-none font-medium text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70"

@@ -1,7 +1,10 @@
 import type { OnChangeFn, RowSelectionState } from '@tanstack/react-table';
 import { DataTable } from '@/shared/components/dataTable';
 import { createPreviewRowsColumns } from '../columns/previewRows';
-import type { CohortAdvanceCareerOption } from '../types';
+import type {
+  CohortAdvanceCareerOption,
+  StageBoundaryDecision,
+} from '../types';
 import type { CohortPreviewRow } from '../types/api';
 import { getRowStatus } from '../utils/actionLabels';
 
@@ -10,7 +13,12 @@ type StudentReviewTableProps = {
   careers: CohortAdvanceCareerOption[];
   loading?: boolean;
   rowSelection: RowSelectionState;
+  boundaryDecisions: Record<number, StageBoundaryDecision>;
   onRowSelectionChange: OnChangeFn<RowSelectionState>;
+  onBoundaryDecisionChange: (
+    studentProfileId: number,
+    decision: StageBoundaryDecision | null,
+  ) => void;
 };
 
 export const StudentReviewTable = ({
@@ -18,9 +26,15 @@ export const StudentReviewTable = ({
   careers,
   loading = false,
   rowSelection,
+  boundaryDecisions,
   onRowSelectionChange,
+  onBoundaryDecisionChange,
 }: StudentReviewTableProps) => {
-  const columns = createPreviewRowsColumns({ careers });
+  const columns = createPreviewRowsColumns({
+    careers,
+    boundaryDecisions,
+    onBoundaryDecisionChange,
+  });
 
   return (
     <DataTable<CohortPreviewRow>

@@ -2,13 +2,6 @@ import type { OnChangeFn, RowSelectionState } from '@tanstack/react-table';
 import { Link } from '@inertiajs/react';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert';
 import { Button } from '@/shared/components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/shared/components/ui/select';
 import { AlertTriangle, Info } from 'lucide-react';
 import type { CohortPreviewResult, CohortPreviewRow } from '../types/api';
 import type {
@@ -24,14 +17,6 @@ import {
 import { StickyActionBar } from './StickyActionBar';
 import { StudentReviewList } from './StudentReviewList';
 import { StudentReviewTable } from './StudentReviewTable';
-
-const BOUNDARY_DECISION_ITEMS: Array<{
-  value: StageBoundaryDecision;
-  label: string;
-}> = [
-  { value: 'continue', label: 'Continuar al siguiente' },
-  { value: 'graduate_stage', label: 'Cerrar / egresar etapa' },
-];
 
 type StepReviewProps = {
   preview: CohortPreviewResult;
@@ -59,20 +44,27 @@ export const StepReview = ({
   onBack,
   onContinue,
 }: StepReviewProps) => {
-  const selectedCount = selectedEligibleCount(preview.rows, rowSelection);
-  const totalEligible = eligibleCount(preview.rows);
+  const rows = preview.rows;
 
-  const needsDecisionRows = preview.rows.filter(
+  const selectedCount = selectedEligibleCount(rows, rowSelection);
+  const totalEligible = eligibleCount(rows);
+
+  const needsDecisionCount = rows.filter(
     (row) => getRowStatus(row) === 'needs_decision',
-  );
+  ).length;
 
-  const selectedNeedsDecisionWithoutChoice = needsDecisionRows.filter(
-    (row) =>
+  const selectedNeedsDecisionWithoutChoice = rows.filter((row) => {
+    if (getRowStatus(row) !== 'needs_decision') {
+      return false;
+    }
+
+    return (
       rowSelection[String(row.student_profile_id)] &&
-      !boundaryDecisions[row.student_profile_id],
-  );
+      !boundaryDecisions[row.student_profile_id]
+    );
+  });
 
-  const deselectedCount = preview.rows.filter((row) =>
+  const deselectedCount = rows.filter((row) =>
     isSelectableButUnchecked(row, rowSelection),
   ).length;
 
@@ -80,7 +72,7 @@ export const StepReview = ({
     selectedCount > 0 && selectedNeedsDecisionWithoutChoice.length === 0;
 
   const handleExportExcluded = () => {
-    const deselectedEligible = preview.rows.filter((row) =>
+    const deselectedEligible = rows.filter((row) =>
       isSelectableButUnchecked(row, rowSelection),
     );
     downloadExcludedStudentsCsv(deselectedEligible, destinationPeriodCode);
@@ -98,7 +90,7 @@ export const StepReview = ({
           </h2>
           <p className="max-w-2xl text-sm text-muted-foreground">
             Desmarca a quienes quieras excluir. Los que requieren decisión no se
-            aplican hasta que elijas una opción.
+            aplican hasta que elijas una opción en la fila.
           </p>
         </div>
         <Button
@@ -106,7 +98,7 @@ export const StepReview = ({
           variant="outline"
           className="h-10 shrink-0"
           disabled={
-            preview.rows.filter((row) =>
+            rows.filter((row) =>
               isSelectableButUnchecked(row, rowSelection),
             ).length === 0
           }
@@ -135,62 +127,20 @@ export const StepReview = ({
         </Alert>
       ) : null}
 
-      {needsDecisionRows.length > 0 ? (
-        <Alert
-          className="border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100 *:data-[slot=alert-description]:text-amber-900/80 dark:*:data-[slot=alert-description]:text-amber-100/80"
-        >
+      {needsDecisionCount > 0 ? (
+        <Alert className="border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100 *:data-[slot=alert-description]:text-amber-900/80 dark:*:data-[slot=alert-description]:text-amber-100/80">
           <AlertTriangle />
           <AlertTitle>
-            {needsDecisionRows.length} alumnos requieren tu decisión
+            {needsDecisionCount} alumnos requieren tu decisión
           </AlertTitle>
           <AlertDescription>
-            Están en el límite de etapa. Selecciónalos y elige si continúan o
-            cierran la etapa.
+            Están al final de su etapa (TSU, Ingeniería, etc.). Elige en cada
+            fila si continúan o la cierran.
           </AlertDescription>
-          <div className="col-span-full mt-3 space-y-2">
-            {needsDecisionRows.map((row) => (
-              <div
-                key={row.student_profile_id}
-                className="flex flex-col gap-2 rounded-lg border border-border p-3 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{row.full_name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {row.student_number ?? 'Sin matrícula'} · cua.{' '}
-                    {row.current_term}
-                  </p>
-                </div>
-                <Select
-                  items={BOUNDARY_DECISION_ITEMS}
-                  value={boundaryDecisions[row.student_profile_id] ?? null}
-                  onValueChange={(value) =>
-                    onBoundaryDecisionChange(
-                      row.student_profile_id,
-                      value as StageBoundaryDecision | null,
-                    )
-                  }
-                >
-                  <SelectTrigger
-                    className="w-full sm:w-56"
-                    aria-label={`Decisión para ${row.full_name}`}
-                  >
-                    <SelectValue placeholder="Elegir decisión" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {BOUNDARY_DECISION_ITEMS.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            ))}
-          </div>
         </Alert>
       ) : null}
 
-      {preview.rows.length === 0 ? (
+      {rows.length === 0 ? (
         <div className="space-y-3 rounded-xl border border-dashed border-border px-4 py-8 text-sm text-muted-foreground">
           <p>Ningún alumno cumple las condiciones de este avance.</p>
           <p>
@@ -208,16 +158,20 @@ export const StepReview = ({
         <>
           <div className="hidden overflow-hidden rounded-xl border border-border bg-card shadow-sm md:block">
             <StudentReviewTable
-              rows={preview.rows}
+              rows={rows}
               careers={careers}
               rowSelection={rowSelection}
+              boundaryDecisions={boundaryDecisions}
               onRowSelectionChange={onRowSelectionChange}
+              onBoundaryDecisionChange={onBoundaryDecisionChange}
             />
           </div>
           <StudentReviewList
-            rows={preview.rows}
+            rows={rows}
             rowSelection={rowSelection}
+            boundaryDecisions={boundaryDecisions}
             onRowSelectionChange={onRowSelectionChange}
+            onBoundaryDecisionChange={onBoundaryDecisionChange}
           />
         </>
       )}

@@ -37,11 +37,13 @@ export const DataTableHeader = <TData extends RowData>({
           const pinned = column.getIsPinned();
           const sorted = column.getIsSorted();
 
+          const isSelectColumn = column.id === 'select';
+
           return (
             <TableHead
               key={header.id}
               className={cn(
-                'px-2 py-3',
+                !isSelectColumn && 'px-2 py-3',
                 meta?.headerClassName,
                 pinned
                   ? cn(
@@ -59,7 +61,10 @@ export const DataTableHeader = <TData extends RowData>({
                 maxWidth: column.columnDef.maxSize,
               }}
             >
-              {header.isPlaceholder ? null : (
+              {header.isPlaceholder ? null : isSelectColumn ? (
+                // Same chrome as body cells so header/body share one axis.
+                flexRender(column.columnDef.header, header.getContext())
+              ) : (
                 <div className="flex items-center gap-2">
                   <span className="truncate">
                     {flexRender(column.columnDef.header, header.getContext())}

@@ -6,6 +6,9 @@ import type { DataTableFeatures } from './features';
 type CreateSelectColumnOptions = {
   id?: string;
   size?: number;
+  minSize?: number;
+  maxSize?: number;
+  headerClassName?: string;
   cellClassName?: string;
   /** Prefer page-scoped select-all with client pagination. */
   selectAll?: 'page' | 'all';
@@ -36,7 +39,10 @@ const toSelectionToggleEvent = (
 
 export const createSelectColumn = <TData extends RowData>({
   id = 'select',
-  size = 44,
+  size = 40,
+  minSize = 40,
+  maxSize = 40,
+  headerClassName,
   cellClassName,
   selectAll = 'page',
 }: CreateSelectColumnOptions = {}): ColumnDef<
@@ -46,11 +52,22 @@ export const createSelectColumn = <TData extends RowData>({
 > => ({
   id,
   size,
+  minSize,
+  maxSize,
   enableSorting: false,
   enableHiding: false,
   meta: {
-    headerClassName: 'w-11',
-    cellClassName: cn('w-11 p-1 text-center', cellClassName),
+    // Same padding on head/body so checkboxes share one vertical axis.
+    // !px-2 beats table `[&:has([role=checkbox])]:pr-0` asymmetry.
+    headerClassName: cn(
+      'w-10 max-w-10 !px-2 py-2 align-middle',
+      headerClassName,
+    ),
+    // Override DataTableBody `max-w-0 truncate`.
+    cellClassName: cn(
+      'w-10 max-w-10 overflow-visible !px-2 py-2 align-middle whitespace-normal',
+      cellClassName,
+    ),
   },
   header: ({ table }) => {
     const isAllSelected =
@@ -67,18 +84,20 @@ export const createSelectColumn = <TData extends RowData>({
         : table.getToggleAllPageRowsSelectedHandler();
 
     return (
-      <Checkbox
-        checked={isAllSelected}
-        indeterminate={isSomeSelected && !isAllSelected}
-        onCheckedChange={(checked, eventDetails) => {
-          toggleHandler(toSelectionToggleEvent(checked, eventDetails));
-        }}
-        aria-label={
-          selectAll === 'all'
-            ? 'Seleccionar todas las filas'
-            : 'Seleccionar todas las filas de la página'
-        }
-      />
+      <div className="flex items-center justify-center">
+        <Checkbox
+          checked={isAllSelected}
+          indeterminate={isSomeSelected && !isAllSelected}
+          onCheckedChange={(checked, eventDetails) => {
+            toggleHandler(toSelectionToggleEvent(checked, eventDetails));
+          }}
+          aria-label={
+            selectAll === 'all'
+              ? 'Seleccionar todas las filas'
+              : 'Seleccionar todas las filas de la página'
+          }
+        />
+      </div>
     );
   },
   cell: ({ row }) => {
@@ -87,17 +106,19 @@ export const createSelectColumn = <TData extends RowData>({
       (row.getCanSelectSubRows() && row.getIsAllSubRowsSelected());
 
     return (
-      <Checkbox
-        checked={isSelected}
-        disabled={!row.getCanSelect()}
-        indeterminate={row.getIsSomeSelected()}
-        onCheckedChange={(checked, eventDetails) => {
-          row.getToggleSelectedHandler()(
-            toSelectionToggleEvent(checked, eventDetails),
-          );
-        }}
-        aria-label="Seleccionar fila"
-      />
+      <div className="flex items-center justify-center">
+        <Checkbox
+          checked={isSelected}
+          disabled={!row.getCanSelect()}
+          indeterminate={row.getIsSomeSelected()}
+          onCheckedChange={(checked, eventDetails) => {
+            row.getToggleSelectedHandler()(
+              toSelectionToggleEvent(checked, eventDetails),
+            );
+          }}
+          aria-label="Seleccionar fila"
+        />
+      </div>
     );
   },
 });

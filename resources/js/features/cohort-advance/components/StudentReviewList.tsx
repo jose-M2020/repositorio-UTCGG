@@ -1,5 +1,6 @@
 import type { OnChangeFn, RowSelectionState } from '@tanstack/react-table';
 import { useState } from 'react';
+import { SelectField } from '@/shared/components/form';
 import { Badge } from '@/shared/components/ui/badge';
 import { Checkbox } from '@/shared/components/ui/checkbox';
 import { Input } from '@/shared/components/ui/input';
@@ -10,7 +11,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/components/ui/select';
-import type { CohortPreviewRowStatus } from '../types';
+import { BOUNDARY_DECISION_ITEMS } from '../constants/boundaryDecisions';
+import type { CohortPreviewRowStatus, StageBoundaryDecision } from '../types';
 import type { CohortPreviewRow } from '../types/api';
 import {
   formatTermTransition,
@@ -20,11 +22,17 @@ import {
   STATUS_BADGE_PROPS,
   STATUS_LABELS,
 } from '../utils/actionLabels';
+import { formatStageBoundaryLabel } from '../utils/stageLabels';
 
 type StudentReviewListProps = {
   rows: CohortPreviewRow[];
   rowSelection: RowSelectionState;
+  boundaryDecisions: Record<number, StageBoundaryDecision>;
   onRowSelectionChange: OnChangeFn<RowSelectionState>;
+  onBoundaryDecisionChange: (
+    studentProfileId: number,
+    decision: StageBoundaryDecision | null,
+  ) => void;
 };
 
 type StatusFilter = 'all' | CohortPreviewRowStatus;
@@ -42,7 +50,9 @@ const STATUS_FILTER_OPTIONS: Array<{
 export const StudentReviewList = ({
   rows,
   rowSelection,
+  boundaryDecisions,
   onRowSelectionChange,
+  onBoundaryDecisionChange,
 }: StudentReviewListProps) => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
@@ -57,7 +67,7 @@ export const StudentReviewList = ({
       return true;
     }
 
-    return [row.full_name, row.student_number ?? '']
+    return [row.full_name, row.student_number ?? '', row.generation ?? '']
       .join(' ')
       .toLowerCase()
       .includes(query);
@@ -133,6 +143,11 @@ export const StudentReviewList = ({
           const status = getRowStatus(row);
           const selectable = isRowSelectable(row);
           const selected = Boolean(rowSelection[id]);
+          const stageLabel = formatStageBoundaryLabel(
+            row.stage_name,
+            row.stage_code,
+          );
+          const needsDecision = status === 'needs_decision';
 
           return (
             <article
@@ -150,32 +165,67 @@ export const StudentReviewList = ({
                   aria-label={`Seleccionar a ${row.full_name}`}
                   className="mt-1"
                 />
-                <div className="min-w-0 flex-1 space-y-1">
-                  <p className="font-medium text-foreground">{row.full_name}</p>
-                  {row.student_number ? (
-                    <p className="text-xs text-muted-foreground">
-                      {row.student_number}
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="space-y-1">
+                    <p className="font-medium text-foreground">
+                      {row.full_name}
                     </p>
-                  ) : null}
-                  {row.career_code || row.career_name ? (
-                    <p className="text-xs text-muted-foreground">
-                      {[row.career_code, row.career_name]
-                        .filter(Boolean)
-                        .join(' — ')}
+                    {row.student_number ? (
+                      <p className="text-xs text-muted-foreground">
+                        {row.student_number}
+                      </p>
+                    ) : null}
+                    {row.generation ? (
+                      <p className="text-xs text-muted-foreground">
+                        Generación {row.generation}
+                      </p>
+                    ) : null}
+                    {row.career_code || row.career_name ? (
+                      <p className="text-xs text-muted-foreground">
+                        {[row.career_code, row.career_name]
+                          .filter(Boolean)
+                          .join(' — ')}
+                      </p>
+                    ) : null}
+                    <p className="text-sm text-foreground/80">
+                      {formatTermTransition(row.current_term, row.to_term)}
                     </p>
+                    <p className="text-xs text-muted-foreground">
+                      {getActionLabel(row.action, row.to_term)}
+                    </p>
+                    {row.at_stage_boundary || stageLabel ? (
+                      <p className="text-xs text-muted-foreground">
+                        {row.at_stage_boundary
+                          ? `Fin de ${stageLabel ?? 'etapa'}`
+                          : `${stageLabel} · En curso`}
+                      </p>
+                    ) : null}
+                    <Badge
+                      variant={STATUS_BADGE_PROPS[status].variant}
+                      className={STATUS_BADGE_PROPS[status].className}
+                    >
+                      {STATUS_LABELS[status]}
+                    </Badge>
+                  </div>
+
+                  {needsDecision ? (
+                    <SelectField
+                      id={`boundary-decision-mobile-${row.student_profile_id}`}
+                      label="Decisión de etapa"
+                      hideLabel
+                      options={BOUNDARY_DECISION_ITEMS}
+                      value={boundaryDecisions[row.student_profile_id] ?? null}
+                      onValueChange={(value) =>
+                        onBoundaryDecisionChange(
+                          row.student_profile_id,
+                          value as StageBoundaryDecision | null,
+                        )
+                      }
+                      placeholder="Elegir decisión"
+                      triggerClassName="h-9"
+                      aria-label={`Decisión para ${row.full_name}`}
+                    />
                   ) : null}
-                  <p className="text-sm text-foreground/80">
-                    {formatTermTransition(row.current_term, row.to_term)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {getActionLabel(row.action, row.to_term)}
-                  </p>
-                  <Badge
-                    variant={STATUS_BADGE_PROPS[status].variant}
-                    className={STATUS_BADGE_PROPS[status].className}
-                  >
-                    {STATUS_LABELS[status]}
-                  </Badge>
                 </div>
               </div>
             </article>

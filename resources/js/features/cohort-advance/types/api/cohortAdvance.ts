@@ -22,11 +22,14 @@ export type CohortPreviewRow = {
   student_profile_id: number;
   full_name: string;
   student_number: string | null;
+  generation?: string | null;
   career_id: number | null;
   career_code?: string | null;
   career_name?: string | null;
   current_term: number;
   to_term: number;
+  stage_name?: string | null;
+  stage_code?: string | null;
   at_stage_boundary: boolean;
   action: CohortPreviewRowAction | string;
   needs_decision?: boolean;

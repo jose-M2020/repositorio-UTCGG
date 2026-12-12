@@ -77,6 +77,13 @@ class CohortCalendarModuleTest extends TestCase
         $this->assertTrue($boundaryRow['at_stage_boundary']);
         $this->assertTrue($boundaryRow['needs_decision']);
         $this->assertSame('needs_decision', $boundaryRow['action']);
+        $this->assertNotEmpty($boundaryRow['stage_name'] ?? $boundaryRow['stage_code']);
+        $this->assertArrayHasKey('generation', $boundaryRow);
+        $this->assertSame(
+            'needs_decision',
+            collect($preview['rows'])->first()['action'] ?? null,
+            'Preview rows must surface needs_decision before other statuses',
+        );
 
         $graduatePreview = $service->run($director, [
             'destination_academic_period_id' => $destination->id,
