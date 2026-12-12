@@ -45,8 +45,9 @@ Ejemplo: generación con ingreso en `2025-3` como cua. 1. La mayoría está en c
 ### Qué no hace el avance masivo (y por qué existe “Periodo destino”)
 
 - **Solo avanza al periodo inmediato siguiente (`anchor.sequence + 1`):** el avance masivo no permite atrasar el ancla ni saltar 2 o más periodos en un solo paso. Si un alumno en `2026-1` saltara directo a `2026-3` con `+1` cuatrimestre, quedaría desfasado respecto a su generación; si la escuela olvidó correr un periodo, se corre `2026-2` y luego `2026-3` (respetando límites de etapa e irregulares de cada ciclo), o se ajusta directo por **CSV**.
-- **Por qué existe “Periodo destino”:** no significa “súmale +1 periodo a lo que tenga cada alumno”, sino **“estamos abriendo el periodo X en la universidad”**. Eso garantiza **idempotencia** (si lo corres dos veces para `2026-2`, quienes ya están en `2026-2` se omiten) y permite operar de forma segura cuando una carrera ya avanzó y otra aún no.
-- **Todas las generaciones comparten el mismo periodo escolar:** el calendario institucional corre igual para toda la escuela (todos viven en `2026-2`). Lo que varía entre generaciones o irregulares es su `current_term` (1.º, 4.º, 7.º…), no la fecha actual.
+- **Por qué existe “Periodo destino”:** no significa “súmale +1 periodo a lo que tenga cada alumno”, sino el **siguiente slot tras el periodo actual del alcance** (ancla mínima / grupo más atrasado). Eso garantiza **idempotencia** (si lo corres dos veces para `2026-2`, quienes ya están en `2026-2` se omiten) y permite operar de forma segura cuando una carrera/generación ya avanzó y otra aún no.
+- **Periodo actual vs destino en la Vista previa:** el **periodo actual** es el ancla del alcance (happy path: todos alineados). Si hay mezcla, el destino se toma del grupo más atrasado y la UI nombra las **carrera(s) y/o generación(es)** de ese grupo; el resto se omite hasta su siguiente periodo. Sin generaciones (o sin anclas) en el alcance, no se inventa destino: cards en “—” y “Revisar alumnos” deshabilitado.
+- **Todas las generaciones comparten el mismo periodo escolar institucional:** el calendario corre igual para toda la escuela. Lo que varía entre generaciones o irregulares es su ancla y `current_term` (1.º, 4.º, 7.º…), no la fecha del catálogo.
 
 ### Casos reales en el avance de cohorte
 
@@ -69,7 +70,7 @@ Dos pantallas bajo **Avance de cohorte**:
   - Pestaña **Por cohorte** — avance masivo (`terms.advance` / `terms.advance.any`) como **wizard de 3 pasos**: Configurar → Revisar alumnos → Confirmar y aplicar, más pantalla de resultado. Acepta `?career_id=&entry_period_id=` para pre-filtrar desde el hub.
   - Pestaña **Por archivo (CSV)** — importación (`terms.import`), en `/academic/cohort-advance/run?tab=import`.
 - Copy de UI en lenguaje de negocio; “ancla” queda para docs/código.
-- Layout del wizard: cabecera con modo, stepper en tarjeta, configurar en bloques 8/4 con resumen sticky y CTA, revisar con tabla (filtro de estado en columna), confirmar con resumen + tarjeta de ejecución (checkbox de confirmación).
+- Layout del wizard: cabecera con modo, stepper en tarjeta, configurar en bloques 8/4 con resumen sticky (cards periodo actual → destino; `Alert` si el alcance está mezclado, nombrando carrera/generación) y CTA, revisar con tabla (filtro de estado en columna), confirmar con resumen + tarjeta de ejecución (checkbox de confirmación).
 - El paso Revisar usa la `DataTable` compartida (desktop, filtro de estado en columna) y lista de cards (mobile, search + select de estado) con la misma selección; alumnos sin ancla se muestran como aviso, no como KPI.
 - Datos locales de prueba (cohortes con/sin ancla, límite de etapa, etc.): [../technical/database-seeders.md](../technical/database-seeders.md).
 - `?step=1|2|3` sincroniza el wizard; sin preview vigente no se entra a pasos 2/3.

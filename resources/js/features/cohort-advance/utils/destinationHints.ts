@@ -1,9 +1,13 @@
 import type { CohortAdvanceEntryGenerationOption } from '../types';
 
+/**
+ * Min anchor sequence for the current configure scope.
+ * Derived only from entry generations in scope so an empty list does not
+ * invent a destination period.
+ */
 export const resolveScopeMinAnchorSequence = (
   selectedEntries: CohortAdvanceEntryGenerationOption[],
   visibleEntries: CohortAdvanceEntryGenerationOption[],
-  fallbackMinAnchorSequence: number | null,
 ): number | null => {
   const source =
     selectedEntries.length > 0
@@ -13,7 +17,7 @@ export const resolveScopeMinAnchorSequence = (
         : null;
 
   if (source === null) {
-    return fallbackMinAnchorSequence;
+    return null;
   }
 
   const mins = source
@@ -21,7 +25,7 @@ export const resolveScopeMinAnchorSequence = (
     .filter((sequence): sequence is number => sequence !== null);
 
   if (mins.length === 0) {
-    return fallbackMinAnchorSequence;
+    return null;
   }
 
   return Math.min(...mins);

@@ -14,11 +14,13 @@ import type {
 } from '../types';
 import { modeExampleLabel } from '../utils/actionLabels';
 import { ConfigBlock } from './ConfigBlock';
+import { ConfigureSummary } from './ConfigureSummary';
 
 type StepConfigureProps = {
   careers: CohortAdvanceCareerOption[];
   visibleEntryGenerations: CohortAdvanceEntryGenerationOption[];
   destination: CohortAdvancePeriodOption | undefined;
+  laggingPeriod: CohortAdvancePeriodOption | undefined;
   hasAnchoredStudents: boolean;
   mode: CohortAdvanceMode;
   selectedCareers: CohortAdvanceCareerOption[];
@@ -54,6 +56,7 @@ export const StepConfigure = ({
   careers,
   visibleEntryGenerations,
   destination,
+  laggingPeriod,
   hasAnchoredStudents,
   mode,
   selectedCareers,
@@ -68,76 +71,19 @@ export const StepConfigure = ({
   const selectedMode = MODE_OPTIONS.find((option) => option.value === mode);
 
   const careerLabel = (career: CohortAdvanceCareerOption) => `${career.code} — ${career.name}`;
-
   const entryLabel = (entry: CohortAdvanceEntryGenerationOption) => entry.generation ?? `${entry.code} · ${entry.name}`;
 
-  const scopeLabel =
-    careers.length === 1
-      ? careerLabel(careers[0])
-      : selectedCareers.length === 0
-        ? `Todas las permitidas (${careers.length})`
-        : selectedCareers.map((career) => career.code).join(', ');
+  const canReview = Boolean(destination) && hasAnchoredStudents && !processing;
 
-  const entryScopeLabel =
-    selectedEntryGenerations.length === 0
-      ? visibleEntryGenerations.length === 0
-        ? 'Sin ingresos registrados'
-        : `Todas las de ingreso (${visibleEntryGenerations.length})`
-      : selectedEntryGenerations
-          .map((entry) => entry.generation ?? entry.code)
-          .join(', ');
-
-  const canReview = Boolean(destination) && !processing;
-
-  const summaryBody = (
-    <dl className="flex flex-col gap-3">
-      <div className="flex items-start justify-between gap-3">
-        <dt className="text-sm text-muted-foreground">Periodo destino</dt>
-        <dd className="text-right text-sm font-semibold text-foreground">
-          {destination ? destination.name : 'Sin elegir'}
-        </dd>
-      </div>
-      <div className="flex items-start justify-between gap-3">
-        <dt className="text-sm text-muted-foreground">Transición</dt>
-        <dd className="text-right text-sm font-semibold text-primary">
-          {selectedMode?.label}
-        </dd>
-      </div>
-      <div className="flex items-start justify-between gap-3">
-        <dt className="text-sm text-muted-foreground">Carreras</dt>
-        <dd className="max-w-[60%] text-right text-sm font-semibold text-foreground">
-          {scopeLabel}
-        </dd>
-      </div>
-      <div className="flex items-start justify-between gap-3">
-        <dt className="text-sm text-muted-foreground">Ingreso</dt>
-        <dd className="max-w-[60%] text-right text-sm font-semibold text-foreground">
-          {entryScopeLabel}
-        </dd>
-      </div>
-    </dl>
-  );
-
-  const summaryActions = (
-    <div className="flex flex-col gap-2.5 border-t border-border pt-4">
-      <Button
-        type="button"
-        size="lg"
-        className="h-10 w-full gap-2"
-        disabled={!canReview}
-        onClick={onReview}
-      >
-        {processing ? 'Calculando…' : 'Revisar alumnos'}
-        {!processing ? (
-          <ArrowRight className="size-4" aria-hidden="true" />
-        ) : null}
-      </Button>
-      <p className="text-xs leading-relaxed text-muted-foreground text-pretty">
-        Aplica a alumnos activos con cuatrimestre y periodo. Los casos
-        puntuales van en Por archivo (CSV).
-      </p>
-    </div>
-  );
+  const summaryProps = {
+    destination,
+    laggingPeriod,
+    modeLabel: selectedMode?.label,
+    careers,
+    selectedCareers,
+    visibleEntryGenerations,
+    selectedEntryGenerations,
+  };
 
   return (
     <div className="space-y-5">
@@ -149,8 +95,8 @@ export const StepConfigure = ({
           Configurar avance
         </h2>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Define el alcance, el periodo destino y la regla de transición antes
-          de revisar el listado.
+          El periodo destino lo fija el grupo más atrasado del alcance. Define
+          carreras, generaciones y la regla de transición antes de revisar.
         </p>
       </div>
 
@@ -164,7 +110,7 @@ export const StepConfigure = ({
         <div className="flex flex-col gap-5 lg:col-span-8">
           <ConfigBlock
             index="01"
-            title="Alcance por carreras e ingreso"
+            title="Alcance por carreras y generaciones"
             description="Filtra por carrera y por periodo de ingreso (generación). Vacío = todas las opciones disponibles."
           >
             <div className="space-y-5">
@@ -205,7 +151,7 @@ export const StepConfigure = ({
               ) : (
                 <ComboboxField
                   id="cohort-advance-entry-generations"
-                  label="Generación de ingreso"
+                  label="Generaciones"
                   hint="Vacío = todas. El filtro usa el periodo de ingreso; la generación es solo etiqueta."
                   items={visibleEntryGenerations}
                   value={selectedEntryGenerations}
@@ -215,7 +161,7 @@ export const StepConfigure = ({
                   getItemKey={(entry) => entry.id}
                   isItemEqualToValue={(left, right) => left.id === right.id}
                   placeholder="Buscar por periodo o generación…"
-                  emptyText="No se encontraron ingresos."
+                  emptyText="No se encontraron generaciones."
                   aria-label="Buscar generación de ingreso"
                 />
               )}
@@ -280,33 +226,16 @@ export const StepConfigure = ({
                 Resumen del avance
               </h3>
               <p className="text-sm text-muted-foreground">
-                Verifica los parámetros antes de revisar el listado.
+                El destino es el siguiente periodo tras el actual del alcance.
               </p>
             </header>
 
-            <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted/50 p-4">
-              <div className="flex flex-col">
-                <span className="text-[11px] font-medium text-muted-foreground">
-                  Periodo
-                </span>
-                <span className="mt-1 text-lg font-semibold tabular-nums text-primary">
-                  {destination ? destination.name : '—'}
-                </span>
-              </div>
-              <div className="flex flex-col border-l border-border pl-3">
-                <span className="text-[11px] font-medium text-muted-foreground">
-                  Alcance
-                </span>
-                <span className="mt-1 text-lg font-semibold tabular-nums text-foreground">
-                  {selectedCareers.length === 0
-                    ? careers.length || '—'
-                    : selectedCareers.length}
-                </span>
-              </div>
-            </div>
-
-            {summaryBody}
-            {summaryActions}
+            <ConfigureSummary
+              {...summaryProps}
+              showActions
+              processing={processing}
+              onReview={onReview}
+            />
           </article>
         </aside>
 
@@ -316,7 +245,7 @@ export const StepConfigure = ({
             <ChevronDown className="size-4" aria-hidden="true" />
           </CollapsibleTrigger>
           <CollapsibleContent className="mt-2 space-y-4 rounded-xl border border-border bg-card p-4 shadow-sm">
-            {summaryBody}
+            <ConfigureSummary {...summaryProps} />
           </CollapsibleContent>
         </Collapsible>
       </div>

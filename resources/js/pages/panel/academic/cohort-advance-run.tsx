@@ -11,7 +11,6 @@ type PageProps = {
   academicPeriods: CohortAdvancePeriodOption[];
   careers: CohortAdvanceCareerOption[];
   entryGenerations: CohortAdvanceEntryGenerationOption[];
-  minAnchorSequence: number | null;
   canAdvance: boolean;
   canImport: boolean;
   initialTab: CohortAdvanceTab;
@@ -23,7 +22,6 @@ const CohortAdvanceRunPage = ({
   academicPeriods,
   careers,
   entryGenerations,
-  minAnchorSequence,
   canAdvance,
   canImport,
   initialTab,
@@ -36,7 +34,6 @@ const CohortAdvanceRunPage = ({
       academicPeriods={academicPeriods}
       careers={careers}
       entryGenerations={entryGenerations}
-      minAnchorSequence={minAnchorSequence}
       canAdvance={canAdvance}
       canImport={canImport}
       initialTab={initialTab}

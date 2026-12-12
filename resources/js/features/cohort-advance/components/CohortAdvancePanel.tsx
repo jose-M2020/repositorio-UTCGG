@@ -31,7 +31,6 @@ type CohortAdvancePanelProps = {
   academicPeriods: CohortAdvancePeriodOption[];
   careers: CohortAdvanceCareerOption[];
   entryGenerations: CohortAdvanceEntryGenerationOption[];
-  minAnchorSequence: number | null;
   initialCareerIds?: number[];
   initialEntryPeriodIds?: number[];
 };
@@ -67,7 +66,6 @@ export const CohortAdvancePanel = ({
   academicPeriods,
   careers,
   entryGenerations,
-  minAnchorSequence,
   initialCareerIds = [],
   initialEntryPeriodIds = [],
 }: CohortAdvancePanelProps) => {
@@ -112,12 +110,17 @@ export const CohortAdvancePanel = ({
   const scopeMinAnchorSequence = resolveScopeMinAnchorSequence(
     selectedEntryGenerations,
     visibleEntryGenerations,
-    minAnchorSequence,
   );
   const destination =
     scopeMinAnchorSequence !== null
       ? academicPeriods.find(
           (period) => period.sequence === scopeMinAnchorSequence + 1,
+        )
+      : undefined;
+  const laggingPeriod =
+    scopeMinAnchorSequence !== null
+      ? academicPeriods.find(
+          (period) => period.sequence === scopeMinAnchorSequence,
         )
       : undefined;
   const destinationId = destination ? String(destination.id) : '';
@@ -371,6 +374,7 @@ export const CohortAdvancePanel = ({
           careers={careers}
           visibleEntryGenerations={visibleEntryGenerations}
           destination={destination}
+          laggingPeriod={laggingPeriod}
           hasAnchoredStudents={scopeMinAnchorSequence !== null}
           mode={mode}
           selectedCareers={selectedCareers}

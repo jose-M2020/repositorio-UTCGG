@@ -68,7 +68,6 @@ class CohortAdvanceController extends Controller implements HasMiddleware
         $periods = [];
         $careers = [];
         $entryGenerations = [];
-        $minAnchorSequence = null;
 
         if ($canAdvance) {
             $periods = AcademicPeriod::query()
@@ -103,7 +102,6 @@ class CohortAdvanceController extends Controller implements HasMiddleware
 
             $advanceService = app(AdvanceCohortTermService::class);
             $entryGenerations = $advanceService->listEntryGenerationOptions($careerScope);
-            $minAnchorSequence = $advanceService->resolveMinAnchorSequence($careerScope);
         }
 
         $requestedTab = $request->query('tab');
@@ -118,7 +116,6 @@ class CohortAdvanceController extends Controller implements HasMiddleware
             'academicPeriods' => $periods,
             'careers' => $careers,
             'entryGenerations' => $entryGenerations,
-            'minAnchorSequence' => $minAnchorSequence,
             'canAdvance' => $canAdvance,
             'canImport' => $canImport,
             'initialTab' => $initialTab,

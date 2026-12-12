@@ -375,7 +375,7 @@ class CohortCalendarModuleTest extends TestCase
                 ->where('canAdvance', true)
                 ->where('canImport', true)
                 ->where('initialTab', 'cohort')
-                ->has('minAnchorSequence'));
+                ->has('entryGenerations'));
     }
 
     public function test_http_term_import_preview_with_csv(): void
