@@ -9,6 +9,7 @@ use Database\Seeders\Demo\Academic\DevelopmentCurriculumSeeder;
 use Database\Seeders\Demo\DemoSuiteSeeder;
 use Database\Seeders\Demo\Projects\ProjectPeriodDemoSeeder;
 use Database\Seeders\Demo\Projects\RepositoriesDemoSeeder;
+use Database\Seeders\Demo\Support\DemoProfiles;
 use Database\Seeders\Demo\Users\StaffAccountsSeeder;
 use Database\Seeders\Demo\Users\Students\DroppedSeeder;
 use Database\Seeders\Demo\Users\Students\FreshCohortSeeder;
@@ -32,64 +33,13 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Default demo profile when DEMO_SEED_PROFILE env var is not set.
-     * Available profiles: small (CI), medium (local dev), large (Cohort Advance testing).
-     */
-    public const DEFAULT_DEMO_PROFILE = 'large';
-
-    /**
-     * Declarative demo profiles and student lifecycle scenarios.
-     * Deterministic — no interactive prompts or CLI flags required.
-     */
-    public const DEMO_PROFILES_JSON = <<<'JSON'
-    {
-        "small": {
-            "careers": ["TIC"],
-            "scenarios": [
-                { "type": "fresh_cohort", "student_count": 2, "entry_period": "2026-3", "term": 1, "include_default_account": true },
-                { "type": "mid_progress", "student_count": 1, "entry_period": "2025-1", "terms": [3] },
-                { "type": "near_graduation", "student_count": 1, "entry_period": "2024-3", "term": 6 },
-                { "type": "temporary_leave", "student_count": 1, "entry_period": "2025-2", "term": 3 },
-                { "type": "dropped", "student_count": 1, "entry_period": "2025-1", "term": 2 },
-                { "type": "graduated_stage", "student_count": 1, "entry_period": "2024-3", "status_period": "2026-2", "term": 6 },
-                { "type": "titled", "student_count": 1, "entry_period": "2024-1", "status_period": "2026-1", "term": 6 },
-                { "type": "without_anchor", "student_count": 1 }
-            ]
-        },
-        "medium": {
-            "careers": ["TIC", "G"],
-            "scenarios": [
-                { "type": "fresh_cohort", "student_count": 4, "entry_period": "2026-3", "term": 1, "include_default_account": true },
-                { "type": "mid_progress", "student_count": 3, "entry_period": "2025-1", "terms": [3, 4] },
-                { "type": "near_graduation", "student_count": 2, "entry_period": "2024-3", "term": 6 },
-                { "type": "temporary_leave", "student_count": 1, "entry_period": "2025-2", "term": 3 },
-                { "type": "dropped", "student_count": 1, "entry_period": "2025-1", "term": 2 },
-                { "type": "graduated_stage", "student_count": 1, "entry_period": "2024-3", "status_period": "2026-2", "term": 6 },
-                { "type": "titled", "student_count": 1, "entry_period": "2024-1", "status_period": "2026-1", "term": 6 },
-                { "type": "without_anchor", "student_count": 2 }
-            ]
-        },
-        "large": {
-            "careers": ["TIC", "G", "MM", "ER"],
-            "scenarios": [
-                { "type": "fresh_cohort", "student_count": 90, "entry_period": "2026-3", "term": 1, "include_default_account": true },
-                { "type": "mid_progress", "student_count": 80, "entry_period": "2025-1", "terms": [2, 3, 4, 5] },
-                { "type": "near_graduation", "student_count": 50, "entry_period": "2024-3", "term": 11 },
-                { "type": "temporary_leave", "student_count": 2, "entry_period": "2025-2", "term": 3 },
-                { "type": "dropped", "student_count": 2, "entry_period": "2025-1", "term": 2 },
-                { "type": "graduated_stage", "student_count": 50, "entry_period": "2024-3", "status_period": "2026-2", "term": 6 },
-                { "type": "titled", "student_count": 50, "entry_period": "2024-1", "status_period": "2026-1", "term": 6 },
-                { "type": "without_anchor", "student_count": 3 }
-            ]
-        }
-    }
-    JSON;
-
-    /**
      * Seed the application's database.
      *
      * Uncomment ONE preset (or mix carefully). Prefer `--class=` for a single seeder;
      * ready-made commands: docs/technical/database-seeders.md.
+     *
+     * Demo volumes: typed profiles in Demo\Support\DemoProfiles
+     * (small / medium / large). Select with DEMO_SEED_PROFILE env var.
      */
     public function run(): void
     {
@@ -123,7 +73,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->callWith(DemoSuiteSeeder::class, [
-            'profileConfig' => $this->resolveDemoProfile(),
+            'profile' => DemoProfiles::resolve(),
         ]);
 
         // ------------------------------------------------------------------
@@ -146,17 +96,5 @@ class DatabaseSeeder extends Seeder
         // $this->call(RepositoriesDemoSeeder::class);
         // $this->call(AcademicAdvisorCapacitySeeder::class);
         // $this->call(BusinessAdvisorScenariosSeeder::class);
-    }
-
-    /**
-     * @return array{careers?: list<string>, scenarios?: list<array<string, mixed>>}
-     */
-    private function resolveDemoProfile(): array
-    {
-        /** @var array<string, array{careers?: list<string>, scenarios?: list<array<string, mixed>>}> $profiles */
-        $profiles = json_decode(self::DEMO_PROFILES_JSON, true, 512, JSON_THROW_ON_ERROR);
-        $selected = (string) env('DEMO_SEED_PROFILE', self::DEFAULT_DEMO_PROFILE);
-
-        return $profiles[$selected] ?? $profiles[self::DEFAULT_DEMO_PROFILE] ?? [];
     }
 }

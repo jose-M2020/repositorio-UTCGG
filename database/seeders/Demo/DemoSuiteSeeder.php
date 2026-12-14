@@ -8,6 +8,7 @@ use Database\Seeders\Demo\Advisors\AcademicAdvisorCapacitySeeder;
 use Database\Seeders\Demo\Advisors\BusinessAdvisorScenariosSeeder;
 use Database\Seeders\Demo\Projects\ProjectPeriodDemoSeeder;
 use Database\Seeders\Demo\Projects\RepositoriesDemoSeeder;
+use Database\Seeders\Demo\Support\DemoProfileDefinition;
 use Database\Seeders\Demo\Users\StaffAccountsSeeder;
 use Database\Seeders\Demo\Users\Students\StudentsSuiteSeeder;
 use Database\Seeders\Demo\Users\TeachersPoolSeeder;
@@ -18,17 +19,10 @@ use Illuminate\Database\Seeder;
  */
 class DemoSuiteSeeder extends Seeder
 {
-    /**
-     * @param  array{careers?: list<string>, scenarios?: list<array<string, mixed>>}  $profileConfig
-     */
-    public function run(array $profileConfig = []): void
+    public function run(?DemoProfileDefinition $profile = null): void
     {
-        $careers = is_array($profileConfig['careers'] ?? null) && $profileConfig['careers'] !== []
-            ? array_values($profileConfig['careers'])
-            : ['TIC'];
-        $scenarios = is_array($profileConfig['scenarios'] ?? null)
-            ? array_values($profileConfig['scenarios'])
-            : [];
+        $careers = $profile?->careerCodes() ?: ['TIC'];
+        $scenarios = $profile?->scenarios ?? [];
 
         $this->call([
             AcademicPeriodsSeeder::class,

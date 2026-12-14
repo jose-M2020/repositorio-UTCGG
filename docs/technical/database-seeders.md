@@ -35,22 +35,28 @@ Usar siempre las clases en subcarpetas (`Foundation\`, `Institution\`, `Demo\…
 Identidad de alumnos bulk: `UserFactory::demoStudent()` (Faker `es_ES`, seed estable por escenario/carrera/índice; email alineado al nombre). Perfil: `StudentProfileFactory` (`forCareer`, `numbered`, `withoutAnchor`, `demoStudentNumber`). Los seeders solo orquestan cantidades/periodos y llaman `StudentLifecycle`. Cuenta fija: `UserFactory::fixedDemo()` → `alumno@example.com`.
 | `teacher.available@…` / `full@…` / `unavailable@…` / `not-advisor@…` | Variantes de cupo / elegibilidad |
 
-## Perfiles demo declarativos (`DEMO_PROFILES_JSON`)
+## Perfiles demo tipados (`Demo\Support\DemoProfiles`)
 
-`DatabaseSeeder::DEMO_PROFILES_JSON` define los perfiles de datos demo sin prompts ni flags interactivos (100 % determinístico para `migrate:fresh --seed`).
+Perfiles declarativos en PHP tipado (enums + `readonly` DTOs), sin prompts ni flags interactivos (100 % determinístico para `migrate:fresh --seed`).
+
+| Pieza | Rol |
+|-------|-----|
+| `DemoSeedProfile` | `small` / `medium` / `large` |
+| `DemoCareerCode` | Códigos de carrera permitidos en demo |
+| `DemoScenarioType` | Tipos de escenario (`fresh_cohort`, `titled`, …) + seeder asociado |
+| `DemoScenarioDefinition` / `DemoProfileDefinition` | DTOs readonly del perfil |
+| `DemoProfiles` | Catálogo de volúmenes (default: `large`) |
 
 | Perfil | Carreras | Uso |
 |--------|----------|-----|
 | `small` | `TIC` | Volumen mínimo para CI / pruebas rápidas |
-| `medium` *(default)* | `TIC`, `G` | Desarrollo local diario |
-| `large` | `TIC`, `G`, `MM`, `ER` | Pruebas de Cohort Advance y Cohort Overview |
+| `medium` | `TIC`, `G` | Desarrollo local diario |
+| `large` *(default)* | `TIC`, `G`, `MM`, `ER` | Pruebas de Cohort Advance y Cohort Overview |
 
-Cada perfil declara `careers` (para las que `DevelopmentCurriculumSeeder` crea un plan base) y `scenarios` (`type`, `student_count`, `entry_period`, `status_period`, `term` / `terms`, `careers` opcional por escenario, `include_default_account`).
-
-Seleccionar perfil vía variable de entorno (o cambiando `DatabaseSeeder::DEFAULT_DEMO_PROFILE`):
+Cada escenario declara `type` (`DemoScenarioType`), `studentCount`, `entryPeriod`, `statusPeriod`, `term` / `terms`, `careers` opcional y `includeDefaultAccount`.
 
 ```bash
-DEMO_SEED_PROFILE=large php artisan migrate:fresh --seed
+DEMO_SEED_PROFILE=medium php artisan migrate:fresh --seed
 ```
 
 ## Comandos listos
