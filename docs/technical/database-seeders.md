@@ -22,16 +22,36 @@ Usar siempre las clases en subcarpetas (`Foundation\`, `Institution\`, `Demo\…
 | `director@example.com` | Director |
 | `director.tic@example.com` | Director de carrera TIC |
 | `docente@example.com` | Docente / asesor |
-| `alumno@example.com` | Alumno activo term 1 (con ancla) |
-| `student.fresh.*` | Cohorte fresca (term 1) |
-| `student.mid.*` | Cursando (term 3–4) |
-| `student.boundary.*` | Límite de etapa TSU (term 6 → `needs_decision`) |
-| `student.leave.01@…` | Baja temporal |
-| `student.dropped.01@…` | Baja |
-| `student.graduated.01@…` | Egreso de etapa |
-| `student.titled.01@…` | Titulado |
-| `student.no-anchor.*` | Sin `registerStudent` (cuentan en `without_anchor`) |
+| `alumno@example.com` | Cuenta fija de ejemplo: alumno activo term 1 (TIC, con ancla) |
+| `{nombre}.fresh.<career>.<nn>@example.com` | Cohorte fresca (term 1); nombre Faker = slug del correo |
+| `{nombre}.mid.<career>.<nn>@example.com` | Cursando (term 2–5 según perfil) |
+| `{nombre}.boundary.<career>.<nn>@example.com` | Límite de etapa TSU (term 6 → `needs_decision`) |
+| `{nombre}.leave.<career>.<nn>@example.com` | Baja temporal |
+| `{nombre}.dropped.<career>.<nn>@example.com` | Baja |
+| `{nombre}.graduated.<career>.<nn>@example.com` | Egreso de etapa |
+| `{nombre}.titled.<career>.<nn>@example.com` | Titulado |
+| `{nombre}.no-anchor.<career>.<nn>@example.com` | Sin `registerStudent` (cuentan en `without_anchor`) |
+
+Identidad de alumnos bulk: `UserFactory::demoStudent()` (Faker `es_ES`, seed estable por escenario/carrera/índice; email alineado al nombre). Perfil: `StudentProfileFactory` (`forCareer`, `numbered`, `withoutAnchor`, `demoStudentNumber`). Los seeders solo orquestan cantidades/periodos y llaman `StudentLifecycle`. Cuenta fija: `UserFactory::fixedDemo()` → `alumno@example.com`.
 | `teacher.available@…` / `full@…` / `unavailable@…` / `not-advisor@…` | Variantes de cupo / elegibilidad |
+
+## Perfiles demo declarativos (`DEMO_PROFILES_JSON`)
+
+`DatabaseSeeder::DEMO_PROFILES_JSON` define los perfiles de datos demo sin prompts ni flags interactivos (100 % determinístico para `migrate:fresh --seed`).
+
+| Perfil | Carreras | Uso |
+|--------|----------|-----|
+| `small` | `TIC` | Volumen mínimo para CI / pruebas rápidas |
+| `medium` *(default)* | `TIC`, `G` | Desarrollo local diario |
+| `large` | `TIC`, `G`, `MM`, `ER` | Pruebas de Cohort Advance y Cohort Overview |
+
+Cada perfil declara `careers` (para las que `DevelopmentCurriculumSeeder` crea un plan base) y `scenarios` (`type`, `student_count`, `entry_period`, `status_period`, `term` / `terms`, `careers` opcional por escenario, `include_default_account`).
+
+Seleccionar perfil vía variable de entorno (o cambiando `DatabaseSeeder::DEFAULT_DEMO_PROFILE`):
+
+```bash
+DEMO_SEED_PROFILE=large php artisan migrate:fresh --seed
+```
 
 ## Comandos listos
 

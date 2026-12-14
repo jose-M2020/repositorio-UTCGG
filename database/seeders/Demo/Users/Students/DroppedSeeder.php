@@ -12,10 +12,17 @@ class DroppedSeeder extends Seeder
 {
     use CreatesRegisteredStudents;
 
-    public function run(): void
+    /**
+     * @param  array<string, mixed>  $scenario
+     */
+    public function run(array $scenario = []): void
     {
-        $entry = $this->periodByCode('2025-1') ?? $this->currentOrLatestPeriod();
-        $statusPeriod = $this->currentOrLatestPeriod() ?? $entry;
+        $entryCode = is_string($scenario['entry_period'] ?? null) ? $scenario['entry_period'] : '2025-1';
+        $entry = $this->periodByCode($entryCode) ?? $this->currentOrLatestPeriod();
+        $statusPeriodCode = is_string($scenario['status_period'] ?? null) ? $scenario['status_period'] : null;
+        $statusPeriod = ($statusPeriodCode !== null ? $this->periodByCode($statusPeriodCode) : null)
+            ?? $this->currentOrLatestPeriod()
+            ?? $entry;
 
         if ($entry === null || $statusPeriod === null) {
             $this->command?->warn('DroppedSeeder skipped: no academic periods.');
@@ -23,19 +30,32 @@ class DroppedSeeder extends Seeder
             return;
         }
 
-        $profile = $this->createRegisteredStudent(
-            'student.dropped.01@example.com',
-            'Andrés',
-            'Baja',
-            $entry,
-            currentTerm: 2,
-            studentNumber: '2025201',
-        );
+        $careerCodes = is_array($scenario['careers'] ?? null) && $scenario['careers'] !== []
+            ? array_values($scenario['careers'])
+            : ['TIC'];
+        $count = max(0, (int) ($scenario['student_count'] ?? 1));
+        $term = max(1, (int) ($scenario['term'] ?? 2));
 
-        if ($profile === null) {
-            return;
+        $careerIds = $this->careerIdsByCodes($careerCodes);
+
+        foreach ($careerIds as $careerCode => $careerId) {
+            for ($i = 1; $i <= $count; $i++) {
+                $profile = $this->createDemoRegisteredStudent(
+                    'dropped',
+                    $careerCode,
+                    $careerId,
+                    $entry,
+                    $i,
+                    currentTerm: $term,
+                    scenarioOffset: 500,
+                );
+
+                if ($profile === null) {
+                    continue;
+                }
+
+                $this->lifecycle()->dropStudent($profile, $statusPeriod, null, 'Demo: baja definitiva');
+            }
         }
-
-        $this->lifecycle()->dropStudent($profile, $statusPeriod, null, 'Demo: baja definitiva');
     }
 }

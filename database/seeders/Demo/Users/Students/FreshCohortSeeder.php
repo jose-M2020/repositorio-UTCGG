@@ -12,9 +12,13 @@ class FreshCohortSeeder extends Seeder
 {
     use CreatesRegisteredStudents;
 
-    public function run(): void
+    /**
+     * @param  array<string, mixed>  $scenario
+     */
+    public function run(array $scenario = []): void
     {
-        $entry = $this->periodByCode('2026-3') ?? $this->currentOrLatestPeriod();
+        $entryCode = is_string($scenario['entry_period'] ?? null) ? $scenario['entry_period'] : '2026-3';
+        $entry = $this->periodByCode($entryCode) ?? $this->currentOrLatestPeriod();
 
         if ($entry === null) {
             $this->command?->warn('FreshCohortSeeder skipped: no academic periods.');
@@ -22,23 +26,42 @@ class FreshCohortSeeder extends Seeder
             return;
         }
 
-        $students = [
-            ['alumno@example.com', 'Alumno', 'Alumno', '2026001'],
-            ['student.fresh.01@example.com', 'Sofía', 'Inicio', '2026002'],
-            ['student.fresh.02@example.com', 'Mateo', 'Inicio', '2026003'],
-            ['student.fresh.03@example.com', 'Valentina', 'Inicio', '2026004'],
-            ['student.fresh.04@example.com', 'Santiago', 'Inicio', '2026005'],
-        ];
+        $careerCodes = is_array($scenario['careers'] ?? null) && $scenario['careers'] !== []
+            ? array_values($scenario['careers'])
+            : ['TIC'];
+        $count = max(0, (int) ($scenario['student_count'] ?? 5));
+        $term = max(1, (int) ($scenario['term'] ?? 1));
+        $includeDefaultAccount = (bool) ($scenario['include_default_account'] ?? true);
 
-        foreach ($students as [$email, $firstName, $lastName, $number]) {
-            $this->createRegisteredStudent(
-                $email,
-                $firstName,
-                $lastName,
-                $entry,
-                currentTerm: 1,
-                studentNumber: $number,
-            );
+        $careerIds = $this->careerIdsByCodes($careerCodes);
+
+        foreach ($careerIds as $careerCode => $careerId) {
+            $created = 0;
+
+            if ($includeDefaultAccount && $careerCode === 'TIC' && $count > 0) {
+                $this->createFixedRegisteredStudent(
+                    'alumno@example.com',
+                    'Alumno',
+                    'Alumno',
+                    $entry,
+                    $careerId,
+                    currentTerm: $term,
+                    studentNumber: '2026001',
+                );
+                $created++;
+            }
+
+            for ($i = 1; $created < $count; $i++, $created++) {
+                $this->createDemoRegisteredStudent(
+                    'fresh',
+                    $careerCode,
+                    $careerId,
+                    $entry,
+                    $i,
+                    currentTerm: $term,
+                    scenarioOffset: 100,
+                );
+            }
         }
     }
 }

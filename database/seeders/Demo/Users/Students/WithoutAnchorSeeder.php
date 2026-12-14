@@ -12,16 +12,22 @@ class WithoutAnchorSeeder extends Seeder
 {
     use CreatesRegisteredStudents;
 
-    public function run(): void
+    /**
+     * @param  array<string, mixed>  $scenario
+     */
+    public function run(array $scenario = []): void
     {
-        $students = [
-            ['student.no-anchor.01@example.com', 'Nora', 'SinAncla'],
-            ['student.no-anchor.02@example.com', 'Oscar', 'SinAncla'],
-            ['student.no-anchor.03@example.com', 'Patricia', 'SinAncla'],
-        ];
+        $careerCodes = is_array($scenario['careers'] ?? null) && $scenario['careers'] !== []
+            ? array_values($scenario['careers'])
+            : ['TIC'];
+        $count = max(0, (int) ($scenario['student_count'] ?? 3));
 
-        foreach ($students as [$email, $firstName, $lastName]) {
-            $this->createUnanchoredStudent($email, $firstName, $lastName);
+        $careerIds = $this->careerIdsByCodes($careerCodes);
+
+        foreach ($careerIds as $careerCode => $careerId) {
+            for ($i = 1; $i <= $count; $i++) {
+                $this->createDemoUnanchoredStudent('no-anchor', $careerCode, $careerId, $i);
+            }
         }
     }
 }

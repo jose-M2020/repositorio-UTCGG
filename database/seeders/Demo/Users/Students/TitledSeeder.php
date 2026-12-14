@@ -13,10 +13,15 @@ class TitledSeeder extends Seeder
 {
     use CreatesRegisteredStudents;
 
-    public function run(): void
+    /**
+     * @param  array<string, mixed>  $scenario
+     */
+    public function run(array $scenario = []): void
     {
-        $entry = $this->periodByCode('2024-1') ?? $this->currentOrLatestPeriod();
-        $period = $this->periodByCode('2026-1') ?? $this->currentOrLatestPeriod() ?? $entry;
+        $entryCode = is_string($scenario['entry_period'] ?? null) ? $scenario['entry_period'] : '2024-1';
+        $entry = $this->periodByCode($entryCode) ?? $this->currentOrLatestPeriod();
+        $periodCode = is_string($scenario['status_period'] ?? null) ? $scenario['status_period'] : '2026-1';
+        $period = $this->periodByCode($periodCode) ?? $this->currentOrLatestPeriod() ?? $entry;
 
         if ($entry === null || $period === null) {
             $this->command?->warn('TitledSeeder skipped: no academic periods.');
@@ -24,27 +29,36 @@ class TitledSeeder extends Seeder
             return;
         }
 
-        $profile = $this->createRegisteredStudent(
-            'student.titled.01@example.com',
-            'Jorge',
-            'Titulado',
-            $entry,
-            currentTerm: 6,
-            studentNumber: '2024401',
-        );
+        $careerCodes = is_array($scenario['careers'] ?? null) && $scenario['careers'] !== []
+            ? array_values($scenario['careers'])
+            : ['TIC'];
+        $count = max(0, (int) ($scenario['student_count'] ?? 1));
+        $term = max(1, (int) ($scenario['term'] ?? 6));
 
-        if ($profile === null) {
-            return;
+        $careerIds = $this->careerIdsByCodes($careerCodes);
+
+        foreach ($careerIds as $careerCode => $careerId) {
+            for ($i = 1; $i <= $count; $i++) {
+                $profile = $this->createDemoRegisteredStudent(
+                    'titled',
+                    $careerCode,
+                    $careerId,
+                    $entry,
+                    $i,
+                    currentTerm: $term,
+                    scenarioOffset: 700,
+                );
+
+                if ($profile === null || $profile->academic_status === AcademicStatus::Titled) {
+                    continue;
+                }
+
+                if ($profile->academic_status !== AcademicStatus::Graduated) {
+                    $profile = $this->lifecycle()->graduateStage($profile, $period);
+                }
+
+                $this->lifecycle()->titleStage($profile, $period);
+            }
         }
-
-        if ($profile->academic_status === AcademicStatus::Titled) {
-            return;
-        }
-
-        if ($profile->academic_status !== AcademicStatus::Graduated) {
-            $profile = $this->lifecycle()->graduateStage($profile, $period);
-        }
-
-        $this->lifecycle()->titleStage($profile, $period);
     }
 }

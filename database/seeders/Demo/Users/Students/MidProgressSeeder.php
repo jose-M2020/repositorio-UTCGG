@@ -6,15 +6,19 @@ use Database\Seeders\Concerns\CreatesRegisteredStudents;
 use Illuminate\Database\Seeder;
 
 /**
- * Active students mid-plan (term 3–4) with anchor.
+ * Active students mid-plan with anchor.
  */
 class MidProgressSeeder extends Seeder
 {
     use CreatesRegisteredStudents;
 
-    public function run(): void
+    /**
+     * @param  array<string, mixed>  $scenario
+     */
+    public function run(array $scenario = []): void
     {
-        $entry = $this->periodByCode('2025-1')
+        $entryCode = is_string($scenario['entry_period'] ?? null) ? $scenario['entry_period'] : '2025-1';
+        $entry = $this->periodByCode($entryCode)
             ?? $this->periodByCode('2024-3')
             ?? $this->currentOrLatestPeriod();
 
@@ -24,21 +28,30 @@ class MidProgressSeeder extends Seeder
             return;
         }
 
-        $students = [
-            ['student.mid.01@example.com', 'Camila', 'Curso', 3, '2025001'],
-            ['student.mid.02@example.com', 'Diego', 'Curso', 4, '2025002'],
-            ['student.mid.03@example.com', 'Renata', 'Curso', 4, '2025003'],
-        ];
+        $careerCodes = is_array($scenario['careers'] ?? null) && $scenario['careers'] !== []
+            ? array_values($scenario['careers'])
+            : ['TIC'];
+        $count = max(0, (int) ($scenario['student_count'] ?? 3));
+        $terms = is_array($scenario['terms'] ?? null) && $scenario['terms'] !== []
+            ? array_values(array_map('intval', $scenario['terms']))
+            : [3, 4];
 
-        foreach ($students as [$email, $firstName, $lastName, $term, $number]) {
-            $this->createRegisteredStudent(
-                $email,
-                $firstName,
-                $lastName,
-                $entry,
-                currentTerm: $term,
-                studentNumber: $number,
-            );
+        $careerIds = $this->careerIdsByCodes($careerCodes);
+
+        foreach ($careerIds as $careerCode => $careerId) {
+            for ($i = 1; $i <= $count; $i++) {
+                $term = max(1, $terms[($i - 1) % count($terms)]);
+
+                $this->createDemoRegisteredStudent(
+                    'mid',
+                    $careerCode,
+                    $careerId,
+                    $entry,
+                    $i,
+                    currentTerm: $term,
+                    scenarioOffset: 200,
+                );
+            }
         }
     }
 }

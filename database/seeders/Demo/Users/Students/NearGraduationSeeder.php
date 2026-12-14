@@ -12,9 +12,13 @@ class NearGraduationSeeder extends Seeder
 {
     use CreatesRegisteredStudents;
 
-    public function run(): void
+    /**
+     * @param  array<string, mixed>  $scenario
+     */
+    public function run(array $scenario = []): void
     {
-        $entry = $this->periodByCode('2024-3')
+        $entryCode = is_string($scenario['entry_period'] ?? null) ? $scenario['entry_period'] : '2024-3';
+        $entry = $this->periodByCode($entryCode)
             ?? $this->periodByCode('2025-1')
             ?? $this->currentOrLatestPeriod();
 
@@ -24,20 +28,26 @@ class NearGraduationSeeder extends Seeder
             return;
         }
 
-        $students = [
-            ['student.boundary.01@example.com', 'Lucía', 'Limite', '2024001'],
-            ['student.boundary.02@example.com', 'Emiliano', 'Limite', '2024002'],
-        ];
+        $careerCodes = is_array($scenario['careers'] ?? null) && $scenario['careers'] !== []
+            ? array_values($scenario['careers'])
+            : ['TIC'];
+        $count = max(0, (int) ($scenario['student_count'] ?? 2));
+        $term = max(1, (int) ($scenario['term'] ?? 6));
 
-        foreach ($students as [$email, $firstName, $lastName, $number]) {
-            $this->createRegisteredStudent(
-                $email,
-                $firstName,
-                $lastName,
-                $entry,
-                currentTerm: 6,
-                studentNumber: $number,
-            );
+        $careerIds = $this->careerIdsByCodes($careerCodes);
+
+        foreach ($careerIds as $careerCode => $careerId) {
+            for ($i = 1; $i <= $count; $i++) {
+                $this->createDemoRegisteredStudent(
+                    'boundary',
+                    $careerCode,
+                    $careerId,
+                    $entry,
+                    $i,
+                    currentTerm: $term,
+                    scenarioOffset: 300,
+                );
+            }
         }
     }
 }

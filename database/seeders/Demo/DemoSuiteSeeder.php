@@ -18,14 +18,37 @@ use Illuminate\Database\Seeder;
  */
 class DemoSuiteSeeder extends Seeder
 {
-    public function run(): void
+    /**
+     * @param  array{careers?: list<string>, scenarios?: list<array<string, mixed>>}  $profileConfig
+     */
+    public function run(array $profileConfig = []): void
     {
+        $careers = is_array($profileConfig['careers'] ?? null) && $profileConfig['careers'] !== []
+            ? array_values($profileConfig['careers'])
+            : ['TIC'];
+        $scenarios = is_array($profileConfig['scenarios'] ?? null)
+            ? array_values($profileConfig['scenarios'])
+            : [];
+
         $this->call([
             AcademicPeriodsSeeder::class,
-            DevelopmentCurriculumSeeder::class,
+        ]);
+
+        $this->callWith(DevelopmentCurriculumSeeder::class, [
+            'careerCodes' => $careers,
+        ]);
+
+        $this->call([
             StaffAccountsSeeder::class,
             TeachersPoolSeeder::class,
-            StudentsSuiteSeeder::class,
+        ]);
+
+        $this->callWith(StudentsSuiteSeeder::class, [
+            'scenarios' => $scenarios,
+            'defaultCareers' => $careers,
+        ]);
+
+        $this->call([
             ProjectPeriodDemoSeeder::class,
             RepositoriesDemoSeeder::class,
             AcademicAdvisorCapacitySeeder::class,

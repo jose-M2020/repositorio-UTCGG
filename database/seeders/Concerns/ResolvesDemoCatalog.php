@@ -14,9 +14,31 @@ trait ResolvesDemoCatalog
 {
     protected function ticCareerId(): ?int
     {
-        $id = Career::query()->where('code', 'TIC')->value('id');
+        return $this->careerIdByCode('TIC');
+    }
+
+    protected function careerIdByCode(string $code): ?int
+    {
+        $id = Career::query()->where('code', $code)->value('id');
 
         return $id !== null ? (int) $id : null;
+    }
+
+    /**
+     * @param  list<string>  $codes
+     * @return array<string, int> Map of career code => career id
+     */
+    protected function careerIdsByCodes(array $codes): array
+    {
+        if ($codes === []) {
+            return [];
+        }
+
+        return Career::query()
+            ->whereIn('code', $codes)
+            ->pluck('id', 'code')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
     }
 
     protected function periodByCode(string $code): ?AcademicPeriod
@@ -55,7 +77,13 @@ trait ResolvesDemoCatalog
         $user = User::query()->where('email', $email)->first();
 
         if ($user === null) {
-            $user = User::factory()->create(array_merge([
+            $factory = User::factory();
+
+            if ($role === UserRoles::STUDENT) {
+                $factory = $factory->student();
+            }
+
+            $user = $factory->create(array_merge([
                 'email' => $email,
                 'password' => Hash::make('password'),
                 'email_verified_at' => now(),
