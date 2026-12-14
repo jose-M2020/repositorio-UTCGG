@@ -7,7 +7,7 @@ Lista de lo **implementado a medias** o pendiente. Actualizar al cerrar ítems e
 | Ítem | Estado |
 |------|--------|
 | Backend search / attach / verify / merge / confirm | Hecho |
-| UI buscar / crear / cambio de afiliación en gestión de repo | Hecho (`RepositoryBusinessAdvisorSection`) |
+| UI buscar / crear / cambio de afiliación en gestión de repo | Hecho (`RepositoryBusinessAdvisorSection` + `useBusinessAdvisorPanel` / subcomponentes) |
 | UI “¿Es alguien de estos?” con DuplicateDetector | Hecho (persona + empresa al registrar) |
 | Bandeja de verificación + merge | Hecho (`panel/business-advisors/pending`) |
 | Fase C: drop columnas legacy persona/contacto en `repository_business_advisors` | Hecho (requiere `business-advisors:migrate-legacy` antes si hay filas sin FK) |
