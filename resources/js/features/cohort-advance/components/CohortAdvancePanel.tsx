@@ -1,26 +1,20 @@
 import { router, usePage } from '@inertiajs/react';
-import type { RowSelectionState } from '@tanstack/react-table';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { store as cohortAdvanceStore } from '@/routes/academic/cohort-advance';
-import type {
-  CohortAdvancePayload,
-  CohortApplyResult,
-  CohortPreviewResult,
-} from '../types/api';
+import { useCohortAdvanceStore } from '../store';
+import type { CohortApplyResult, CohortPreviewResult } from '../types/api';
 import type {
   CohortAdvanceCareerOption,
   CohortAdvanceEntryGenerationOption,
-  CohortAdvanceMode,
   CohortAdvancePeriodOption,
-  StageBoundaryDecision,
   WizardStep,
 } from '../types';
+import { buildCohortAdvancePayload } from '../utils/buildPayload';
 import { resolveScopeMinAnchorSequence } from '../utils/destinationHints';
-import {
-  buildDefaultRowSelection,
-  selectedEligibleCount,
-} from '../utils/reviewStats';
+import { selectedEligibleCount } from '../utils/reviewStats';
 import { isRowSelectable } from '../utils/actionLabels';
+import { readStepFromUrl, writeStepToUrl } from '../utils/wizardUrl';
 import { ResultSummary } from './ResultSummary';
 import { StepConfigure } from './StepConfigure';
 import { StepConfirm } from './StepConfirm';
@@ -44,24 +38,6 @@ type FlashProps = {
   };
 };
 
-const readStepFromUrl = (): WizardStep => {
-  const raw = new URL(window.location.href).searchParams.get('step');
-  if (raw === '2' || raw === '3') {
-    return Number(raw) as WizardStep;
-  }
-  return 1;
-};
-
-const writeStepToUrl = (step: WizardStep | null) => {
-  const url = new URL(window.location.href);
-  if (step === null) {
-    url.searchParams.delete('step');
-  } else {
-    url.searchParams.set('step', String(step));
-  }
-  window.history.pushState({}, '', url);
-};
-
 export const CohortAdvancePanel = ({
   academicPeriods,
   careers,
@@ -72,30 +48,43 @@ export const CohortAdvancePanel = ({
   const { flash } = usePage().props as FlashProps;
   const headingRef = useRef<HTMLDivElement>(null);
 
-  const [step, setStep] = useState<WizardStep>(1);
-  const [showResult, setShowResult] = useState(false);
-  const [mode, setMode] = useState<CohortAdvanceMode>('advance');
-  const [selectedCareers, setSelectedCareers] = useState<
-    CohortAdvanceCareerOption[]
-  >(() =>
-    careers.filter((career) => initialCareerIds.includes(career.id)),
+  const {
+    step,
+    showResult,
+    mode,
+    selectedCareers,
+    selectedEntryGenerations,
+    preview,
+    result,
+    requestError,
+    rowSelection,
+    hydrateScope,
+    goToStep,
+    setPreviewFromResponse,
+    setApplyResult,
+    setProcessing,
+    setRequestError,
+    resetWizard,
+  } = useCohortAdvanceStore(
+    useShallow((state) => ({
+      step: state.step,
+      showResult: state.showResult,
+      mode: state.mode,
+      selectedCareers: state.selectedCareers,
+      selectedEntryGenerations: state.selectedEntryGenerations,
+      preview: state.preview,
+      result: state.result,
+      requestError: state.requestError,
+      rowSelection: state.rowSelection,
+      hydrateScope: state.hydrateScope,
+      goToStep: state.goToStep,
+      setPreviewFromResponse: state.setPreviewFromResponse,
+      setApplyResult: state.setApplyResult,
+      setProcessing: state.setProcessing,
+      setRequestError: state.setRequestError,
+      resetWizard: state.resetWizard,
+    })),
   );
-  const [selectedEntryGenerations, setSelectedEntryGenerations] = useState<
-    CohortAdvanceEntryGenerationOption[]
-  >(() =>
-    entryGenerations.filter((entry) =>
-      initialEntryPeriodIds.includes(entry.id),
-    ),
-  );
-  const [preview, setPreview] = useState<CohortPreviewResult | null>(null);
-  const [result, setResult] = useState<CohortApplyResult | null>(null);
-  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
-  const [boundaryDecisions, setBoundaryDecisions] = useState<
-    Record<number, StageBoundaryDecision>
-  >({});
-  const [processing, setProcessing] = useState(false);
-  const [configChangedNotice, setConfigChangedNotice] = useState(false);
-  const [requestError, setRequestError] = useState<string | null>(null);
 
   const selectedCareerIds = selectedCareers.map((career) => career.id);
   const visibleEntryGenerations =
@@ -123,117 +112,49 @@ export const CohortAdvancePanel = ({
           (period) => period.sequence === scopeMinAnchorSequence,
         )
       : undefined;
-  const destinationId = destination ? String(destination.id) : '';
+  const destinationId = destination?.id;
 
   useEffect(() => {
+    hydrateScope({
+      careers,
+      entryGenerations,
+      initialCareerIds,
+      initialEntryPeriodIds,
+    });
+
     const initial = readStepFromUrl();
     if (initial !== 1) {
       writeStepToUrl(1);
     }
+
+    return () => {
+      useCohortAdvanceStore.getState().resetWizard();
+    };
+    // Hydrate once from page props on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional mount-only seed
   }, []);
 
   useEffect(() => {
     const handlePopState = () => {
       const nextStep = readStepFromUrl();
-      if ((nextStep === 2 || nextStep === 3) && !preview) {
+      const currentPreview = useCohortAdvanceStore.getState().preview;
+      if ((nextStep === 2 || nextStep === 3) && !currentPreview) {
         writeStepToUrl(1);
-        setStep(1);
-        setShowResult(false);
+        goToStep(1);
         return;
       }
-      setShowResult(false);
-      setStep(nextStep);
+      useCohortAdvanceStore.setState({ showResult: false, step: nextStep });
     };
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [preview]);
+  }, [goToStep]);
 
   useEffect(() => {
     headingRef.current
       ?.querySelector<HTMLElement>('h2')
       ?.focus({ preventScroll: true });
   }, [step, showResult]);
-
-  const goToStep = (next: WizardStep) => {
-    setShowResult(false);
-    setStep(next);
-    writeStepToUrl(next);
-  };
-
-  const discardPreview = (showNotice = false) => {
-    setPreview(null);
-    setResult(null);
-    setRowSelection({});
-    setBoundaryDecisions({});
-    setShowResult(false);
-    setConfigChangedNotice(showNotice);
-    if (step !== 1) {
-      goToStep(1);
-    }
-  };
-
-  const handleModeChange = (value: CohortAdvanceMode) => {
-    setMode(value);
-    if (preview) {
-      discardPreview(true);
-    }
-  };
-
-  const handleCareersChange = (value: CohortAdvanceCareerOption[]) => {
-    setSelectedCareers(value);
-    const careerIds = value.map((career) => career.id);
-    if (careerIds.length > 0) {
-      setSelectedEntryGenerations((current) =>
-        current.filter((entry) =>
-          entry.career_ids.some((careerId) => careerIds.includes(careerId)),
-        ),
-      );
-    }
-    if (preview) {
-      discardPreview(true);
-    }
-  };
-
-  const handleEntryGenerationsChange = (
-    value: CohortAdvanceEntryGenerationOption[],
-  ) => {
-    setSelectedEntryGenerations(value);
-    if (preview) {
-      discardPreview(true);
-    }
-  };
-
-  const buildPayload = (previewFlag: boolean): CohortAdvancePayload => {
-    const excludedStudentIds =
-      preview && !previewFlag
-        ? preview.rows
-            .filter((row) => isRowSelectable(row))
-            .filter((row) => !rowSelection[String(row.student_profile_id)])
-            .map((row) => row.student_profile_id)
-        : [];
-
-    const decisions: Record<string, StageBoundaryDecision> = {};
-    if (!previewFlag) {
-      for (const [studentId, decision] of Object.entries(boundaryDecisions)) {
-        if (rowSelection[String(studentId)]) {
-          decisions[studentId] = decision;
-        }
-      }
-    }
-
-    return {
-      destination_academic_period_id: Number(destinationId),
-      mode,
-      career_ids: selectedCareers.map((career) => career.id),
-      entry_academic_period_ids: selectedEntryGenerations.map(
-        (entry) => entry.id,
-      ),
-      preview: previewFlag ? 1 : 0,
-      excluded_student_ids: excludedStudentIds,
-      stage_boundary_decisions: decisions,
-    };
-  };
 
   const handleReview = () => {
     if (!destinationId) {
@@ -243,27 +164,29 @@ export const CohortAdvancePanel = ({
     setProcessing(true);
     setRequestError(null);
 
-    router.post(cohortAdvanceStore.url(), buildPayload(true), {
-      preserveScroll: true,
-      onSuccess: (page) => {
-        const nextFlash = (page.props as FlashProps).flash;
-        const nextPreview = nextFlash?.cohortPreview ?? null;
-        if (!nextPreview) {
-          setRequestError('No se recibió la vista previa. Inténtalo de nuevo.');
-          return;
-        }
+    router.post(
+      cohortAdvanceStore.url(),
+      buildCohortAdvancePayload(destinationId, true),
+      {
+        preserveScroll: true,
+        onSuccess: (page) => {
+          const nextFlash = (page.props as FlashProps).flash;
+          const nextPreview = nextFlash?.cohortPreview ?? null;
+          if (!nextPreview) {
+            setRequestError(
+              'No se recibió la vista previa. Inténtalo de nuevo.',
+            );
+            return;
+          }
 
-        setPreview(nextPreview);
-        setRowSelection(buildDefaultRowSelection(nextPreview.rows));
-        setBoundaryDecisions({});
-        setConfigChangedNotice(false);
-        goToStep(2);
+          setPreviewFromResponse(nextPreview);
+        },
+        onError: () => {
+          setRequestError('No se pudo calcular la vista previa.');
+        },
+        onFinish: () => setProcessing(false),
       },
-      onError: () => {
-        setRequestError('No se pudo calcular la vista previa.');
-      },
-      onFinish: () => setProcessing(false),
-    });
+    );
   };
 
   const handleApply = () => {
@@ -274,57 +197,27 @@ export const CohortAdvancePanel = ({
     setProcessing(true);
     setRequestError(null);
 
-    router.post(cohortAdvanceStore.url(), buildPayload(false), {
-      preserveScroll: true,
-      onSuccess: (page) => {
-        const nextFlash = (page.props as FlashProps).flash;
-        const nextResult = nextFlash?.cohortResult ?? null;
-        if (!nextResult) {
-          setRequestError('No se recibió el resultado del avance.');
-          return;
-        }
+    router.post(
+      cohortAdvanceStore.url(),
+      buildCohortAdvancePayload(destinationId, false),
+      {
+        preserveScroll: true,
+        onSuccess: (page) => {
+          const nextFlash = (page.props as FlashProps).flash;
+          const nextResult = nextFlash?.cohortResult ?? null;
+          if (!nextResult) {
+            setRequestError('No se recibió el resultado del avance.');
+            return;
+          }
 
-        setResult(nextResult);
-        setShowResult(true);
-        writeStepToUrl(null);
+          setApplyResult(nextResult);
+        },
+        onError: () => {
+          setRequestError('No se pudo aplicar el avance.');
+        },
+        onFinish: () => setProcessing(false),
       },
-      onError: () => {
-        setRequestError('No se pudo aplicar el avance.');
-      },
-      onFinish: () => setProcessing(false),
-    });
-  };
-
-  const handleBoundaryDecisionChange = (
-    studentProfileId: number,
-    decision: StageBoundaryDecision | null,
-  ) => {
-    setBoundaryDecisions((previous) => {
-      const next = { ...previous };
-      if (decision === null) {
-        delete next[studentProfileId];
-      } else {
-        next[studentProfileId] = decision;
-      }
-      return next;
-    });
-
-    if (decision) {
-      setRowSelection((previous) => ({
-        ...previous,
-        [String(studentProfileId)]: true as const,
-      }));
-    }
-  };
-
-  const handleReset = () => {
-    setMode('advance');
-    setSelectedCareers([]);
-    setSelectedEntryGenerations([]);
-    discardPreview(false);
-    setConfigChangedNotice(false);
-    setRequestError(null);
-    goToStep(1);
+    );
   };
 
   const applyCount = preview
@@ -366,7 +259,7 @@ export const CohortAdvancePanel = ({
       ) : null}
 
       {showResult && result ? (
-        <ResultSummary result={result} onReset={handleReset} />
+        <ResultSummary result={result} onReset={resetWizard} />
       ) : null}
 
       {!showResult && step === 1 ? (
@@ -376,44 +269,22 @@ export const CohortAdvancePanel = ({
           destination={destination}
           laggingPeriod={laggingPeriod}
           hasAnchoredStudents={scopeMinAnchorSequence !== null}
-          mode={mode}
-          selectedCareers={selectedCareers}
-          selectedEntryGenerations={selectedEntryGenerations}
-          processing={processing}
-          configChangedNotice={configChangedNotice}
-          onModeChange={handleModeChange}
-          onCareersChange={handleCareersChange}
-          onEntryGenerationsChange={handleEntryGenerationsChange}
           onReview={handleReview}
         />
       ) : null}
 
       {!showResult && step === 2 && preview ? (
         <StepReview
-          preview={preview}
           careers={careers}
           destinationPeriodCode={destination?.name ?? ''}
-          rowSelection={rowSelection}
-          boundaryDecisions={boundaryDecisions}
-          onRowSelectionChange={setRowSelection}
-          onBoundaryDecisionChange={handleBoundaryDecisionChange}
-          onBack={() => goToStep(1)}
-          onContinue={() => goToStep(3)}
         />
       ) : null}
 
       {!showResult && step === 3 && preview && destination ? (
         <StepConfirm
           destination={destination}
-          mode={mode}
-          selectedCareers={selectedCareers}
           careers={careers}
-          selectedEntryGenerations={selectedEntryGenerations}
           entryGenerations={entryGenerations}
-          applyCount={applyCount}
-          excludedCount={excludedCount}
-          processing={processing}
-          onBack={() => goToStep(2)}
           onApply={handleApply}
         />
       ) : null}

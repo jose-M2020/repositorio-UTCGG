@@ -1,10 +1,8 @@
-import type { OnChangeFn, RowSelectionState } from '@tanstack/react-table';
+import { useShallow } from 'zustand/react/shallow';
 import { DataTable } from '@/shared/components/dataTable';
 import { createPreviewRowsColumns } from '../columns/previewRows';
-import type {
-  CohortAdvanceCareerOption,
-  StageBoundaryDecision,
-} from '../types';
+import { useCohortAdvanceStore } from '../store';
+import type { CohortAdvanceCareerOption } from '../types';
 import type { CohortPreviewRow } from '../types/api';
 import { getRowStatus } from '../utils/actionLabels';
 
@@ -12,29 +10,21 @@ type StudentReviewTableProps = {
   rows: CohortPreviewRow[];
   careers: CohortAdvanceCareerOption[];
   loading?: boolean;
-  rowSelection: RowSelectionState;
-  boundaryDecisions: Record<number, StageBoundaryDecision>;
-  onRowSelectionChange: OnChangeFn<RowSelectionState>;
-  onBoundaryDecisionChange: (
-    studentProfileId: number,
-    decision: StageBoundaryDecision | null,
-  ) => void;
 };
 
 export const StudentReviewTable = ({
   rows,
   careers,
   loading = false,
-  rowSelection,
-  boundaryDecisions,
-  onRowSelectionChange,
-  onBoundaryDecisionChange,
 }: StudentReviewTableProps) => {
-  const columns = createPreviewRowsColumns({
-    careers,
-    boundaryDecisions,
-    onBoundaryDecisionChange,
-  });
+  const { rowSelection, setRowSelection } = useCohortAdvanceStore(
+    useShallow((state) => ({
+      rowSelection: state.rowSelection,
+      setRowSelection: state.setRowSelection,
+    })),
+  );
+
+  const columns = createPreviewRowsColumns({ careers });
 
   return (
     <DataTable<CohortPreviewRow>
@@ -49,7 +39,7 @@ export const StudentReviewTable = ({
           return status === 'will_update' || status === 'needs_decision';
         },
         state: { rowSelection },
-        onRowSelectionChange,
+        onRowSelectionChange: setRowSelection,
       }}
     />
   );

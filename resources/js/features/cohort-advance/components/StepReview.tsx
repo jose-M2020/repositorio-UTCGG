@@ -1,13 +1,12 @@
-import type { OnChangeFn, RowSelectionState } from '@tanstack/react-table';
+import type { RowSelectionState } from '@tanstack/react-table';
 import { Link } from '@inertiajs/react';
+import { useShallow } from 'zustand/react/shallow';
 import { Alert, AlertDescription, AlertTitle } from '@/shared/components/ui/alert';
 import { Button } from '@/shared/components/ui/button';
 import { AlertTriangle, Info } from 'lucide-react';
-import type { CohortPreviewResult, CohortPreviewRow } from '../types/api';
-import type {
-  CohortAdvanceCareerOption,
-  StageBoundaryDecision,
-} from '../types';
+import { useCohortAdvanceStore } from '../store';
+import type { CohortPreviewRow } from '../types/api';
+import type { CohortAdvanceCareerOption } from '../types';
 import { getRowStatus } from '../utils/actionLabels';
 import { downloadExcludedStudentsCsv } from '../utils/exportExcludedCsv';
 import {
@@ -19,33 +18,33 @@ import { StudentReviewList } from './StudentReviewList';
 import { StudentReviewTable } from './StudentReviewTable';
 
 type StepReviewProps = {
-  preview: CohortPreviewResult;
   careers: CohortAdvanceCareerOption[];
   destinationPeriodCode: string;
-  rowSelection: RowSelectionState;
-  boundaryDecisions: Record<number, StageBoundaryDecision>;
-  onRowSelectionChange: OnChangeFn<RowSelectionState>;
-  onBoundaryDecisionChange: (
-    studentProfileId: number,
-    decision: StageBoundaryDecision | null,
-  ) => void;
-  onBack: () => void;
-  onContinue: () => void;
 };
 
 export const StepReview = ({
-  preview,
   careers,
   destinationPeriodCode,
-  rowSelection,
-  boundaryDecisions,
-  onRowSelectionChange,
-  onBoundaryDecisionChange,
-  onBack,
-  onContinue,
 }: StepReviewProps) => {
-  const rows = preview.rows;
+  const {
+    preview,
+    rowSelection,
+    boundaryDecisions,
+    goToStep,
+  } = useCohortAdvanceStore(
+    useShallow((state) => ({
+      preview: state.preview,
+      rowSelection: state.rowSelection,
+      boundaryDecisions: state.boundaryDecisions,
+      goToStep: state.goToStep,
+    })),
+  );
 
+  if (!preview) {
+    return null;
+  }
+
+  const rows = preview.rows;
   const selectedCount = selectedEligibleCount(rows, rowSelection);
   const totalEligible = eligibleCount(rows);
 
@@ -157,22 +156,9 @@ export const StepReview = ({
       ) : (
         <>
           <div className="hidden overflow-hidden rounded-xl border border-border bg-card shadow-sm md:block">
-            <StudentReviewTable
-              rows={rows}
-              careers={careers}
-              rowSelection={rowSelection}
-              boundaryDecisions={boundaryDecisions}
-              onRowSelectionChange={onRowSelectionChange}
-              onBoundaryDecisionChange={onBoundaryDecisionChange}
-            />
+            <StudentReviewTable rows={rows} careers={careers} />
           </div>
-          <StudentReviewList
-            rows={rows}
-            rowSelection={rowSelection}
-            boundaryDecisions={boundaryDecisions}
-            onRowSelectionChange={onRowSelectionChange}
-            onBoundaryDecisionChange={onBoundaryDecisionChange}
-          />
+          <StudentReviewList rows={rows} />
         </>
       )}
 
@@ -193,7 +179,7 @@ export const StepReview = ({
           variant="outline"
           size="lg"
           className="h-10"
-          onClick={onBack}
+          onClick={() => goToStep(1)}
         >
           ← Atrás
         </Button>
@@ -202,7 +188,7 @@ export const StepReview = ({
           size="lg"
           className="h-10"
           disabled={!canContinue}
-          onClick={onContinue}
+          onClick={() => goToStep(3)}
         >
           Continuar →
         </Button>

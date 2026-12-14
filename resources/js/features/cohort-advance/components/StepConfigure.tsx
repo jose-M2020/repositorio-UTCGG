@@ -1,4 +1,5 @@
 import { ArrowRight, ChevronDown } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { ChoiceCardField, ComboboxField } from '@/shared/components/form';
 import { Button } from '@/shared/components/ui/button';
 import {
@@ -6,6 +7,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/shared/components/ui/collapsible';
+import { useCohortAdvanceStore } from '../store';
 import type {
   CohortAdvanceCareerOption,
   CohortAdvanceEntryGenerationOption,
@@ -22,16 +24,6 @@ type StepConfigureProps = {
   destination: CohortAdvancePeriodOption | undefined;
   laggingPeriod: CohortAdvancePeriodOption | undefined;
   hasAnchoredStudents: boolean;
-  mode: CohortAdvanceMode;
-  selectedCareers: CohortAdvanceCareerOption[];
-  selectedEntryGenerations: CohortAdvanceEntryGenerationOption[];
-  processing: boolean;
-  configChangedNotice: boolean;
-  onModeChange: (value: CohortAdvanceMode) => void;
-  onCareersChange: (value: CohortAdvanceCareerOption[]) => void;
-  onEntryGenerationsChange: (
-    value: CohortAdvanceEntryGenerationOption[],
-  ) => void;
   onReview: () => void;
 };
 
@@ -58,20 +50,36 @@ export const StepConfigure = ({
   destination,
   laggingPeriod,
   hasAnchoredStudents,
-  mode,
-  selectedCareers,
-  selectedEntryGenerations,
-  processing,
-  configChangedNotice,
-  onModeChange,
-  onCareersChange,
-  onEntryGenerationsChange,
   onReview,
 }: StepConfigureProps) => {
+  const {
+    mode,
+    selectedCareers,
+    selectedEntryGenerations,
+    processing,
+    configChangedNotice,
+    setMode,
+    setSelectedCareers,
+    setSelectedEntryGenerations,
+  } = useCohortAdvanceStore(
+    useShallow((state) => ({
+      mode: state.mode,
+      selectedCareers: state.selectedCareers,
+      selectedEntryGenerations: state.selectedEntryGenerations,
+      processing: state.processing,
+      configChangedNotice: state.configChangedNotice,
+      setMode: state.setMode,
+      setSelectedCareers: state.setSelectedCareers,
+      setSelectedEntryGenerations: state.setSelectedEntryGenerations,
+    })),
+  );
+
   const selectedMode = MODE_OPTIONS.find((option) => option.value === mode);
 
-  const careerLabel = (career: CohortAdvanceCareerOption) => `${career.code} — ${career.name}`;
-  const entryLabel = (entry: CohortAdvanceEntryGenerationOption) => entry.generation ?? `${entry.code} · ${entry.name}`;
+  const careerLabel = (career: CohortAdvanceCareerOption) =>
+    `${career.code} — ${career.name}`;
+  const entryLabel = (entry: CohortAdvanceEntryGenerationOption) =>
+    entry.generation ?? `${entry.code} · ${entry.name}`;
 
   const canReview = Boolean(destination) && hasAnchoredStudents && !processing;
 
@@ -128,7 +136,7 @@ export const StepConfigure = ({
                   hint="Vacío = todas las permitidas"
                   items={careers}
                   value={selectedCareers}
-                  onValueChange={onCareersChange}
+                  onValueChange={setSelectedCareers}
                   itemToStringLabel={careerLabel}
                   itemToChipLabel={(career) => career.code}
                   getItemKey={(career) => career.id}
@@ -155,7 +163,7 @@ export const StepConfigure = ({
                   hint="Vacío = todas. El filtro usa el periodo de ingreso; la generación es solo etiqueta."
                   items={visibleEntryGenerations}
                   value={selectedEntryGenerations}
-                  onValueChange={onEntryGenerationsChange}
+                  onValueChange={setSelectedEntryGenerations}
                   itemToStringLabel={entryLabel}
                   itemToChipLabel={(entry) => entry.generation ?? entry.code}
                   getItemKey={(entry) => entry.id}
@@ -190,7 +198,7 @@ export const StepConfigure = ({
               name="advance_mode"
               legend="Qué ocurrió con la cohorte"
               value={mode}
-              onValueChange={onModeChange}
+              onValueChange={setMode}
               options={MODE_OPTIONS.map((option) => ({
                 value: option.value,
                 label: option.label,

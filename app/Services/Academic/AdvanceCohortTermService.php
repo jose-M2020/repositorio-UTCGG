@@ -270,6 +270,8 @@ final class AdvanceCohortTermService
             $rows[] = $row;
         }
 
+        // Return the full sorted list (no SQL LIMIT): row rank depends on PHP-computed
+        // actions, and typical scopes stay small enough (~hundreds per run).
         return [
             'preview' => $preview,
             'processed' => $processed,
@@ -281,8 +283,7 @@ final class AdvanceCohortTermService
     }
 
     /**
-     * Order by status, then by name.
-     * Kept server-side so future pagination stays correct.
+     * Order by status (needs_decision → will_update → skipped), then by name.
      *
      * @param  list<array<string, mixed>>  $rows
      * @return list<array<string, mixed>>

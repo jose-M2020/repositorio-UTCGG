@@ -71,7 +71,7 @@ Dos pantallas bajo **Avance de cohorte**:
   - Pestaña **Por archivo (CSV)** — importación (`terms.import`), en `/academic/cohort-advance/run?tab=import`.
 - Copy de UI en lenguaje de negocio; “ancla” queda para docs/código.
 - Layout del wizard: cabecera con modo, stepper en tarjeta, configurar en bloques 8/4 con resumen sticky (cards periodo actual → destino; `Alert` si el alcance está mezclado, nombrando carrera/generación) y CTA, revisar con tabla (filtro de estado en columna), confirmar con resumen + tarjeta de ejecución (checkbox de confirmación).
-- El paso Revisar usa la `DataTable` compartida (desktop, filtro de estado en columna) y lista de cards (mobile, search + select de estado) con la misma selección; alumnos sin ancla se muestran como aviso, no como KPI.
+- El paso Revisar usa la `DataTable` compartida (desktop, filtro de estado en columna) y lista de cards (mobile, search + select de estado) con la misma selección; el estado de sesión del wizard (paso, modo, alcance, preview, `rowSelection`, decisiones de etapa) vive en el store Zustand del feature (`store/` slices); helpers de URL/payload van en `utils/`; el panel orquesta Inertia y catálogos del servidor; alumnos sin ancla se muestran como aviso, no como KPI.
 - Datos locales de prueba (cohortes con/sin ancla, límite de etapa, etc.): [../technical/database-seeders.md](../technical/database-seeders.md).
 - `?step=1|2|3` sincroniza el wizard; sin preview vigente no se entra a pasos 2/3.
 

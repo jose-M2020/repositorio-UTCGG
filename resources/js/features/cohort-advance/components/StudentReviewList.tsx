@@ -1,6 +1,5 @@
-import type { OnChangeFn, RowSelectionState } from '@tanstack/react-table';
 import { useState } from 'react';
-import { SelectField } from '@/shared/components/form';
+import { useShallow } from 'zustand/react/shallow';
 import { Badge } from '@/shared/components/ui/badge';
 import { Checkbox } from '@/shared/components/ui/checkbox';
 import { Input } from '@/shared/components/ui/input';
@@ -11,8 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/components/ui/select';
-import { BOUNDARY_DECISION_ITEMS } from '../constants/boundaryDecisions';
-import type { CohortPreviewRowStatus, StageBoundaryDecision } from '../types';
+import { useCohortAdvanceStore } from '../store';
+import type { CohortPreviewRowStatus } from '../types';
 import type { CohortPreviewRow } from '../types/api';
 import {
   formatTermTransition,
@@ -23,16 +22,10 @@ import {
   STATUS_LABELS,
 } from '../utils/actionLabels';
 import { formatStageBoundaryLabel } from '../utils/stageLabels';
+import { BoundaryDecisionSelect } from './BoundaryDecisionSelect';
 
 type StudentReviewListProps = {
   rows: CohortPreviewRow[];
-  rowSelection: RowSelectionState;
-  boundaryDecisions: Record<number, StageBoundaryDecision>;
-  onRowSelectionChange: OnChangeFn<RowSelectionState>;
-  onBoundaryDecisionChange: (
-    studentProfileId: number,
-    decision: StageBoundaryDecision | null,
-  ) => void;
 };
 
 type StatusFilter = 'all' | CohortPreviewRowStatus;
@@ -47,15 +40,15 @@ const STATUS_FILTER_OPTIONS: Array<{
   { value: 'skipped', label: STATUS_LABELS.skipped },
 ];
 
-export const StudentReviewList = ({
-  rows,
-  rowSelection,
-  boundaryDecisions,
-  onRowSelectionChange,
-  onBoundaryDecisionChange,
-}: StudentReviewListProps) => {
+export const StudentReviewList = ({ rows }: StudentReviewListProps) => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const { rowSelection, setRowSelection } = useCohortAdvanceStore(
+    useShallow((state) => ({
+      rowSelection: state.rowSelection,
+      setRowSelection: state.setRowSelection,
+    })),
+  );
 
   const filtered = rows.filter((row) => {
     if (statusFilter !== 'all' && getRowStatus(row) !== statusFilter) {
@@ -79,8 +72,8 @@ export const StudentReviewList = ({
     }
 
     const id = String(row.student_profile_id);
-    onRowSelectionChange((previous) => {
-      const next: RowSelectionState = { ...previous };
+    setRowSelection((previous) => {
+      const next = { ...previous };
       if (checked) {
         next[id] = true;
       } else {
@@ -209,21 +202,11 @@ export const StudentReviewList = ({
                   </div>
 
                   {needsDecision ? (
-                    <SelectField
+                    <BoundaryDecisionSelect
                       id={`boundary-decision-mobile-${row.student_profile_id}`}
-                      label="Decisión de etapa"
-                      hideLabel
-                      options={BOUNDARY_DECISION_ITEMS}
-                      value={boundaryDecisions[row.student_profile_id] ?? null}
-                      onValueChange={(value) =>
-                        onBoundaryDecisionChange(
-                          row.student_profile_id,
-                          value as StageBoundaryDecision | null,
-                        )
-                      }
-                      placeholder="Elegir decisión"
+                      studentProfileId={row.student_profile_id}
+                      fullName={row.full_name}
                       triggerClassName="h-9"
-                      aria-label={`Decisión para ${row.full_name}`}
                     />
                   ) : null}
                 </div>

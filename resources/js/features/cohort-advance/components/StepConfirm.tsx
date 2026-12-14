@@ -1,43 +1,58 @@
 import { useState } from 'react';
 import { ArrowLeft, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { Button } from '@/shared/components/ui/button';
 import { Checkbox } from '@/shared/components/ui/checkbox';
+import { useCohortAdvanceStore } from '../store';
 import type {
   CohortAdvanceCareerOption,
   CohortAdvanceEntryGenerationOption,
-  CohortAdvanceMode,
   CohortAdvancePeriodOption,
 } from '../types';
-import { modeExampleLabel } from '../utils/actionLabels';
+import { modeExampleLabel, isRowSelectable } from '../utils/actionLabels';
+import { selectedEligibleCount } from '../utils/reviewStats';
 
 type StepConfirmProps = {
   destination: CohortAdvancePeriodOption;
-  mode: CohortAdvanceMode;
-  selectedCareers: CohortAdvanceCareerOption[];
   careers: CohortAdvanceCareerOption[];
-  selectedEntryGenerations: CohortAdvanceEntryGenerationOption[];
   entryGenerations: CohortAdvanceEntryGenerationOption[];
-  applyCount: number;
-  excludedCount: number;
-  processing: boolean;
-  onBack: () => void;
   onApply: () => void;
 };
 
 export const StepConfirm = ({
   destination,
-  mode,
-  selectedCareers,
   careers,
-  selectedEntryGenerations,
   entryGenerations,
-  applyCount,
-  excludedCount,
-  processing,
-  onBack,
   onApply,
 }: StepConfirmProps) => {
   const [confirmed, setConfirmed] = useState(false);
+  const {
+    mode,
+    selectedCareers,
+    selectedEntryGenerations,
+    preview,
+    processing,
+    rowSelection,
+    goToStep,
+  } = useCohortAdvanceStore(
+    useShallow((state) => ({
+      mode: state.mode,
+      selectedCareers: state.selectedCareers,
+      selectedEntryGenerations: state.selectedEntryGenerations,
+      preview: state.preview,
+      processing: state.processing,
+      rowSelection: state.rowSelection,
+      goToStep: state.goToStep,
+    })),
+  );
+
+  const rows = preview?.rows ?? [];
+  const applyCount = selectedEligibleCount(rows, rowSelection);
+  const excludedCount = rows.filter(
+    (row) =>
+      isRowSelectable(row) && !rowSelection[String(row.student_profile_id)],
+  ).length;
+
   const modeLabel =
     mode === 'advance' ? 'Pasaron al siguiente' : 'Siguen en el mismo';
 
@@ -218,7 +233,7 @@ export const StepConfirm = ({
                 variant="outline"
                 size="lg"
                 className="h-10 w-full gap-2"
-                onClick={onBack}
+                onClick={() => goToStep(2)}
                 disabled={processing}
               >
                 <ArrowLeft className="size-4" aria-hidden="true" />

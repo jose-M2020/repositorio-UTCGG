@@ -2,18 +2,14 @@ import {
   createDataTableColumnHelper,
   createSelectColumn,
 } from '@/shared/components/dataTable';
-import { SelectField } from '@/shared/components/form';
 import { Badge } from '@/shared/components/ui/badge';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/shared/components/ui/tooltip';
-import { BOUNDARY_DECISION_ITEMS } from '../constants/boundaryDecisions';
-import type {
-  CohortAdvanceCareerOption,
-  StageBoundaryDecision,
-} from '../types';
+import { BoundaryDecisionSelect } from '../components/BoundaryDecisionSelect';
+import type { CohortAdvanceCareerOption } from '../types';
 import type { CohortPreviewRow } from '../types/api';
 import {
   formatTermTransition,
@@ -28,21 +24,12 @@ const columnHelper = createDataTableColumnHelper<CohortPreviewRow>();
 
 type PreviewRowsColumnsOptions = {
   careers?: CohortAdvanceCareerOption[];
-  boundaryDecisions?: Record<number, StageBoundaryDecision>;
-  onBoundaryDecisionChange?: (
-    studentProfileId: number,
-    decision: StageBoundaryDecision | null,
-  ) => void;
 };
 
 export const createPreviewRowsColumns = (
   options: PreviewRowsColumnsOptions = {},
 ) => {
-  const {
-    careers = [],
-    boundaryDecisions = {},
-    onBoundaryDecisionChange,
-  } = options;
+  const { careers = [] } = options;
 
   const careerFilterItems = careers.map((career) => ({
     text: `${career.code} — ${career.name}`,
@@ -288,22 +275,12 @@ export const createPreviewRowsColumns = (
                 Elige si continúa al siguiente o cierra / egresa esta etapa.
               </TooltipContent>
             </Tooltip>
-            {needsDecision && onBoundaryDecisionChange ? (
-              <SelectField
+            {needsDecision ? (
+              <BoundaryDecisionSelect
                 id={`boundary-decision-${student_profile_id}`}
-                label="Decisión de etapa"
-                hideLabel
-                options={BOUNDARY_DECISION_ITEMS}
-                value={boundaryDecisions[student_profile_id] ?? null}
-                onValueChange={(value) =>
-                  onBoundaryDecisionChange(
-                    student_profile_id,
-                    value as StageBoundaryDecision | null,
-                  )
-                }
-                placeholder="Elegir decisión"
+                studentProfileId={student_profile_id}
+                fullName={full_name}
                 triggerClassName="h-8"
-                aria-label={`Decisión para ${full_name}`}
               />
             ) : null}
           </div>
