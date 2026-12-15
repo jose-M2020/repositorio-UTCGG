@@ -27,7 +27,7 @@ No cubre elegibilidad como asesor académico: ver [07-academic-advisors.md](07-a
 
 | ID | Regla |
 |----|-------|
-| USR-R1 | Los roles asignados deben ser compatibles con `user_type` (ver [02](02-roles-and-permissions.md)). |
+| USR-R1 | Los roles asignados deben ser compatibles con `user_type` vía `roles.user_type` (ver [02](02-roles-and-permissions.md)). |
 | USR-R2 | Carrera(s) obligatorias para `student`, `teacher` y `career_director`. |
 | USR-R3 | Sin `users.career.any`, el gestor solo opera usuarios de carreras que dirige. |
 | USR-R4 | Alta deja `password = null` y `status = pending_activation`; tras fijar contraseña pasa a `active`. |
@@ -45,7 +45,7 @@ No cubre elegibilidad como asesor académico: ver [07-academic-advisors.md](07-a
 | USR-R16 | Acciones de ciclo de vida (egreso de etapa, baja, reanudar) requieren `students.lifecycle` (carreras del gestor) o `students.lifecycle.any`. |
 | USR-R17 | Fuente de verdad del ingreso = `entry_academic_period_id`; `generation` es solo etiqueta de ciclo. |
 | USR-R18 | La posición académica viva es el ancla (`current_term` + `term_academic_period_id`). No se deduce el cuatrimestre actual a partir de generación + periodo escolar institucional. Alumnos de la misma generación pueden tener anclas distintas (p. ej. reprobados con `confirm` vs bloque con `advance`). |
-| USR-R19 | El índice de usuarios es una sola tabla con segmento por `user_type` (`all` / `academic` / `workforce` / `staff`). Columnas propias del perfil solo aparecen en su segmento: académico → `academic_status`, `generation`, `current_term` (sin columna Rol: solo aplica `student`); laboral → `can_be_advisor` + Rol (`teacher` / `career_director`); personal / todos → Rol cuando varía; `users.status` (cuenta) es distinto de `academic_status`. |
+| USR-R19 | El índice de usuarios es una sola tabla con segmento por `user_type` (`all` / `academic` / `workforce` / `staff`). Columnas propias del perfil solo aparecen en su segmento: académico → `academic_status`, `generation`, `current_term`; laboral → `can_be_advisor`. La columna Rol (listado) y el campo Rol (alta) se muestran solo si hay más de un rol compatible/asignable; si hay uno solo (p. ej. académico → `student`) se oculta y en el alta se envía oculto. `users.status` (cuenta) ≠ `academic_status`. |
 
 ## Ciclo de vida
 

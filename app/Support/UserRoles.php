@@ -2,9 +2,10 @@
 
 namespace App\Support;
 
+use App\Enums\UserType;
 use App\Models\Career;
+use App\Models\Role;
 use App\Models\User;
-use Spatie\Permission\Models\Role;
 
 final class UserRoles
 {
@@ -74,22 +75,89 @@ final class UserRoles
     }
 
     /**
-     * Roles that must be tied to a career.
+     * Academic / workforce roles need a career; staff does not.
+     */
+    public static function requiresCareer(string $role): bool
+    {
+        $type = self::userTypeForRole($role);
+
+        return $type === UserType::Academic || $type === UserType::Workforce;
+    }
+
+    /**
+     * Roles stored with this user_type (system + custom). Source of truth: roles.user_type.
      *
      * @return list<string>
      */
-    public static function rolesRequiringCareer(): array
+    public static function rolesForType(UserType $type): array
     {
-        return [
-            self::CAREER_DIRECTOR,
-            self::TEACHER,
-            self::STUDENT,
-        ];
+        return Role::query()
+            ->where('user_type', $type->value)
+            ->orderBy('name')
+            ->pluck('name')
+            ->map(fn ($name): string => (string) $name)
+            ->values()
+            ->all();
     }
 
-    public static function requiresCareer(string $role): bool
+    public static function userTypeForRole(string $role): UserType
     {
-        return in_array($role, self::rolesRequiringCareer(), true);
+        $stored = Role::query()->where('name', $role)->value('user_type');
+
+        if ($stored instanceof UserType) {
+            return $stored;
+        }
+
+        if (is_string($stored) && $stored !== '') {
+            return UserType::from($stored);
+        }
+
+        // Fallback for incomplete seed / mid-migration only.
+        return match ($role) {
+            self::STUDENT => UserType::Academic,
+            self::TEACHER, self::CAREER_DIRECTOR => UserType::Workforce,
+            default => UserType::Staff,
+        };
+    }
+
+    public static function isCompatibleWithType(string $role, UserType $type): bool
+    {
+        return self::userTypeForRole($role) === $type;
+    }
+
+    /**
+     * @return list<array{value: string, label: string, roles: list<array{value: string, label: string}>}>
+     */
+    public static function typeOptions(): array
+    {
+        return array_map(
+            fn (UserType $type): array => [
+                'value' => $type->value,
+                'label' => $type->label(),
+                'roles' => array_map(
+                    fn (string $role): array => [
+                        'value' => $role,
+                        'label' => self::label($role),
+                    ],
+                    self::rolesForType($type),
+                ),
+            ],
+            UserType::cases(),
+        );
+    }
+
+    /**
+     * @return list<array{value: string, label: string}>
+     */
+    public static function userTypeSelectOptions(): array
+    {
+        return array_map(
+            fn (UserType $type): array => [
+                'value' => $type->value,
+                'label' => $type->label(),
+            ],
+            UserType::cases(),
+        );
     }
 
     public static function canSelectCareer(?User $user): bool

@@ -7,6 +7,8 @@ export type UsersTypeSegment = UserType | '';
 export type UserTypeOption = {
   value: UserType;
   label: string;
+  /** System roles compatible with this user_type (from UserRoles::rolesForType). */
+  roles: Array<{ value: string; label: string }>;
 };
 
 export type CareerOption = {

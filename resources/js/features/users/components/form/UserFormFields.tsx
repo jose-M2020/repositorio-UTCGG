@@ -15,7 +15,10 @@ import type {
   UserFormErrors,
   UserTypeOption,
 } from '../../types';
-import { defaultRoleForType } from '../../utils/userTypeDefaults';
+import {
+  rolesCompatibleWithType,
+  shouldShowRoleField,
+} from '../../utils/userTypeDefaults';
 import { TeacherCareerPicker } from './TeacherCareerPicker';
 
 type UserFormFieldsProps = {
@@ -60,10 +63,16 @@ export const UserFormFields = ({
   const [selectedUserType, setSelectedUserType] = useState<UserType | ''>(
     defaults?.user_type ?? '',
   );
-  const [selectedRole, setSelectedRole] = useState(defaults?.role ?? '');
+  const soleRole = roles.length === 1 ? roles[0]?.value ?? '' : '';
+  const [selectedRole, setSelectedRole] = useState(defaults?.role ?? soleRole ?? '');
   const resolvedUserType = selectedUserType || defaults?.user_type || '';
+  const showRoleSelect = includeRole && shouldShowRoleField(roles);
 
-  const effectiveRole = includeRole ? selectedRole : (defaults?.role ?? '');
+  const effectiveRole = includeRole
+    ? showRoleSelect
+      ? selectedRole
+      : soleRole || selectedRole || defaults?.role || ''
+    : (defaults?.role ?? '');
   const selectedRoleOption = roles.find((role) => role.value === effectiveRole);
   const showCareerField =
     careerPolicy.can_select_career &&
@@ -85,7 +94,7 @@ export const UserFormFields = ({
       return;
     }
 
-    const preferredRole = defaultRoleForType(nextType);
+    const preferredRole = rolesCompatibleWithType(nextType, userTypes)[0]?.value;
     if (preferredRole && roles.some((role) => role.value === preferredRole)) {
       setSelectedRole(preferredRole);
     }
@@ -231,7 +240,7 @@ export const UserFormFields = ({
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {includeRole ? (
+        {showRoleSelect ? (
           <SelectField
             id="role"
             name="role"
@@ -246,6 +255,8 @@ export const UserFormFields = ({
               label: role.label,
             }))}
           />
+        ) : includeRole && effectiveRole ? (
+          <input type="hidden" name="role" value={effectiveRole} />
         ) : null}
 
         {showStudentCareer ? (

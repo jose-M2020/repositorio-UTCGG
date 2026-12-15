@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserType;
 use App\Http\Requests\StoreRoleRequest;
 use App\Http\Requests\UpdateRoleRequest;
+use App\Models\Role;
 use App\Support\Permissions;
 use App\Support\RoleAssignPermissionSync;
 use App\Support\UserRoles;
@@ -13,7 +15,6 @@ use Illuminate\Routing\Controllers\Middleware;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 
 class RoleController extends Controller implements HasMiddleware
 {
@@ -33,11 +34,14 @@ class RoleController extends Controller implements HasMiddleware
         $roles = Role::query()
             ->with('permissions:id,name,description')
             ->withCount(['permissions', 'users'])
+            ->orderBy('label')
             ->orderBy('name')
             ->paginate(10)
             ->through(fn (Role $role): array => [
                 'id' => $role->id,
                 'name' => $role->name,
+                'label' => $role->displayLabel(),
+                'user_type' => $role->user_type?->value,
                 'permissions_count' => $role->permissions_count,
                 'users_count' => $role->users_count,
                 'can_delete' => UserRoles::canDelete($role),
@@ -56,16 +60,21 @@ class RoleController extends Controller implements HasMiddleware
         return Inertia::render('panel/roles/index', [
             'roles' => $roles,
             'permissionGroups' => $this->permissionGroups(),
+            'userTypes' => UserRoles::userTypeSelectOptions(),
         ]);
     }
 
     public function store(StoreRoleRequest $request): RedirectResponse
     {
         $roleName = $request->string('name')->toString();
+        $label = $request->string('label')->toString();
+        $userType = UserType::from($request->string('user_type')->toString());
 
         $role = Role::query()->create([
             'name' => $roleName,
+            'label' => $label,
             'guard_name' => 'web',
+            'user_type' => $userType,
         ]);
 
         RoleAssignPermissionSync::ensureFor($roleName);
@@ -78,22 +87,14 @@ class RoleController extends Controller implements HasMiddleware
 
     public function update(UpdateRoleRequest $request, Role $role): RedirectResponse
     {
-        $oldName = $role->name;
-        $newName = $request->string('name')->toString();
+        $userType = UserType::from($request->string('user_type')->toString());
 
         $role->update([
-            'name' => $newName,
+            'label' => $request->string('label')->toString(),
+            'user_type' => $userType,
         ]);
 
-        RoleAssignPermissionSync::rename($oldName, $newName);
-
-        $permissions = RoleAssignPermissionSync::remapPermissionsAfterRename(
-            array_values(array_map('strval', $request->input('permissions', []))),
-            $oldName,
-            $newName,
-        );
-
-        $role->syncPermissions($permissions);
+        $role->syncPermissions($request->input('permissions', []));
 
         return redirect()
             ->route('roles.index')

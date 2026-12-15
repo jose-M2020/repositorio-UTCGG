@@ -61,9 +61,16 @@ export const createUsersColumns = ({
   const showUserType = segment === '';
   const showAcademicFields = segment === USER_TYPE.ACADEMIC;
   const showAdvisor = segment === USER_TYPE.WORKFORCE;
-  // Academic is always `student`; role only varies in workforce/staff (and mixed "all").
-  const showRole = segment !== USER_TYPE.ACADEMIC;
+  const segmentRoles = userTypes.find((type) => type.value === segment)?.roles ?? [];
+  // Show Rol when the segment allows more than one system role (or mixed "all").
+  const showRole = segment === '' || segmentRoles.length > 1;
   const showCreatedAt = segment === '' || segment === USER_TYPE.STAFF;
+  const roleFilterItems =
+    segment === ''
+      ? roles
+      : roles.filter((role) =>
+          segmentRoles.some((allowed) => allowed.value === role.value),
+        );
 
   const typeLabelByValue = Object.fromEntries(
     userTypes.map((type) => [type.value, type.label]),
@@ -229,7 +236,7 @@ export const createUsersColumns = ({
               meta: {
                 filter: {
                   multiple: true,
-                  items: roles.map((role) => ({
+                  items: roleFilterItems.map((role) => ({
                     text: role.label,
                     value: role.value,
                   })),

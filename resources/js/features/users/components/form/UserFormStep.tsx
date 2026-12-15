@@ -19,8 +19,9 @@ import type {
 } from '../../types';
 import { formatUserName } from '../../utils/formatUserName';
 import {
-  defaultRoleForType,
+  rolesCompatibleWithType,
   rolesForUserType,
+  shouldShowRoleField,
 } from '../../utils/userTypeDefaults';
 import { UserFormFields } from './UserFormFields';
 
@@ -67,13 +68,14 @@ export const UserFormStep = ({
       }
     : {
         user_type: selectedUserType || null,
-        role: defaultRoleForType(selectedUserType) || null,
+        role: rolesCompatibleWithType(selectedUserType, userTypes)[0]?.value ?? null,
         career_ids: [] as number[],
         can_be_advisor: true,
       };
 
   const formProps = isEdit && user ? update.form(user.id) : store.form();
-  const formRoles = isEdit ? roles : rolesForUserType(roles, selectedUserType);
+  const formRoles = isEdit ? roles : rolesForUserType(roles, selectedUserType, userTypes);
+  const createShowsRole = !isEdit && shouldShowRoleField(formRoles);
 
   return (
     <>
@@ -82,7 +84,9 @@ export const UserFormStep = ({
         <DialogDescription>
           {isEdit
             ? `Actualiza los datos de ${userName}. El rol se cambia en una acción aparte.`
-            : 'Registra nombre, correo y rol. El usuario recibirá un enlace para activar la cuenta y elegir su contraseña.'}
+            : createShowsRole
+              ? 'Registra nombre, correo y rol. El usuario recibirá un enlace para activar la cuenta y elegir su contraseña.'
+              : 'Registra nombre y correo. El usuario recibirá un enlace para activar la cuenta y elegir su contraseña.'}
         </DialogDescription>
       </DialogHeader>
 

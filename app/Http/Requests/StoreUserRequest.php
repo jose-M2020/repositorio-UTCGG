@@ -31,11 +31,7 @@ class StoreUserRequest extends FormRequest
         $userType = $this->string('user_type')->toString();
         if ($userType === '' && $role !== '') {
             $this->merge([
-                'user_type' => match ($role) {
-                    UserRoles::STUDENT => UserType::Academic->value,
-                    UserRoles::TEACHER, UserRoles::CAREER_DIRECTOR => UserType::Workforce->value,
-                    default => UserType::Staff->value,
-                },
+                'user_type' => UserRoles::userTypeForRole($role)->value,
             ]);
         }
 

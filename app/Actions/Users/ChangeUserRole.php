@@ -2,7 +2,6 @@
 
 namespace App\Actions\Users;
 
-use App\Enums\UserType;
 use App\Models\User;
 use App\Services\Users\UserProvisioningService;
 use App\Support\UserRoles;
@@ -20,12 +19,12 @@ final class ChangeUserRole
         $this->ensureCanManageUser->handle($actor, $user);
 
         return DB::transaction(function () use ($actor, $user, $role): User {
-            $targetType = $this->userTypeForRole($role);
+            $targetType = UserRoles::userTypeForRole($role);
 
             $careerId = null;
             if (UserRoles::requiresCareer($role)) {
                 $careerId = $user->careerIds()->first()
-                    ?? ($UserRoles::isCareerScoped($actor) ? $actor->managedCareerIds()->first() : null);
+                    ?? (UserRoles::isCareerScoped($actor) ? $actor->managedCareerIds()->first() : null);
             }
 
             if ($user->user_type !== $targetType) {
@@ -45,14 +44,5 @@ final class ChangeUserRole
 
             return $user->fresh(['roles']);
         });
-    }
-
-    private function userTypeForRole(string $role): UserType
-    {
-        return match ($role) {
-            UserRoles::STUDENT => UserType::Academic,
-            UserRoles::TEACHER, UserRoles::CAREER_DIRECTOR => UserType::Workforce,
-            default => UserType::Staff,
-        };
     }
 }
