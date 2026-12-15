@@ -45,6 +45,7 @@ No cubre elegibilidad como asesor académico: ver [07-academic-advisors.md](07-a
 | USR-R16 | Acciones de ciclo de vida (egreso de etapa, baja, reanudar) requieren `students.lifecycle` (carreras del gestor) o `students.lifecycle.any`. |
 | USR-R17 | Fuente de verdad del ingreso = `entry_academic_period_id`; `generation` es solo etiqueta de ciclo. |
 | USR-R18 | La posición académica viva es el ancla (`current_term` + `term_academic_period_id`). No se deduce el cuatrimestre actual a partir de generación + periodo escolar institucional. Alumnos de la misma generación pueden tener anclas distintas (p. ej. reprobados con `confirm` vs bloque con `advance`). |
+| USR-R19 | El índice de usuarios es una sola tabla con segmento por `user_type` (`all` / `academic` / `workforce` / `staff`). Columnas propias del perfil solo aparecen en su segmento: académico → `academic_status`, `generation`, `current_term` (sin columna Rol: solo aplica `student`); laboral → `can_be_advisor` + Rol (`teacher` / `career_director`); personal / todos → Rol cuando varía; `users.status` (cuenta) es distinto de `academic_status`. |
 
 ## Ciclo de vida
 
@@ -91,6 +92,8 @@ sequenceDiagram
 | USR-11 | Director | Reanuda alumno egresado de etapa TSU con etapa de ingeniería pendiente | `academic_status = active`; `current_term` = primer cuatrimestre de la siguiente etapa; un solo `in_progress` en `student_stage_records` | USR-R16 |
 | USR-12 | Director | Alta alumno con periodo de ingreso `2025-3` y plan aplicable | `entry_academic_period_id` = ese periodo; `generation` autogenerada; ancla inicial con `term_academic_period_id` = ingreso y `current_term` de arranque | USR-R13, USR-R17 |
 | USR-13 | Director | Misma generación de ingreso: el bloque hizo `advance` a cua. 3 / periodo P+1; dos reprobados hicieron `confirm` | Los dos irregulares quedan con el mismo `entry_academic_period_id` / etiqueta de generación, `current_term` sin +1 y `term_academic_period_id` = P+1; el bloque tiene `current_term` +1 | USR-R18 |
+| USR-14 | Gestor con `users.index` | Abre el listado con `user_type=academic` | Solo usuarios `academic`; el payload incluye `academic_status`, `generation` y `current_term` del perfil | USR-R19 |
+| USR-15 | Gestor con `users.index` | Abre el listado con `user_type=workforce` | Solo usuarios `workforce`; el payload incluye `can_be_advisor` del perfil docente | USR-R19 |
 
 ## Referencias
 

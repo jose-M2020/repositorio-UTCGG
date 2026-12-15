@@ -1,6 +1,8 @@
-import type { UserType } from '@/shared/types';
+import type { AcademicStatus, UserType } from '@/shared/types';
 
 export type UserAccountStatus = 'pending_activation' | 'active' | 'inactive';
+
+export type UsersTypeSegment = UserType | '';
 
 export type UserTypeOption = {
   value: UserType;
@@ -23,6 +25,9 @@ export type UserListItem = {
   career: string | null;
   career_ids?: number[];
   can_be_advisor?: boolean | null;
+  generation?: string | null;
+  current_term?: number | null;
+  academic_status?: AcademicStatus | null;
   status: UserAccountStatus;
   created_at: string;
   roles: Array<{ id: number; name: string }>;
@@ -81,6 +86,8 @@ export type UsersFilters = {
   career: string[];
   role: string[];
   status: string[];
+  user_type: UsersTypeSegment;
+  academic_status: string[];
   date: string;
   date_range: string[];
 };

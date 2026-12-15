@@ -2,14 +2,18 @@
 
 namespace Tests\Feature\Users;
 
+use App\Enums\AcademicStatus;
 use App\Enums\SetPasswordPurpose;
 use App\Enums\UserAccountStatus;
+use App\Enums\UserType;
 use App\Models\User;
 use App\Notifications\SetPasswordNotification;
 use App\Support\UserRoles;
 use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 class UserManagementTest extends TestCase
@@ -170,7 +174,7 @@ class UserManagementTest extends TestCase
 
         $response->assertRedirect(route('users.index'));
         $this->assertTrue($user->fresh()?->hasRole(UserRoles::ADMIN));
-        $this->assertTrue($user->fresh()?->user_type === \App\Enums\UserType::Staff);
+        $this->assertTrue($user->fresh()?->user_type === UserType::Staff);
     }
 
     public function test_admin_cannot_assign_career_role_without_existing_career(): void
@@ -530,8 +534,93 @@ class UserManagementTest extends TestCase
                 ->where('users.data.0.status', UserAccountStatus::PendingActivation->value));
     }
 
+    public function test_admin_can_filter_users_by_user_type(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole(UserRoles::ADMIN);
+
+        $student = User::factory()->student()->create([
+            'first_name' => 'AlumnoTipo',
+        ]);
+        $this->seedStudentCareer($student, 'TIC');
+        $student->studentProfile?->forceFill([
+            'generation' => '2025-1',
+            'current_term' => 2,
+            'academic_status' => AcademicStatus::TemporaryLeave,
+        ])->save();
+        $student->assignRole(UserRoles::STUDENT);
+
+        $teacher = User::factory()->teacher()->create([
+            'first_name' => 'DocenteTipo',
+        ]);
+        $this->seedTeacherCareer($teacher, 'TIC');
+        $teacher->assignRole(UserRoles::TEACHER);
+
+        $this->actingAs($admin)
+            ->get(route('users.index', [
+                'user_type' => UserType::Academic->value,
+            ]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('panel/users/index')
+                ->where('filters.user_type', UserType::Academic->value)
+                ->has('users.data', 1)
+                ->where('users.data.0.first_name', 'AlumnoTipo')
+                ->where('users.data.0.user_type', UserType::Academic->value)
+                ->where('users.data.0.academic_status', AcademicStatus::TemporaryLeave->value)
+                ->where('users.data.0.generation', '2025-1')
+                ->where('users.data.0.current_term', 2));
+
+        $this->actingAs($admin)
+            ->get(route('users.index', [
+                'user_type' => UserType::Workforce->value,
+            ]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('panel/users/index')
+                ->where('filters.user_type', UserType::Workforce->value)
+                ->has('users.data', 1)
+                ->where('users.data.0.first_name', 'DocenteTipo')
+                ->where('users.data.0.can_be_advisor', true));
+    }
+
+    public function test_admin_can_filter_students_by_academic_status(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole(UserRoles::ADMIN);
+
+        $active = User::factory()->student()->create([
+            'first_name' => 'AlumnoActivo',
+        ]);
+        $this->seedStudentCareer($active, 'TIC');
+        $active->assignRole(UserRoles::STUDENT);
+
+        $dropped = User::factory()->student()->create([
+            'first_name' => 'AlumnoBaja',
+        ]);
+        $this->seedStudentCareer($dropped, 'TIC');
+        $dropped->studentProfile?->forceFill([
+            'academic_status' => AcademicStatus::Dropped,
+        ])->save();
+        $dropped->assignRole(UserRoles::STUDENT);
+
+        $this->actingAs($admin)
+            ->get(route('users.index', [
+                'user_type' => UserType::Academic->value,
+                'academic_status' => [AcademicStatus::Dropped->value],
+            ]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('panel/users/index')
+                ->where('filters.academic_status', [AcademicStatus::Dropped->value])
+                ->has('users.data', 1)
+                ->where('users.data.0.first_name', 'AlumnoBaja')
+                ->where('users.data.0.academic_status', AcademicStatus::Dropped->value));
+    }
+
     public function test_career_director_only_lists_users_from_same_career(): void
     {
+
         $director = User::factory()->teacher()->create();
         $this->seedCareerDirector($director, 'TIC');
         $director->assignRole(UserRoles::CAREER_DIRECTOR);
@@ -578,8 +667,8 @@ class UserManagementTest extends TestCase
 
     public function test_director_seed_includes_granular_user_action_permissions(): void
     {
-        $director = \Spatie\Permission\Models\Role::findByName(UserRoles::DIRECTOR);
-        $careerDirector = \Spatie\Permission\Models\Role::findByName(UserRoles::CAREER_DIRECTOR);
+        $director = Role::findByName(UserRoles::DIRECTOR);
+        $careerDirector = Role::findByName(UserRoles::CAREER_DIRECTOR);
 
         foreach (['users.toggle-active', 'users.update-role', 'users.password-link'] as $permission) {
             $this->assertTrue($director->hasPermissionTo($permission));
@@ -667,7 +756,7 @@ class UserManagementTest extends TestCase
 
     public function test_granular_permission_migration_backfills_from_users_edit(): void
     {
-        $role = \Spatie\Permission\Models\Role::query()->create([
+        $role = Role::query()->create([
             'name' => 'legacy_user_editor',
             'guard_name' => 'web',
         ]);
@@ -681,7 +770,7 @@ class UserManagementTest extends TestCase
         $migration->up();
 
         $role->refresh();
-        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         foreach (['users.toggle-active', 'users.update-role', 'users.password-link'] as $permission) {
             $this->assertTrue($role->hasPermissionTo($permission));

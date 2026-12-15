@@ -46,6 +46,7 @@ export const UsersTable = ({
   userTypes = [],
 }: UsersTableProps) => {
   const canFilterCareer = careerPolicy.can_select_career;
+  const segment = filters.user_type ?? '';
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(() =>
     buildColumnFilters(filters, canFilterCareer),
   );
@@ -67,7 +68,11 @@ export const UsersTable = ({
     setColumnFilters(nextColumnFilters);
 
     visitUsersIndex({
-      ...readFiltersFromColumnState(nextColumnFilters, canFilterCareer),
+      ...readFiltersFromColumnState(
+        nextColumnFilters,
+        canFilterCareer,
+        segment,
+      ),
       page: 1,
     });
   };
@@ -77,12 +82,13 @@ export const UsersTable = ({
     setPagination(nextPagination);
 
     visitUsersIndex({
-      ...readFiltersFromColumnState(columnFilters, canFilterCareer),
+      ...readFiltersFromColumnState(columnFilters, canFilterCareer, segment),
       page: nextPagination.pageIndex + 1,
     });
   };
 
   const columns = createUsersColumns({
+    segment,
     roles,
     assignableRoles,
     rolePermissions,

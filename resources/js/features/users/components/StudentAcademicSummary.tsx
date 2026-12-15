@@ -1,18 +1,20 @@
+import {
+  ACADEMIC_STATUS_LABELS,
+  isAcademicStatus,
+} from '@/shared/types';
 import type { StudentProfileSummary } from '../types';
-
-const academicStatusLabels: Record<string, string> = {
-  active: 'Activo',
-  temporary_leave: 'Baja temporal',
-  dropped: 'Baja definitiva',
-  graduated: 'Egresado',
-  titled: 'Titulado',
-};
 
 type StudentAcademicSummaryProps = {
   profile: StudentProfileSummary;
 };
 
-export const StudentAcademicSummary = ({ profile }: StudentAcademicSummaryProps) => {
+export const StudentAcademicSummary = ({
+  profile,
+}: StudentAcademicSummaryProps) => {
+  const academicStatusLabel = isAcademicStatus(profile.academic_status)
+    ? ACADEMIC_STATUS_LABELS[profile.academic_status]
+    : profile.academic_status;
+
   return (
     <dl className="mt-6 grid gap-4 border-t border-border pt-6 sm:grid-cols-2">
       <div>
@@ -37,9 +39,7 @@ export const StudentAcademicSummary = ({ profile }: StudentAcademicSummaryProps)
       </div>
       <div>
         <dt className="text-sm text-muted-foreground">Estado académico</dt>
-        <dd className="font-medium">
-          {academicStatusLabels[profile.academic_status] ?? profile.academic_status}
-        </dd>
+        <dd className="font-medium">{academicStatusLabel}</dd>
       </div>
     </dl>
   );

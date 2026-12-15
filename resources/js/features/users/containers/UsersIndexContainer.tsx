@@ -1,8 +1,10 @@
 import { usePage } from '@inertiajs/react';
 import { AUTH_ABILITIES } from '@/features/auth';
 import { Button } from '@/shared/components/ui';
+import { visitUsersIndex } from '../api/visitUsersIndex';
 import { UserFormDialog } from '../components/form/UserFormDialog';
 import { UsersTable } from '../components/list/UsersTable';
+import { UsersTypeTabs } from '../components/list/UsersTypeTabs';
 import type {
   CareerFormPolicy,
   CareerOption,
@@ -10,6 +12,7 @@ import type {
   RoleOption,
   RolePermissionPreview,
   UsersFilters,
+  UsersTypeSegment,
   UserTypeOption,
 } from '../types';
 
@@ -39,6 +42,22 @@ export const UsersIndexContainer = ({
   const { auth, flash } = usePage().props;
   const canCreate = auth.abilities[AUTH_ABILITIES.USERS_CREATE];
 
+  const handleTypeSegmentChange = (userType: UsersTypeSegment) => {
+    visitUsersIndex({
+      name: filters.name,
+      email: filters.email,
+      career: filters.career,
+      role: userType === 'academic' ? [] : filters.role,
+      status: filters.status,
+      user_type: userType,
+      academic_status:
+        userType === 'academic' ? filters.academic_status : [],
+      date: filters.date,
+      date_range: filters.date_range,
+      page: 1,
+    });
+  };
+
   return (
     <main className="page-container space-y-6 py-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -67,16 +86,21 @@ export const UsersIndexContainer = ({
         </p>
       ) : null}
 
-      {!careerPolicy.can_select_career && careerPolicy.locked_career_label ? (
-        <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <UsersTypeTabs
+          value={filters.user_type ?? ''}
+          userTypes={userTypes}
+          onValueChange={handleTypeSegmentChange}
+        />
+        {!careerPolicy.can_select_career && careerPolicy.locked_career_label ? (
           <p className="text-sm text-muted-foreground">
             Carrera:{' '}
             <span className="font-medium text-foreground">
               {careerPolicy.locked_career_label}
             </span>
           </p>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
 
       <UsersTable
         users={users}

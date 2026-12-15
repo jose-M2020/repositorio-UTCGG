@@ -9,6 +9,7 @@ use App\Actions\Users\SendUserPasswordLink;
 use App\Actions\Users\ToggleUserActive;
 use App\Actions\Users\ToggleUserCanBeAdvisor;
 use App\Actions\Users\UpdateUserProfile;
+use App\Enums\AcademicStatus;
 use App\Enums\CareerPosition;
 use App\Enums\UserAccountStatus;
 use App\Enums\UserType;
@@ -66,6 +67,16 @@ class UserController extends Controller implements HasMiddleware
             (array) $request->input('status', []),
             fn ($status): bool => is_string($status) && in_array($status, $allowedStatuses, true),
         ));
+        $allowedUserTypes = array_column(UserType::cases(), 'value');
+        $userType = $request->string('user_type')->toString();
+        if (! in_array($userType, $allowedUserTypes, true)) {
+            $userType = '';
+        }
+        $allowedAcademicStatuses = array_column(AcademicStatus::cases(), 'value');
+        $academicStatuses = array_values(array_filter(
+            (array) $request->input('academic_status', []),
+            fn ($status): bool => is_string($status) && in_array($status, $allowedAcademicStatuses, true),
+        ));
         $dateRange = array_values((array) $request->input('date_range', ['', '']));
         $date = $request->string('date')->toString();
         $hasDateRange = ($dateRange[0] ?? '') !== '' && ($dateRange[1] ?? '') !== '';
@@ -79,6 +90,7 @@ class UserController extends Controller implements HasMiddleware
         $users = User::query()
             ->with('roles:id,name')
             ->with([
+                'studentProfile:id,user_id,career_id,generation,current_term,academic_status',
                 'studentProfile.career:id,code',
                 'teacherProfile:id,user_id,can_be_advisor',
                 'activeCareerAssignments.career:id,code',
@@ -89,6 +101,7 @@ class UserController extends Controller implements HasMiddleware
                 UserRoles::isCareerScoped($authUser) && $managedCareerIds->isNotEmpty(),
                 fn ($query) => $query->inCareers($managedCareerIds->all()),
             )
+            ->when($userType !== '', fn ($query) => $query->where('user_type', $userType))
             ->when($name !== '', function ($query) use ($name): void {
                 $query->where(function ($inner) use ($name): void {
                     $inner->where('first_name', 'like', "%{$name}%")
@@ -100,6 +113,12 @@ class UserController extends Controller implements HasMiddleware
             ->when($careers !== [], fn ($query) => $query->whereCareerCodes($careers))
             ->when($roles !== [], fn ($query) => $query->role($roles))
             ->when($statuses !== [], fn ($query) => $query->whereIn('status', $statuses))
+            ->when($academicStatuses !== [], function ($query) use ($academicStatuses): void {
+                $query->whereHas(
+                    'studentProfile',
+                    fn ($profile) => $profile->whereIn('academic_status', $academicStatuses),
+                );
+            })
             ->when($hasDateRange, function ($query) use ($dateRange): void {
                 $query->whereDate('created_at', '>=', $dateRange[0])
                     ->whereDate('created_at', '<=', $dateRange[1]);
@@ -140,6 +159,9 @@ class UserController extends Controller implements HasMiddleware
                 'career' => $this->careerCodesForDisplay($user),
                 'career_ids' => $this->careerIdsForForm($user),
                 'can_be_advisor' => $user->teacherProfile?->can_be_advisor,
+                'generation' => $user->studentProfile?->generation,
+                'current_term' => $user->studentProfile?->current_term,
+                'academic_status' => $user->studentProfile?->academic_status?->value,
                 'status' => $user->status->value,
                 'created_at' => (string) $user->created_at,
                 'roles' => $user->roles->map(fn (Role $role) => [
@@ -156,6 +178,8 @@ class UserController extends Controller implements HasMiddleware
                 'career' => $careers,
                 'role' => $roles,
                 'status' => $statuses,
+                'user_type' => $userType,
+                'academic_status' => $academicStatuses,
                 'date' => $date,
                 'date_range' => $dateRange,
             ],

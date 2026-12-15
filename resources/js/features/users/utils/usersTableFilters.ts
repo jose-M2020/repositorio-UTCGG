@@ -6,7 +6,7 @@ import {
   type DateColumnFilterValue,
 } from '@/shared/components/dataTable';
 import type { VisitUsersIndexParams } from '../api/visitUsersIndex';
-import type { UsersFilters } from '../types';
+import type { UsersFilters, UsersTypeSegment } from '../types';
 
 const toDateFilterValue = (filters: UsersFilters): DateColumnFilterValue => ({
   preset: filters.date,
@@ -58,6 +58,10 @@ export const buildColumnFilters = (
     next.push({ id: 'status', value: filters.status });
   }
 
+  if (filters.academic_status.length > 0) {
+    next.push({ id: 'academic_status', value: filters.academic_status });
+  }
+
   const dateFilter = toDateFilterValue(filters);
   if (isDateColumnFilterActive(dateFilter)) {
     next.push({ id: 'created_at', value: dateFilter });
@@ -69,6 +73,7 @@ export const buildColumnFilters = (
 export const readFiltersFromColumnState = (
   nextColumnFilters: ColumnFiltersState,
   canFilterCareer: boolean,
+  userType: UsersTypeSegment,
 ): Omit<VisitUsersIndexParams, 'page'> => {
   const nameFilter = nextColumnFilters.find((filter) => filter.id === 'name');
   const emailFilter = nextColumnFilters.find((filter) => filter.id === 'email');
@@ -78,6 +83,9 @@ export const readFiltersFromColumnState = (
   const roleFilter = nextColumnFilters.find((filter) => filter.id === 'role');
   const statusFilter = nextColumnFilters.find(
     (filter) => filter.id === 'status',
+  );
+  const academicStatusFilter = nextColumnFilters.find(
+    (filter) => filter.id === 'academic_status',
   );
   const dateFilter = nextColumnFilters.find(
     (filter) => filter.id === 'created_at',
@@ -93,6 +101,9 @@ export const readFiltersFromColumnState = (
   const status = Array.isArray(statusFilter?.value)
     ? (statusFilter.value as string[])
     : [];
+  const academicStatus = Array.isArray(academicStatusFilter?.value)
+    ? (academicStatusFilter.value as string[])
+    : [];
 
   return {
     name: readSearchFilterValue(nameFilter?.value),
@@ -100,6 +111,8 @@ export const readFiltersFromColumnState = (
     career: canFilterCareer ? career : [],
     role,
     status,
+    user_type: userType,
+    academic_status: academicStatus,
     date: dateValue.preset,
     date_range: [dateValue.from, dateValue.to],
   };
