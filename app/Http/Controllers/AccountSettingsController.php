@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Actions\Auth\UpdateAccountProfile;
 use App\Http\Requests\Account\UpdateAccountProfileRequest;
-use App\Support\UserRoles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,9 +14,13 @@ class AccountSettingsController extends Controller
     public function edit(Request $request): Response
     {
         $user = $request->user();
-        $user->loadMissing(['studentProfile.career', 'activeCareerAssignments.career']);
+        $user->loadMissing([
+            'roles:id,name,label',
+            'studentProfile.career',
+            'activeCareerAssignments.career',
+        ]);
 
-        $role = (string) ($user->getRoleNames()->first() ?? '');
+        $role = $user->roles->first();
 
         return Inertia::render('panel/account/settings', [
             'account' => [
@@ -25,7 +28,7 @@ class AccountSettingsController extends Controller
                 'last_name' => $user->last_name,
                 'second_last_name' => $user->second_last_name,
                 'email' => $user->email,
-                'role' => $role !== '' ? UserRoles::label($role) : null,
+                'role' => $role?->displayLabel(),
                 'career' => $user->careerName(),
             ],
         ]);

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountSettingsController::edit
- * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @see app/Http/Controllers/AccountSettingsController.php:14
  * @route '/account/settings'
  */
 export const edit = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ edit.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountSettingsController::edit
- * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @see app/Http/Controllers/AccountSettingsController.php:14
  * @route '/account/settings'
  */
 edit.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ edit.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountSettingsController::edit
- * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @see app/Http/Controllers/AccountSettingsController.php:14
  * @route '/account/settings'
  */
 edit.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ edit.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\AccountSettingsController::edit
- * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @see app/Http/Controllers/AccountSettingsController.php:14
  * @route '/account/settings'
  */
 edit.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ edit.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\AccountSettingsController::edit
- * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @see app/Http/Controllers/AccountSettingsController.php:14
  * @route '/account/settings'
  */
     const editForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ edit.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\AccountSettingsController::edit
- * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @see app/Http/Controllers/AccountSettingsController.php:14
  * @route '/account/settings'
  */
         editForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ edit.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\AccountSettingsController::edit
- * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @see app/Http/Controllers/AccountSettingsController.php:14
  * @route '/account/settings'
  */
         editForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ edit.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     edit.form = editForm
 /**
 * @see \App\Http\Controllers\AccountSettingsController::updateProfile
- * @see app/Http/Controllers/AccountSettingsController.php:34
+ * @see app/Http/Controllers/AccountSettingsController.php:37
  * @route '/account/settings/profile'
  */
 export const updateProfile = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -94,7 +94,7 @@ updateProfile.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountSettingsController::updateProfile
- * @see app/Http/Controllers/AccountSettingsController.php:34
+ * @see app/Http/Controllers/AccountSettingsController.php:37
  * @route '/account/settings/profile'
  */
 updateProfile.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ updateProfile.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountSettingsController::updateProfile
- * @see app/Http/Controllers/AccountSettingsController.php:34
+ * @see app/Http/Controllers/AccountSettingsController.php:37
  * @route '/account/settings/profile'
  */
 updateProfile.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -113,7 +113,7 @@ updateProfile.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> =>
 
     /**
 * @see \App\Http\Controllers\AccountSettingsController::updateProfile
- * @see app/Http/Controllers/AccountSettingsController.php:34
+ * @see app/Http/Controllers/AccountSettingsController.php:37
  * @route '/account/settings/profile'
  */
     const updateProfileForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -128,7 +128,7 @@ updateProfile.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> =>
 
             /**
 * @see \App\Http\Controllers\AccountSettingsController::updateProfile
- * @see app/Http/Controllers/AccountSettingsController.php:34
+ * @see app/Http/Controllers/AccountSettingsController.php:37
  * @route '/account/settings/profile'
  */
         updateProfileForm.patch = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

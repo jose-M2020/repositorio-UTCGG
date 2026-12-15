@@ -447,11 +447,7 @@ final class UserProvisioningService
                 $user->user_type === UserType::Staff
                 && UserRoles::requiresCareer($role)
             ) {
-                return match ($role) {
-                    UserRoles::STUDENT => UserType::Academic,
-                    UserRoles::TEACHER, UserRoles::CAREER_DIRECTOR => UserType::Workforce,
-                    default => UserType::Staff,
-                };
+                return UserRoles::userTypeForRole($role);
             }
 
             return $user->user_type;
@@ -459,15 +455,10 @@ final class UserProvisioningService
 
         $role = (string) ($user->getRoleNames()->first() ?? '');
 
-        return match ($role) {
-            UserRoles::STUDENT => UserType::Academic,
-            UserRoles::TEACHER, UserRoles::CAREER_DIRECTOR => UserType::Workforce,
-            default => UserType::Staff,
-        };
+        return UserRoles::userTypeForRole($role);
     }
 
     /**
-     * @param  mixed  $roles
      * @return list<string>
      */
     private function normalizeRoles(mixed $roles): array
@@ -506,18 +497,7 @@ final class UserProvisioningService
     private function assertRolesCompatibleWithType(UserType $userType, array $roles): void
     {
         foreach ($roles as $role) {
-            if (! UserRoles::isSystem($role)) {
-                continue;
-            }
-
-            $allowed = match ($role) {
-                UserRoles::STUDENT => $userType === UserType::Academic,
-                UserRoles::TEACHER, UserRoles::CAREER_DIRECTOR => $userType === UserType::Workforce,
-                UserRoles::ADMIN, UserRoles::DIRECTOR => $userType === UserType::Staff,
-                default => true,
-            };
-
-            if (! $allowed) {
+            if (! UserRoles::isCompatibleWithType($role, $userType)) {
                 throw ValidationException::withMessages([
                     'roles' => "El rol {$role} no es compatible con el tipo de usuario.",
                 ]);

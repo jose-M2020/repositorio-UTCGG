@@ -4,14 +4,23 @@ import { DataTable } from '@/shared/components/dataTable';
 import { resolveUpdater } from '@/shared/lib';
 import { visitRolesIndex } from '../../api/visitRolesIndex';
 import { createRolesColumns } from '../../columns';
-import type { PaginatedRoles, PermissionGroups } from '../../types';
+import type {
+  PaginatedRoles,
+  PermissionGroups,
+  RoleUserTypeOption,
+} from '../../types';
 
 type RolesTableProps = {
   roles: PaginatedRoles;
   permissionGroups: PermissionGroups;
+  userTypes: RoleUserTypeOption[];
 };
 
-export const RolesTable = ({ roles, permissionGroups }: RolesTableProps) => {
+export const RolesTable = ({
+  roles,
+  permissionGroups,
+  userTypes,
+}: RolesTableProps) => {
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: Math.max(0, roles.current_page - 1),
     pageSize: roles.per_page,
@@ -33,7 +42,7 @@ export const RolesTable = ({ roles, permissionGroups }: RolesTableProps) => {
     });
   };
 
-  const columns = createRolesColumns({ permissionGroups });
+  const columns = createRolesColumns({ permissionGroups, userTypes });
 
   return (
     <DataTable

@@ -167,7 +167,7 @@ return new class extends Migration
         }
 
         $primaryRole = $roleNames[0] ?? UserRoles::ADMIN;
-        $jobTitle = UserRoles::label($primaryRole);
+        $jobTitle = $primaryRole;
 
         DB::table('staff_profiles')->insert([
             'user_id' => $user->id,

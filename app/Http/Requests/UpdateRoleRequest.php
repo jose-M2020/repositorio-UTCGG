@@ -2,18 +2,30 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\UserType;
+use App\Models\Role;
 use App\Support\Permissions;
 use App\Support\UserRoles;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
-use Spatie\Permission\Models\Role;
 
 class UpdateRoleRequest extends FormRequest
 {
     public function authorize(): bool
     {
         return $this->user()?->can(Permissions::ROLES_EDIT) ?? false;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        /** @var Role $role */
+        $role = $this->route('role');
+
+        // Technical name is immutable after create (system and custom).
+        $this->merge([
+            'name' => $role->name,
+        ]);
     }
 
     /**
@@ -25,12 +37,14 @@ class UpdateRoleRequest extends FormRequest
         $role = $this->route('role');
 
         return [
+            'label' => ['required', 'string', 'max:255'],
             'name' => [
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('roles', 'name')->ignore($role->id),
+                Rule::in([$role->name]),
             ],
+            'user_type' => ['required', 'string', Rule::enum(UserType::class)],
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string', Rule::exists('permissions', 'name')],
         ];
@@ -41,12 +55,16 @@ class UpdateRoleRequest extends FormRequest
         $validator->after(function (Validator $validator): void {
             /** @var Role $role */
             $role = $this->route('role');
-            $newName = $this->string('name')->toString();
+            $newType = $this->string('user_type')->toString();
 
-            if (UserRoles::isSystem($role->name) && $newName !== $role->name) {
+            if (
+                UserRoles::isSystem($role->name)
+                && $role->user_type?->value !== null
+                && $newType !== $role->user_type->value
+            ) {
                 $validator->errors()->add(
-                    'name',
-                    'No se puede cambiar el nombre de un rol del sistema.',
+                    'user_type',
+                    'No se puede cambiar el tipo de usuario de un rol del sistema.',
                 );
             }
         });

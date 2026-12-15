@@ -32,7 +32,7 @@ export type UserListItem = {
   academic_status?: AcademicStatus | null;
   status: UserAccountStatus;
   created_at: string;
-  roles: Array<{ id: number; name: string }>;
+  roles: Array<{ id: number; name: string; label: string }>;
 };
 
 export type UserFormValues = {

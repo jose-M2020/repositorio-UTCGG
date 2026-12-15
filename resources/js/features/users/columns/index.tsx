@@ -225,7 +225,8 @@ export const createUsersColumns = ({
     ...(showRole
       ? [
           columnHelper.accessor(
-            (row) => row.roles.map((role) => role.name).join(', '),
+            (row) =>
+              row.roles.map((role) => role.label || role.name).join(', '),
             {
               id: 'role',
               header: 'Rol',

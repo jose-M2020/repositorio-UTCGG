@@ -2,6 +2,7 @@
 
 namespace App\Actions\Users;
 
+use App\Models\Role;
 use App\Models\User;
 use App\Services\Users\UserProvisioningService;
 use App\Support\UserRoles;
@@ -30,7 +31,7 @@ final class ChangeUserRole
             if ($user->user_type !== $targetType) {
                 $user = $this->provisioning->changeType($actor, $user, $targetType, [
                     'career_id' => $careerId,
-                    'job_title' => UserRoles::label($role),
+                    'job_title' => Role::labelFor($role),
                     'academic_status' => 'active',
                     'employee_number' => null,
                     'student_number' => null,

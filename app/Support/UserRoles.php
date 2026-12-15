@@ -6,6 +6,7 @@ use App\Enums\UserType;
 use App\Models\Career;
 use App\Models\Role;
 use App\Models\User;
+use Illuminate\Support\Str;
 
 final class UserRoles
 {
@@ -16,23 +17,34 @@ final class UserRoles
     public const STUDENT = 'student';
     public const CAREER_ANY = 'users.career.any';
 
-    /**
-     * @return array<string, string>
-     */
-    public static function labels(): array
+    /** Technical Spatie identifier slug derived from a display label. */
+    public static function slugFromLabel(string $label): string
     {
-        return [
-            self::ADMIN => 'Administrador',
-            self::DIRECTOR => 'Director',
-            self::CAREER_DIRECTOR => 'Director de carrera',
-            self::TEACHER => 'Docente',
-            self::STUDENT => 'Alumno',
-        ];
+        $slug = Str::of($label)->ascii()->lower()->slug('_')->toString();
+
+        return $slug !== '' ? $slug : 'role';
     }
 
-    public static function label(string $role): string
+    public static function uniqueNameFromLabel(string $label, ?int $ignoreId = null): string
     {
-        return self::labels()[$role] ?? $role;
+        $base = self::slugFromLabel($label);
+        $name = $base;
+        $suffix = 2;
+
+        while (
+            Role::query()
+                ->where('name', $name)
+                ->when(
+                    $ignoreId !== null,
+                    fn ($query) => $query->whereKeyNot($ignoreId),
+                )
+                ->exists()
+        ) {
+            $name = "{$base}_{$suffix}";
+            $suffix++;
+        }
+
+        return $name;
     }
 
     /**
@@ -134,13 +146,17 @@ final class UserRoles
             fn (UserType $type): array => [
                 'value' => $type->value,
                 'label' => $type->label(),
-                'roles' => array_map(
-                    fn (string $role): array => [
-                        'value' => $role,
-                        'label' => self::label($role),
-                    ],
-                    self::rolesForType($type),
-                ),
+                'roles' => Role::query()
+                    ->where('user_type', $type->value)
+                    ->orderBy('label')
+                    ->orderBy('name')
+                    ->get(['name', 'label'])
+                    ->map(fn (Role $role): array => [
+                        'value' => $role->name,
+                        'label' => $role->displayLabel(),
+                    ])
+                    ->values()
+                    ->all(),
             ],
             UserType::cases(),
         );
@@ -189,6 +205,7 @@ final class UserRoles
         }
 
         return Role::query()
+            ->orderBy('label')
             ->orderBy('name')
             ->pluck('name')
             ->map(fn ($name): string => (string) $name)
@@ -202,14 +219,22 @@ final class UserRoles
      */
     public static function assignableOptionsFor(?User $authUser): array
     {
-        return array_map(
-            fn (string $role): array => [
-                'value' => $role,
-                'label' => self::label($role),
-                'requires_career' => self::requiresCareer($role),
-            ],
-            self::assignableBy($authUser),
-        );
+        if (! $authUser) {
+            return [];
+        }
+
+        return Role::query()
+            ->orderBy('label')
+            ->orderBy('name')
+            ->get(['name', 'label', 'user_type'])
+            ->filter(fn (Role $role): bool => $authUser->can(self::assignPermissionName($role->name)))
+            ->map(fn (Role $role): array => [
+                'value' => $role->name,
+                'label' => $role->displayLabel(),
+                'requires_career' => self::requiresCareer($role->name),
+            ])
+            ->values()
+            ->all();
     }
 
     /**
@@ -220,11 +245,11 @@ final class UserRoles
     public static function filterOptionsFor(?User $authUser): array
     {
         return array_map(
-            fn (string $role): array => [
-                'value' => $role,
-                'label' => self::label($role),
+            fn (array $role): array => [
+                'value' => $role['value'],
+                'label' => $role['label'],
             ],
-            self::assignableBy($authUser),
+            self::assignableOptionsFor($authUser),
         );
     }
 

@@ -2,12 +2,13 @@
 
 namespace Tests\Feature\Roles;
 
+use App\Enums\UserType;
+use App\Models\Role;
 use App\Models\User;
 use App\Support\RoleAssignPermissionSync;
 use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class RoleManagementTest extends TestCase
@@ -53,53 +54,82 @@ class RoleManagementTest extends TestCase
         $admin->assignRole('admin');
 
         $response = $this->actingAs($admin)->post(route('roles.store'), [
-            'name' => 'coordinador',
+            'label' => 'Alumno invitado',
+            'name' => 'student_guest',
+            'user_type' => UserType::Academic->value,
             'permissions' => ['users.index', 'roles.index'],
         ]);
 
         $response->assertRedirect(route('roles.index'));
 
-        $role = Role::query()->where('name', 'coordinador')->first();
+        $role = Role::query()->where('name', 'student_guest')->first();
         $this->assertNotNull($role);
+        $this->assertSame('Alumno invitado', $role->label);
+        $this->assertSame(UserType::Academic, $role->user_type);
         $this->assertTrue($role->hasPermissionTo('users.index'));
         $this->assertTrue($role->hasPermissionTo('roles.index'));
         $this->assertDatabaseHas('permissions', [
-            'name' => RoleAssignPermissionSync::permissionName('coordinador'),
+            'name' => RoleAssignPermissionSync::permissionName('student_guest'),
             'guard_name' => 'web',
         ]);
     }
 
-    public function test_admin_can_update_role(): void
+    public function test_admin_can_create_role_with_auto_slug_name(): void
     {
         $admin = User::factory()->create();
         $admin->assignRole('admin');
 
-        $role = Role::query()->create(['name' => 'temporal', 'guard_name' => 'web']);
+        $response = $this->actingAs($admin)->post(route('roles.store'), [
+            'label' => 'Coordinador académico',
+            'user_type' => UserType::Staff->value,
+            'permissions' => ['users.index'],
+        ]);
+
+        $response->assertRedirect(route('roles.index'));
+        $this->assertDatabaseHas('roles', [
+            'name' => 'coordinador_academico',
+            'label' => 'Coordinador académico',
+            'user_type' => UserType::Staff->value,
+        ]);
+    }
+
+    public function test_admin_can_update_role_label_without_renaming(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $role = Role::query()->create([
+            'name' => 'temporal',
+            'label' => 'Temporal',
+            'guard_name' => 'web',
+            'user_type' => UserType::Staff,
+        ]);
         RoleAssignPermissionSync::ensureFor('temporal');
         $role->syncPermissions(['users.index']);
 
         $response = $this->actingAs($admin)->put(route('roles.update', $role), [
+            'label' => 'Temporal editado',
             'name' => 'temporal-editado',
+            'user_type' => UserType::Workforce->value,
             'permissions' => ['roles.index'],
         ]);
 
         $response->assertRedirect(route('roles.index'));
         $this->assertDatabaseHas('roles', [
             'id' => $role->id,
-            'name' => 'temporal-editado',
+            'name' => 'temporal',
+            'label' => 'Temporal editado',
+            'user_type' => UserType::Workforce->value,
         ]);
         $this->assertTrue($role->fresh()?->hasPermissionTo('roles.index'));
         $this->assertFalse($role->fresh()?->hasPermissionTo('users.index'));
-        $this->assertDatabaseMissing('permissions', [
-            'name' => RoleAssignPermissionSync::permissionName('temporal'),
-        ]);
         $this->assertDatabaseHas('permissions', [
-            'name' => RoleAssignPermissionSync::permissionName('temporal-editado'),
+            'name' => RoleAssignPermissionSync::permissionName('temporal'),
             'guard_name' => 'web',
         ]);
     }
 
-    public function test_admin_can_update_system_role_permissions_without_renaming(): void
+    public function test_admin_can_update_system_role_label_and_permissions(): void
     {
         $admin = User::factory()->create();
         $admin->assignRole('admin');
@@ -107,7 +137,9 @@ class RoleManagementTest extends TestCase
         $role = Role::query()->where('name', 'student')->firstOrFail();
 
         $response = $this->actingAs($admin)->put(route('roles.update', $role), [
+            'label' => 'Alumno regular',
             'name' => 'student',
+            'user_type' => UserType::Academic->value,
             'permissions' => ['repositories.index', 'files.index'],
         ]);
 
@@ -115,34 +147,10 @@ class RoleManagementTest extends TestCase
         $this->assertDatabaseHas('roles', [
             'id' => $role->id,
             'name' => 'student',
+            'label' => 'Alumno regular',
         ]);
         $this->assertTrue($role->fresh()?->hasPermissionTo('repositories.index'));
         $this->assertTrue($role->fresh()?->hasPermissionTo('files.index'));
-    }
-
-    public function test_admin_cannot_rename_system_role(): void
-    {
-        $admin = User::factory()->create();
-        $admin->assignRole('admin');
-
-        $role = Role::query()->where('name', 'student')->firstOrFail();
-
-        $response = $this->actingAs($admin)
-            ->from(route('roles.index'))
-            ->put(route('roles.update', $role), [
-                'name' => 'alumno',
-                'permissions' => ['repositories.index'],
-            ]);
-
-        $response->assertRedirect(route('roles.index'));
-        $response->assertSessionHasErrors(['name']);
-        $this->assertDatabaseHas('roles', [
-            'id' => $role->id,
-            'name' => 'student',
-        ]);
-        $this->assertDatabaseMissing('roles', [
-            'name' => 'alumno',
-        ]);
     }
 
     public function test_admin_can_delete_unused_custom_role(): void
@@ -150,7 +158,12 @@ class RoleManagementTest extends TestCase
         $admin = User::factory()->create();
         $admin->assignRole('admin');
 
-        $role = Role::query()->create(['name' => 'borrar', 'guard_name' => 'web']);
+        $role = Role::query()->create([
+            'name' => 'borrar',
+            'label' => 'Borrar',
+            'guard_name' => 'web',
+            'user_type' => UserType::Staff,
+        ]);
         RoleAssignPermissionSync::ensureFor('borrar');
 
         $response = $this->actingAs($admin)->delete(route('roles.destroy', $role));
@@ -167,7 +180,12 @@ class RoleManagementTest extends TestCase
         $admin = User::factory()->create();
         $admin->assignRole('admin');
 
-        $role = Role::query()->create(['name' => 'coordinador', 'guard_name' => 'web']);
+        $role = Role::query()->create([
+            'name' => 'coordinador',
+            'label' => 'Coordinador',
+            'guard_name' => 'web',
+            'user_type' => UserType::Staff,
+        ]);
         RoleAssignPermissionSync::ensureFor('coordinador');
 
         $user = User::factory()->create();
@@ -227,6 +245,27 @@ class RoleManagementTest extends TestCase
             ->post(route('roles.store'), []);
 
         $response->assertRedirect(route('roles.index'));
-        $response->assertSessionHasErrors(['name']);
+        $response->assertSessionHasErrors(['label', 'user_type']);
+    }
+
+    public function test_admin_cannot_change_system_role_user_type(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $role = Role::query()->where('name', 'student')->firstOrFail();
+
+        $response = $this->actingAs($admin)
+            ->from(route('roles.index'))
+            ->put(route('roles.update', $role), [
+                'label' => 'Alumno',
+                'name' => 'student',
+                'user_type' => UserType::Staff->value,
+                'permissions' => ['repositories.index'],
+            ]);
+
+        $response->assertRedirect(route('roles.index'));
+        $response->assertSessionHasErrors(['user_type']);
+        $this->assertSame(UserType::Academic, $role->fresh()?->user_type);
     }
 }

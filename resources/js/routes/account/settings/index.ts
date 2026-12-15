@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\AccountSettingsController::profile
- * @see app/Http/Controllers/AccountSettingsController.php:34
+ * @see app/Http/Controllers/AccountSettingsController.php:37
  * @route '/account/settings/profile'
  */
 export const profile = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -16,7 +16,7 @@ profile.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountSettingsController::profile
- * @see app/Http/Controllers/AccountSettingsController.php:34
+ * @see app/Http/Controllers/AccountSettingsController.php:37
  * @route '/account/settings/profile'
  */
 profile.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ profile.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountSettingsController::profile
- * @see app/Http/Controllers/AccountSettingsController.php:34
+ * @see app/Http/Controllers/AccountSettingsController.php:37
  * @route '/account/settings/profile'
  */
 profile.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -35,7 +35,7 @@ profile.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
 
     /**
 * @see \App\Http\Controllers\AccountSettingsController::profile
- * @see app/Http/Controllers/AccountSettingsController.php:34
+ * @see app/Http/Controllers/AccountSettingsController.php:37
  * @route '/account/settings/profile'
  */
     const profileForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -50,7 +50,7 @@ profile.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
 
             /**
 * @see \App\Http\Controllers\AccountSettingsController::profile
- * @see app/Http/Controllers/AccountSettingsController.php:34
+ * @see app/Http/Controllers/AccountSettingsController.php:37
  * @route '/account/settings/profile'
  */
         profileForm.patch = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

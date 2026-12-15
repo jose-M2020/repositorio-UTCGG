@@ -18,6 +18,7 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\AcademicPeriod;
 use App\Models\Career;
+use App\Models\Role;
 use App\Models\User;
 use App\Support\Permissions;
 use App\Support\UserRoles;
@@ -29,7 +30,6 @@ use Illuminate\Routing\Controllers\Middleware;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 
 class UserController extends Controller implements HasMiddleware
 {
@@ -167,6 +167,7 @@ class UserController extends Controller implements HasMiddleware
                 'roles' => $user->roles->map(fn (Role $role) => [
                     'id' => $role->id,
                     'name' => $role->name,
+                    'label' => $role->displayLabel(),
                 ])->values()->all(),
             ]);
 
@@ -189,13 +190,7 @@ class UserController extends Controller implements HasMiddleware
             'careers' => Career::optionsByCode(),
             'careerOptions' => Career::formOptions(),
             'careerPolicy' => UserRoles::careerFormPolicyFor($authUser),
-            'userTypes' => collect(UserType::cases())
-                ->map(fn (UserType $type): array => [
-                    'value' => $type->value,
-                    'label' => $type->label(),
-                ])
-                ->values()
-                ->all(),
+            'userTypes' => UserRoles::typeOptions(),
         ]);
     }
 

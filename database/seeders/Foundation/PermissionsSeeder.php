@@ -2,12 +2,13 @@
 
 namespace Database\Seeders\Foundation;
 
+use App\Enums\UserType;
+use App\Models\Role;
 use App\Support\Permissions;
 use App\Support\RoleAssignPermissionSync;
 use App\Support\UserRoles;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
@@ -26,11 +27,23 @@ class PermissionsSeeder extends Seeder
             );
         }
 
-        Role::query()->firstOrCreate(['name' => UserRoles::ADMIN, 'guard_name' => 'web']);
-        Role::query()->firstOrCreate(['name' => UserRoles::DIRECTOR, 'guard_name' => 'web']);
-        Role::query()->firstOrCreate(['name' => UserRoles::CAREER_DIRECTOR, 'guard_name' => 'web']);
-        Role::query()->firstOrCreate(['name' => UserRoles::TEACHER, 'guard_name' => 'web']);
-        Role::query()->firstOrCreate(['name' => UserRoles::STUDENT, 'guard_name' => 'web']);
+        $systemRoles = [
+            UserRoles::ADMIN => ['user_type' => UserType::Staff, 'label' => 'Administrador'],
+            UserRoles::DIRECTOR => ['user_type' => UserType::Staff, 'label' => 'Director'],
+            UserRoles::CAREER_DIRECTOR => ['user_type' => UserType::Workforce, 'label' => 'Director de carrera'],
+            UserRoles::TEACHER => ['user_type' => UserType::Workforce, 'label' => 'Docente'],
+            UserRoles::STUDENT => ['user_type' => UserType::Academic, 'label' => 'Alumno'],
+        ];
+
+        foreach ($systemRoles as $roleName => $attributes) {
+            Role::query()->updateOrCreate(
+                ['name' => $roleName, 'guard_name' => 'web'],
+                [
+                    'user_type' => $attributes['user_type'],
+                    'label' => $attributes['label'],
+                ],
+            );
+        }
 
         RoleAssignPermissionSync::syncAllExistingRoles();
 

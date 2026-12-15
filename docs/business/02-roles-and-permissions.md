@@ -1,6 +1,6 @@
 # Roles, permisos y autorización
 
-Fuente: `app/Support/Permissions.php`, `app/Support/UserRoles.php`, policies, middleware.
+Fuente: `app/Support/Permissions.php`, `app/Support/UserRoles.php` (`rolesForType`, `userTypeForRole`, `typeOptions`), policies, middleware.
 
 ## Roles de sistema
 
@@ -12,13 +12,17 @@ Fuente: `app/Support/Permissions.php`, `app/Support/UserRoles.php`, policies, mi
 | `teacher` | web | Docente / posible asesor académico |
 | `student` | web | Alumno |
 
-Compatibilidad rol ↔ `user_type`:
+Compatibilidad rol ↔ `user_type` (columna `roles.user_type`; API: `UserRoles::rolesForType` / `userTypeForRole`; front: `userTypes[].roles`):
 
-| Rol | `user_type` permitido |
-|-----|------------------------|
+| Rol (sistema) | `user_type` |
+|---------------|-------------|
 | `student` | `academic` |
 | `teacher`, `career_director` | `workforce` |
 | `admin`, `director` | `staff` |
+
+Roles nuevos (p. ej. `student_guest`) deben declarar `user_type` al crearse; con `academic` aparecen en el segmento Académico del alta/listado de usuarios y usan perfil estudiante.
+
+`roles.name` es el identificador técnico Spatie (estable, snake_case). `roles.label` es el nombre visible en español (UI); en el alta se genera `name` como slug de ese nombre y luego el identificador queda fijo.
 
 ## Capas de autorización
 

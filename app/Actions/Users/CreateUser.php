@@ -2,6 +2,7 @@
 
 namespace App\Actions\Users;
 
+use App\Models\Role;
 use App\Models\User;
 use App\Services\Users\UserProvisioningService;
 use App\Support\UserRoles;
@@ -46,7 +47,7 @@ final class CreateUser
                     'employee_number' => $profile['employee_number'] ?? null,
                 ],
                 default => [
-                    'job_title' => $profile['job_title'] ?? UserRoles::label($role),
+                    'job_title' => $profile['job_title'] ?? Role::labelFor($role),
                 ],
             }),
             ...($profile ?? []),

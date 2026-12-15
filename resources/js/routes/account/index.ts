@@ -2,7 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
 import settings69f00b from './settings'
 /**
 * @see \App\Http\Controllers\AccountSettingsController::settings
- * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @see app/Http/Controllers/AccountSettingsController.php:14
  * @route '/account/settings'
  */
 export const settings = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +17,7 @@ settings.definition = {
 
 /**
 * @see \App\Http\Controllers\AccountSettingsController::settings
- * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @see app/Http/Controllers/AccountSettingsController.php:14
  * @route '/account/settings'
  */
 settings.url = (options?: RouteQueryOptions) => {
@@ -26,7 +26,7 @@ settings.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\AccountSettingsController::settings
- * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @see app/Http/Controllers/AccountSettingsController.php:14
  * @route '/account/settings'
  */
 settings.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ settings.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\AccountSettingsController::settings
- * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @see app/Http/Controllers/AccountSettingsController.php:14
  * @route '/account/settings'
  */
 settings.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ settings.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\AccountSettingsController::settings
- * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @see app/Http/Controllers/AccountSettingsController.php:14
  * @route '/account/settings'
  */
     const settingsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ settings.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\AccountSettingsController::settings
- * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @see app/Http/Controllers/AccountSettingsController.php:14
  * @route '/account/settings'
  */
         settingsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -64,7 +64,7 @@ settings.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\AccountSettingsController::settings
- * @see app/Http/Controllers/AccountSettingsController.php:15
+ * @see app/Http/Controllers/AccountSettingsController.php:14
  * @route '/account/settings'
  */
         settingsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

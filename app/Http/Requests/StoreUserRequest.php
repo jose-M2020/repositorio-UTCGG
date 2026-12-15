@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\AcademicStatus;
 use App\Enums\UserType;
 use App\Models\Career;
+use App\Models\Role;
 use App\Support\Permissions;
 use App\Support\UserRoles;
 use Illuminate\Foundation\Http\FormRequest;
@@ -65,7 +66,7 @@ class StoreUserRequest extends FormRequest
                     : $role;
                 $this->merge([
                     'job_title' => $primaryRole !== ''
-                        ? UserRoles::label($primaryRole)
+                        ? Role::labelFor($primaryRole)
                         : 'Personal',
                 ]);
             }

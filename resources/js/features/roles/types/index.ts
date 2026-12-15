@@ -7,9 +7,16 @@ export type RolePermission = {
   section?: PermissionSection | string;
 };
 
+export type RoleUserTypeOption = {
+  value: string;
+  label: string;
+};
+
 export type RoleListItem = {
   id: number;
   name: string;
+  label: string;
+  user_type: string | null;
   permissions_count: number;
   users_count: number;
   can_delete: boolean;
@@ -20,6 +27,8 @@ export type RoleListItem = {
 export type RoleFormValues = {
   id?: number;
   name: string;
+  label: string;
+  user_type: string;
   permissions: string[];
 };
 

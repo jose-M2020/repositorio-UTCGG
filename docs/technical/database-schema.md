@@ -830,7 +830,7 @@ Bitácora de acciones sobre asesores empresariales (sin `updated_at`).
 | Tabla                   | Rol                                                                                         |
 | ----------------------- | ------------------------------------------------------------------------------------------- |
 | `permissions`           | `id`, `name`, `description` nullable, `guard_name`, timestamps; unique `(name, guard_name)` |
-| `roles`                 | `id`, `name`, `guard_name`, timestamps; unique `(name, guard_name)`                         |
+| `roles`                 | `id`, `name` (id técnico), `label` (UI), `guard_name`, `user_type` (`academic`/`workforce`/`staff`), timestamps; unique `(name, guard_name)` |
 | `model_has_roles`       | pivot morph `model_id` + `model_type` + `role_id`                                           |
 | `model_has_permissions` | pivot morph directo a permissions                                                           |
 | `role_has_permissions`  | pivot role ↔ permission                                                                     |

@@ -4,17 +4,27 @@ import {
   type PaginatedRoles,
   type PermissionGroups,
 } from '@/features/roles';
+import type { RoleUserTypeOption } from '@/features/roles/types';
 
 type RolesIndexPageProps = {
   roles: PaginatedRoles;
   permissionGroups: PermissionGroups;
+  userTypes: RoleUserTypeOption[];
 };
 
-const RolesIndexPage = ({ roles, permissionGroups }: RolesIndexPageProps) => {
+const RolesIndexPage = ({
+  roles,
+  permissionGroups,
+  userTypes,
+}: RolesIndexPageProps) => {
   return (
     <>
       <Head title="Roles" />
-      <RolesIndexContainer roles={roles} permissionGroups={permissionGroups} />
+      <RolesIndexContainer
+        roles={roles}
+        permissionGroups={permissionGroups}
+        userTypes={userTypes}
+      />
     </>
   );
 };

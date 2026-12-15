@@ -13,10 +13,15 @@ import {
   DialogTrigger,
 } from '@/shared/components/ui';
 import { RoleFormFields } from './RoleFormFields';
-import type { PermissionGroups, RoleListItem } from '../../types';
+import type {
+  PermissionGroups,
+  RoleListItem,
+  RoleUserTypeOption,
+} from '../../types';
 
 type RoleFormDialogBaseProps = {
   permissionGroups: PermissionGroups;
+  userTypes: RoleUserTypeOption[];
   trigger: ReactElement;
   triggerContent: ReactNode;
 };
@@ -25,7 +30,7 @@ type RoleFormDialogProps = RoleFormDialogBaseProps &
   ({ mode: 'create' } | { mode: 'edit'; role: RoleListItem });
 
 export const RoleFormDialog = (props: RoleFormDialogProps) => {
-  const { permissionGroups, trigger, triggerContent, mode } = props;
+  const { permissionGroups, userTypes, trigger, triggerContent, mode } = props;
   const [open, setOpen] = useState(false);
   const isEdit = mode === 'edit';
   const role = isEdit ? props.role : null;
@@ -33,6 +38,8 @@ export const RoleFormDialog = (props: RoleFormDialogProps) => {
   const defaults = role
     ? {
         name: role.name,
+        label: role.label,
+        user_type: role.user_type ?? '',
         permissions: role.permissions.map((permission) => permission.name),
       }
     : undefined;
@@ -50,8 +57,8 @@ export const RoleFormDialog = (props: RoleFormDialogProps) => {
           <DialogTitle>{isEdit ? 'Editar rol' : 'Nuevo rol'}</DialogTitle>
           <DialogDescription>
             {isEdit
-              ? `Actualiza ${role?.name} y elige permisos por módulo.`
-              : 'Define el nombre del rol y elige permisos por módulo.'}
+              ? `Actualiza ${role?.label ?? role?.name}, su tipo de usuario y permisos.`
+              : 'Define el nombre (español), el identificador técnico, el tipo de usuario y los permisos.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -69,8 +76,10 @@ export const RoleFormDialog = (props: RoleFormDialogProps) => {
                   }
                   errors={errors}
                   permissionGroups={permissionGroups}
+                  userTypes={userTypes}
                   defaults={defaults}
-                  nameLocked={Boolean(isEdit && role?.is_system)}
+                  nameLocked={isEdit}
+                  userTypeLocked={Boolean(isEdit && role?.is_system)}
                 />
               </div>
               <DialogFooter className="m-0 shrink-0 rounded-none border-t border-border px-6 py-4">

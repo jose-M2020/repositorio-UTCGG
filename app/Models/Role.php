@@ -28,4 +28,12 @@ class Role extends SpatieRole
 
         return $this->name;
     }
+
+    /** Resolve UI label when you only have the Spatie role name. */
+    public static function labelFor(string $name): string
+    {
+        $role = static::findByName($name);
+
+        return $role?->displayLabel() ?? $name;
+    }
 }

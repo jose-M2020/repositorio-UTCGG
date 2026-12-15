@@ -2,16 +2,22 @@ import { usePage } from '@inertiajs/react';
 import { Button } from '@/shared/components/ui';
 import { RoleFormDialog } from '../components/form/RoleFormDialog';
 import { RolesTable } from '../components/list/RolesTable';
-import type { PaginatedRoles, PermissionGroups } from '../types';
+import type {
+  PaginatedRoles,
+  PermissionGroups,
+  RoleUserTypeOption,
+} from '../types';
 
 type RolesIndexContainerProps = {
   roles: PaginatedRoles;
   permissionGroups: PermissionGroups;
+  userTypes: RoleUserTypeOption[];
 };
 
 export const RolesIndexContainer = ({
   roles,
   permissionGroups,
+  userTypes,
 }: RolesIndexContainerProps) => {
   const { flash } = usePage().props;
 
@@ -23,12 +29,13 @@ export const RolesIndexContainer = ({
             Roles
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Define roles y asigna permisos Spatie.
+            Define roles, su tipo de usuario (perfil) y permisos Spatie.
           </p>
         </div>
         <RoleFormDialog
           mode="create"
           permissionGroups={permissionGroups}
+          userTypes={userTypes}
           trigger={<Button type="button" />}
           triggerContent="Nuevo rol"
         />
@@ -46,7 +53,11 @@ export const RolesIndexContainer = ({
         </p>
       ) : null}
 
-      <RolesTable roles={roles} permissionGroups={permissionGroups} />
+      <RolesTable
+        roles={roles}
+        permissionGroups={permissionGroups}
+        userTypes={userTypes}
+      />
     </main>
   );
 };
