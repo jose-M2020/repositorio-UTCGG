@@ -20,6 +20,7 @@ use App\Models\AcademicPeriod;
 use App\Models\Career;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\Users\UserShow\UserShowPresenter;
 use App\Support\Permissions;
 use App\Support\UserRoles;
 use Illuminate\Http\JsonResponse;
@@ -217,27 +218,16 @@ class UserController extends Controller implements HasMiddleware
             ->with('status', $createUser->flashMessage($result['link_status']));
     }
 
-    public function show(User $user, EnsureCanManageUser $ensureCanManageUser): Response
-    {
-        $ensureCanManageUser->handle(request()->user(), $user);
+    public function show(
+        Request $request,
+        User $user,
+        EnsureCanManageUser $ensureCanManageUser,
+        UserShowPresenter $presenter,
+    ): Response {
+        $ensureCanManageUser->handle($request->user(), $user);
 
-        $user->load([
-            'roles:id,name',
-            'studentProfile.career:id,code',
-            'studentProfile.curriculum:id,name',
-            'studentProfile.educationLevel:id,code,name',
-            'studentProfile.termAcademicPeriod:id,code,name',
-            'studentProfile.entryAcademicPeriod:id,code,name',
-            'activeCareerAssignments.career:id,code',
-        ]);
-
-        $repositories = $user->repositories()
-            ->orderByDesc('repositories.created_at')
-            ->get(['repositories.id', 'title', 'slug', 'repositories.is_public']);
-
-        $studentProfile = $user->user_type === UserType::Academic
-            ? $user->studentProfile
-            : null;
+        $tab = $presenter->resolveTab($user, $request->string('tab')->toString() ?: null);
+        $tabs = $presenter->tabsFor($user);
 
         $academicPeriodOptions = AcademicPeriod::query()
             ->ordered()
@@ -253,32 +243,38 @@ class UserController extends Controller implements HasMiddleware
         $defaultAcademicPeriodId = AcademicPeriod::query()->current()->value('id')
             ?? AcademicPeriod::query()->orderByDesc('sequence')->value('id');
 
+        $authUser = $request->user();
+
         return Inertia::render('panel/users/show', [
-            'user' => [
-                'id' => $user->id,
-                'first_name' => $user->first_name,
-                'last_name' => $user->last_name,
-                'second_last_name' => $user->second_last_name,
-                'email' => $user->email,
-                'user_type' => $user->user_type?->value,
-                'career' => $user->careerCode(),
-                'status' => $user->status->value,
-                'roles' => $user->getRoleNames()->values()->all(),
-                'created_at' => $user->created_at?->toDateTimeString(),
-                'student_profile' => $studentProfile === null ? null : [
-                    'generation' => $studentProfile->generation,
-                    'current_term' => $studentProfile->current_term,
-                    'academic_status' => $studentProfile->academic_status->value,
-                    'curriculum_name' => $studentProfile->curriculum?->name,
-                    'education_level' => $studentProfile->educationLevel?->code,
-                    'term_anchor' => $studentProfile->termAcademicPeriod?->code,
-                    'entry_period' => $studentProfile->entryAcademicPeriod?->code,
-                ],
-            ],
+            'user' => $presenter->presentUser($user),
+            'tabs' => $tabs,
+            'activeTab' => $tab,
             'academicPeriodOptions' => $academicPeriodOptions,
             'defaultAcademicPeriodId' => $defaultAcademicPeriodId,
-            'publicRepositories' => $repositories->where('is_public', true)->values(),
-            'privateRepositories' => $repositories->where('is_public', false)->values(),
+            'roles' => UserRoles::assignableOptionsFor($authUser),
+            'careers' => Career::optionsByCode(),
+            'careerOptions' => Career::formOptions(),
+            'careerPolicy' => UserRoles::careerFormPolicyFor($authUser),
+            'userTypes' => UserRoles::typeOptions(),
+            'summary' => Inertia::defer(
+                fn () => $presenter->presentSummaryExtras($user),
+                'summary',
+            ),
+            'trajectory' => $tab === UserShowPresenter::TAB_TRAJECTORY
+                ? $presenter->presentTrajectory($user)
+                : Inertia::optional(fn () => $presenter->presentTrajectory($user)),
+            'projects' => $tab === UserShowPresenter::TAB_PROJECTS
+                ? $presenter->presentProjects($user)
+                : Inertia::optional(fn () => $presenter->presentProjects($user)),
+            'account' => $tab === UserShowPresenter::TAB_ACCOUNT
+                ? $presenter->presentAccount($user)
+                : Inertia::optional(fn () => $presenter->presentAccount($user)),
+            'careerAssignments' => $tab === UserShowPresenter::TAB_CAREERS
+                ? $presenter->presentCareerAssignments($user)
+                : Inertia::optional(fn () => $presenter->presentCareerAssignments($user)),
+            'advising' => $tab === UserShowPresenter::TAB_ADVISING
+                ? $presenter->presentAdvising($user)
+                : Inertia::optional(fn () => $presenter->presentAdvising($user)),
         ]);
     }
 
