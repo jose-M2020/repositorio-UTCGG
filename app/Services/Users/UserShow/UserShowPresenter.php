@@ -235,6 +235,7 @@ class UserShowPresenter
             ->map(fn ($participation): array => [
                 'id' => $participation->id,
                 'status' => $participation->status->value,
+                'status_label' => $participation->status->label(),
                 'term_number' => $participation->term_number,
                 'override_reason' => $participation->override_reason,
                 'outside_plan' => filled($participation->override_reason),
@@ -406,6 +407,7 @@ class UserShowPresenter
             'current_term' => $profile->current_term,
             'total_terms' => $totalTerms > 0 ? $totalTerms : null,
             'academic_status' => $profile->academic_status->value,
+            'academic_status_label' => $profile->academic_status->label(),
             'curriculum' => $profile->curriculum === null ? null : [
                 'id' => $profile->curriculum->id,
                 'name' => $profile->curriculum->name,

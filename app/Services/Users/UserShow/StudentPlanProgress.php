@@ -70,6 +70,12 @@ class StudentPlanProgress
                 $outsidePlan = $matchingParticipations
                     ->contains(fn (ProjectPeriodParticipant $row): bool => filled($row->override_reason));
 
+                $stateLabel = match ($state) {
+                    'completed' => 'Cumplido',
+                    'in_progress' => 'En curso',
+                    default => 'Pendiente',
+                };
+
                 return [
                     'id' => $requirement->id,
                     'term_number' => $requirement->term_number,
@@ -77,6 +83,7 @@ class StudentPlanProgress
                     'project_type_code' => $typeCode,
                     'is_mandatory' => (bool) $requirement->is_mandatory,
                     'state' => $state,
+                    'state_label' => $stateLabel,
                     'outside_plan' => $outsidePlan,
                 ];
             })

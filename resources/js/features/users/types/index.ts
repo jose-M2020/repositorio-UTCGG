@@ -68,6 +68,7 @@ export type AcademicPeriodOption = {
   name: string;
 };
 
+/** @deprecated Prefer UserShowDetails from `./show`. */
 export type UserDetails = {
   id: number;
   first_name: string;
@@ -77,10 +78,22 @@ export type UserDetails = {
   user_type?: string | null;
   career: string | null;
   status: UserAccountStatus;
-  roles: string[];
+  roles: string[] | Array<{ name: string; label: string }>;
   created_at: string | null;
   student_profile?: StudentProfileSummary | null;
 };
+
+export type {
+  AccountExtras,
+  AdvisingData,
+  CareerAssignmentRow,
+  ProjectsData,
+  TrajectoryData,
+  UserShowDetails,
+  UserShowTab,
+  UserShowTabId,
+  UserSummaryExtras,
+} from './show';
 
 export type UsersFilters = {
   name: string;

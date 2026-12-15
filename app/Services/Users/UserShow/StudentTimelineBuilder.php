@@ -122,9 +122,18 @@ class StudentTimelineBuilder
             }
         }
 
+        $stateLabel = match ($state) {
+            'completed' => 'Cursado',
+            'current' => 'Actual',
+            'paused' => 'En pausa',
+            'dropped' => 'Baja',
+            default => 'Pendiente',
+        };
+
         return [
             'term_number' => $term,
             'state' => $state,
+            'state_label' => $stateLabel,
             'period' => $period,
         ];
     }

@@ -46,6 +46,7 @@ No cubre elegibilidad como asesor académico: ver [07-academic-advisors.md](07-a
 | USR-R17 | Fuente de verdad del ingreso = `entry_academic_period_id`; `generation` es solo etiqueta de ciclo. |
 | USR-R18 | La posición académica viva es el ancla (`current_term` + `term_academic_period_id`). No se deduce el cuatrimestre actual a partir de generación + periodo escolar institucional. Alumnos de la misma generación pueden tener anclas distintas (p. ej. reprobados con `confirm` vs bloque con `advance`). |
 | USR-R19 | El índice de usuarios es una sola tabla con segmento por `user_type` (`all` / `academic` / `workforce` / `staff`). Columnas propias del perfil solo aparecen en su segmento: académico → `academic_status`, `generation`, `current_term`; laboral → `can_be_advisor`. La columna Rol (listado) y el campo Rol (alta) se muestran solo si hay más de un rol compatible/asignable; si hay uno solo (p. ej. académico → `student`) se oculta y en el alta se envía oculto. `users.status` (cuenta) ≠ `academic_status`. |
+| USR-R20 | El detalle (`users.show`) usa header de identidad fijo + pestañas por `user_type` (`?tab=` en inglés: `summary`, `trajectory`, `projects`, `account`, `careers`, `advising`). Académico: Resumen / Trayectoria / Proyectos / Cuenta. Workforce: Resumen / Carreras y cargos / Asesorías / Cuenta. Staff: Resumen / Cuenta. Tab inválido → `summary`. Acciones de ciclo de vida viven en el menú Acciones del header (dialog con periodo visible), no en una card inferior. |
 
 ## Ciclo de vida
 
@@ -94,10 +95,12 @@ sequenceDiagram
 | USR-13 | Director | Misma generación de ingreso: el bloque hizo `advance` a cua. 3 / periodo P+1; dos reprobados hicieron `confirm` | Los dos irregulares quedan con el mismo `entry_academic_period_id` / etiqueta de generación, `current_term` sin +1 y `term_academic_period_id` = P+1; el bloque tiene `current_term` +1 | USR-R18 |
 | USR-14 | Gestor con `users.index` | Abre el listado con `user_type=academic` | Solo usuarios `academic`; el payload incluye `academic_status`, `generation` y `current_term` del perfil | USR-R19 |
 | USR-15 | Gestor con `users.index` | Abre el listado con `user_type=workforce` | Solo usuarios `workforce`; el payload incluye `can_be_advisor` del perfil docente | USR-R19 |
+| USR-16 | Gestor con `users.index` | Abre el detalle de un alumno | Ve header + pestañas Resumen, Trayectoria, Proyectos, Cuenta; `?tab=advising` cae a Resumen | USR-R20 |
+| USR-17 | Gestor con `users.index` | Abre el detalle de un docente | Ve pestañas Resumen, Carreras y cargos, Asesorías, Cuenta | USR-R20 |
 
 ## Referencias
 
-- Código: `app/Services/Users/UserProvisioningService.php`, `app/Services/Academic/StudentLifecycle.php`, `app/Support/UserRoles.php`
+- Código: `app/Services/Users/UserProvisioningService.php`, `app/Services/Users/UserShow/` (presenter + read models del detalle), `app/Services/Academic/StudentLifecycle.php`, `app/Support/UserRoles.php`
 - Tablas: `users`, `student_profiles`, `student_stage_records`, `student_term_changes`, `teacher_profiles`, `staff_profiles`, `career_assignments` ([database-schema](../technical/database-schema.md))
 - Permisos: `users.*`, `users.assign.{role}`, `users.career.any`, `users.password-link`
 - Relacionados: [02-roles-and-permissions.md](02-roles-and-permissions.md), [04-catalogs.md](04-catalogs.md), [flows/cohort-advance-and-calendar.md](../flows/cohort-advance-and-calendar.md#generación-vs-ancla)
