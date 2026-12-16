@@ -15,3 +15,10 @@ export {
   type MonthCalendarProps,
   type MonthCalendarValue,
 } from './MonthCalendar';
+export {
+  OverflowTabs,
+  type OverflowTabItem,
+  type OverflowTabsActivationMode,
+  type OverflowTabsClassNames,
+  type OverflowTabsProps,
+} from './overflow-tabs';

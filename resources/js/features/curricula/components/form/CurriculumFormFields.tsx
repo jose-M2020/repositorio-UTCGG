@@ -1,4 +1,4 @@
-import { CheckboxField, InputField } from '@/shared/components/form';
+import { CheckboxField, DatePickerField, InputField } from '@/shared/components/form';
 import type { CurriculumFormErrors, CurriculumFormValues } from '../../types';
 
 type CurriculumFormFieldsProps = {
@@ -24,13 +24,13 @@ export const CurriculumFormFields = ({
         error={errors.name}
       />
 
-      <InputField
+      <DatePickerField
         id="applies_from"
         name="applies_from"
         label="Vigente desde"
-        type="date"
         defaultValue={defaults?.applies_from ?? ''}
         error={errors.applies_from}
+        placeholder="Selecciona una fecha"
         hint={
           isEdit
             ? undefined
