@@ -3,6 +3,9 @@ import { cn } from 'cn';
 import { Textarea } from '@/shared/components/ui';
 import { FormField, fieldDescribedBy } from './FormField';
 
+const lockedFieldClassName =
+  'cursor-not-allowed caret-transparent border-border bg-muted text-muted-foreground opacity-100 placeholder:text-muted-foreground/70 dark:bg-muted';
+
 export type TextareaFieldProps = Omit<ComponentProps<'textarea'>, 'id'> & {
   id: string;
   label: string;
@@ -21,10 +24,13 @@ export const TextareaField = ({
   required,
   fieldClassName,
   className,
+  disabled,
+  readOnly,
   'aria-describedby': ariaDescribedBy,
   ...textareaProps
 }: TextareaFieldProps) => {
   const describedBy = ariaDescribedBy ?? fieldDescribedBy(id, { error, hint });
+  const isLocked = Boolean(disabled || readOnly);
 
   return (
     <FormField
@@ -39,8 +45,10 @@ export const TextareaField = ({
       <Textarea
         id={id}
         required={required}
+        disabled={disabled}
+        readOnly={readOnly}
         {...textareaProps}
-        className={cn(className)}
+        className={cn(isLocked && lockedFieldClassName, className)}
         aria-invalid={Boolean(error) || undefined}
         aria-describedby={describedBy}
       />

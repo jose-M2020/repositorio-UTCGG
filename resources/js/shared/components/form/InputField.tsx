@@ -3,6 +3,9 @@ import { cn } from 'cn';
 import { Input } from '@/shared/components/ui';
 import { FormField, fieldDescribedBy } from './FormField';
 
+const lockedFieldClassName =
+  'cursor-not-allowed caret-transparent border-border bg-muted text-muted-foreground opacity-100 placeholder:text-muted-foreground/70 dark:bg-muted';
+
 export type InputFieldProps = Omit<ComponentProps<'input'>, 'id'> & {
   id: string;
   label: string;
@@ -21,10 +24,13 @@ export const InputField = ({
   required,
   fieldClassName,
   className,
+  disabled,
+  readOnly,
   'aria-describedby': ariaDescribedBy,
   ...inputProps
 }: InputFieldProps) => {
   const describedBy = ariaDescribedBy ?? fieldDescribedBy(id, { error, hint });
+  const isLocked = Boolean(disabled || readOnly);
 
   return (
     <FormField
@@ -39,8 +45,10 @@ export const InputField = ({
       <Input
         id={id}
         required={required}
+        disabled={disabled}
+        readOnly={readOnly}
         {...inputProps}
-        className={cn(className)}
+        className={cn(isLocked && lockedFieldClassName, className)}
         aria-invalid={Boolean(error) || undefined}
         aria-describedby={describedBy}
       />

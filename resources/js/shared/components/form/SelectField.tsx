@@ -9,6 +9,9 @@ import {
 } from '@/shared/components/ui';
 import { FormField, fieldDescribedBy } from './FormField';
 
+const lockedTriggerClassName =
+  'cursor-not-allowed border-border bg-muted text-muted-foreground opacity-100 [&_svg]:text-muted-foreground';
+
 export type SelectOption = {
   value: string;
   label: string;
@@ -102,7 +105,11 @@ export const SelectField = ({
       >
         <SelectTrigger
           id={id}
-          className={cn('w-full', triggerClassName)}
+          className={cn(
+            'w-full',
+            disabled && lockedTriggerClassName,
+            triggerClassName,
+          )}
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={describedBy}
           aria-label={ariaLabel}

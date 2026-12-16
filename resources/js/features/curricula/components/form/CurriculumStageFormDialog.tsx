@@ -1,5 +1,6 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { Form } from '@inertiajs/react';
+import { CircleCheck } from 'lucide-react';
 import {
   store,
   update,
@@ -15,6 +16,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/shared/components/ui';
+import { CurriculumEmptyState } from '../list/CurriculumEmptyState';
 import { CurriculumStageFormFields } from './CurriculumStageFormFields';
 import type {
   CurriculumCareerSummary,
@@ -78,9 +80,12 @@ export const CurriculumStageFormDialog = (
         </DialogHeader>
 
         {availableLevels.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Todos los niveles educativos activos ya están en este plan.
-          </p>
+          <CurriculumEmptyState
+            compact
+            icon={<CircleCheck aria-hidden="true" />}
+            title="Sin niveles disponibles"
+            description="Todos los niveles educativos activos ya están en este plan."
+          />
         ) : (
           <Form {...formProps} className="space-y-6" onSuccess={handleSuccess}>
             {({ errors, processing }) => (
