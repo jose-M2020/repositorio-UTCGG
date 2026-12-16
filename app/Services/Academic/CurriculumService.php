@@ -77,7 +77,7 @@ class CurriculumService
      */
     public function updateStage(CurriculumStage $stage, array $data): CurriculumStage
     {
-        $curriculum = $stage->curriculum()->with('stages')->firstOrFail();
+        $curriculum = $stage->curriculum()->with(['stages', 'requirements'])->firstOrFail();
 
         if ($curriculum->hasAssignedStudents() && array_key_exists('total_terms', $data)
             && (int) $data['total_terms'] !== $stage->total_terms) {
@@ -100,6 +100,14 @@ class CurriculumService
             }
         }
 
+        if (array_key_exists('total_terms', $data)) {
+            $this->assertNoRequirementsBlockingStageShrink(
+                $curriculum,
+                $stage,
+                (int) $data['total_terms'],
+            );
+        }
+
         return DB::transaction(function () use ($stage, $curriculum, $data): CurriculumStage {
             $stage->fill([
                 'education_level_id' => $data['education_level_id'] ?? $stage->education_level_id,
@@ -116,13 +124,15 @@ class CurriculumService
 
     public function deleteStage(CurriculumStage $stage): void
     {
-        $curriculum = $stage->curriculum()->with('stages')->firstOrFail();
+        $curriculum = $stage->curriculum()->with(['stages', 'requirements'])->firstOrFail();
 
         if ($curriculum->hasAssignedStudents()) {
             throw ValidationException::withMessages([
                 'stage' => 'No se puede eliminar una etapa: el plan tiene alumnos asignados.',
             ]);
         }
+
+        $this->assertNoRequirementsBlockingStageRemoval($curriculum, $stage);
 
         DB::transaction(function () use ($stage, $curriculum): void {
             $stage->delete();
@@ -216,6 +226,91 @@ class CurriculumService
             ]);
             $firstTerm = $stage->fresh()->last_term_number + 1;
             $position++;
+        }
+    }
+
+    /**
+     * Policy A: refuse stage removal when requirements would become invalid or lose their stage range.
+     */
+    private function assertNoRequirementsBlockingStageRemoval(
+        Curriculum $curriculum,
+        CurriculumStage $stage,
+    ): void {
+        $inStage = $curriculum->requirements->filter(
+            fn (CurriculumRequirement $requirement): bool => $stage->containsTerm($requirement->term_number),
+        );
+
+        if ($inStage->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'stage' => sprintf(
+                    'No se puede eliminar la etapa: hay %d requisito(s) en cua. %d–%d. Elimínalos o muévelos antes.',
+                    $inStage->count(),
+                    $stage->first_term_number,
+                    $stage->last_term_number,
+                ),
+            ]);
+        }
+
+        $newLastTerm = $curriculum->last_term_number - $stage->total_terms;
+        $outOfPlan = $curriculum->requirements->filter(
+            fn (CurriculumRequirement $requirement): bool => $requirement->term_number > $newLastTerm,
+        );
+
+        if ($outOfPlan->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'stage' => sprintf(
+                    'No se puede eliminar la etapa: %d requisito(s) quedarían fuera del plan (cua. > %d). Elimínalos o muévelos antes.',
+                    $outOfPlan->count(),
+                    $newLastTerm,
+                ),
+            ]);
+        }
+    }
+
+    /**
+     * Policy A: refuse shrinking a stage when requirements sit in the cut terms or would leave the plan.
+     */
+    private function assertNoRequirementsBlockingStageShrink(
+        Curriculum $curriculum,
+        CurriculumStage $stage,
+        int $newTotalTerms,
+    ): void {
+        if ($newTotalTerms >= $stage->total_terms) {
+            return;
+        }
+
+        $cutFrom = $stage->first_term_number + $newTotalTerms;
+        $cutTo = $stage->last_term_number;
+        $inCutRange = $curriculum->requirements->filter(
+            fn (CurriculumRequirement $requirement): bool => $requirement->term_number >= $cutFrom
+                && $requirement->term_number <= $cutTo,
+        );
+
+        if ($inCutRange->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'total_terms' => sprintf(
+                    'No se puede reducir la duración: hay %d requisito(s) en cua. %d–%d. Elimínalos o muévelos antes.',
+                    $inCutRange->count(),
+                    $cutFrom,
+                    $cutTo,
+                ),
+            ]);
+        }
+
+        $delta = $stage->total_terms - $newTotalTerms;
+        $newLastTerm = $curriculum->last_term_number - $delta;
+        $outOfPlan = $curriculum->requirements->filter(
+            fn (CurriculumRequirement $requirement): bool => $requirement->term_number > $newLastTerm,
+        );
+
+        if ($outOfPlan->isNotEmpty()) {
+            throw ValidationException::withMessages([
+                'total_terms' => sprintf(
+                    'No se puede reducir la duración: %d requisito(s) quedarían fuera del plan (cua. > %d). Elimínalos o muévelos antes.',
+                    $outOfPlan->count(),
+                    $newLastTerm,
+                ),
+            ]);
         }
     }
 }

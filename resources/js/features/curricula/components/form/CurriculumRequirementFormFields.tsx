@@ -5,23 +5,33 @@ import type {
   ProjectTypeOption,
 } from '../../types';
 
+type TermOption = {
+  value: string;
+  label: string;
+};
+
 type CurriculumRequirementFormFieldsProps = {
   errors: CurriculumRequirementFormErrors;
   projectTypes: ProjectTypeOption[];
-  lastTermNumber: number;
+  termOptions: TermOption[];
   defaults?: CurriculumRequirementFormValues;
 };
 
 export const CurriculumRequirementFormFields = ({
   errors,
   projectTypes,
-  lastTermNumber,
+  termOptions,
   defaults,
 }: CurriculumRequirementFormFieldsProps) => {
   const typeOptions = projectTypes.map((type) => ({
     value: String(type.id),
     label: `${type.code} — ${type.name}`,
   }));
+
+  const defaultTerm =
+    defaults?.term_number !== undefined
+      ? String(defaults.term_number)
+      : (termOptions[0]?.value ?? '');
 
   return (
     <div className="space-y-4">
@@ -36,17 +46,16 @@ export const CurriculumRequirementFormFields = ({
         error={errors.project_type_id}
       />
 
-      <InputField
+      <SelectField
         id="term_number"
         name="term_number"
         label="Cuatrimestre"
-        type="number"
-        min={1}
-        max={lastTermNumber}
         required
-        defaultValue={defaults?.term_number ?? 1}
+        options={termOptions}
+        placeholder="Selecciona un cuatrimestre"
+        defaultValue={defaultTerm}
         error={errors.term_number}
-        hint={`Debe estar entre 1 y ${lastTermNumber}.`}
+        hint="Solo se listan los cuatrimestres de esta etapa."
       />
 
       <CheckboxField
@@ -64,7 +73,7 @@ export const CurriculumRequirementFormFields = ({
         label="Notas"
         defaultValue={defaults?.notes ?? ''}
         error={errors.notes}
-        hint="Opcional. Aclaraciones para coordinacion academica."
+        hint="Opcional. Aclaraciones para coordinación académica."
       />
     </div>
   );

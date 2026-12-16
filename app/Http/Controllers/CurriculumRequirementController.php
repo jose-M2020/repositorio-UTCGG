@@ -31,13 +31,24 @@ class CurriculumRequirementController extends Controller implements HasMiddlewar
     {
         $this->assertBelongs($career, $curriculum);
 
+        $lastTerm = $curriculum->loadMissing('stages')->last_term_number;
+        $maxTerm = max(1, $lastTerm);
+
         $validated = $request->validate([
             'project_type_id' => [
                 'required',
                 'integer',
                 Rule::exists('project_types', 'id')->where(fn ($query) => $query->where('is_active', true)),
             ],
-            'term_number' => ['required', 'integer', 'min:1', 'max:30'],
+            'term_number' => [
+                'required',
+                'integer',
+                'min:1',
+                'max:'.$maxTerm,
+                Rule::unique('curriculum_requirements', 'term_number')
+                    ->where('curriculum_id', $curriculum->id)
+                    ->where('project_type_id', $request->input('project_type_id')),
+            ],
             'is_mandatory' => ['sometimes', 'boolean'],
             'notes' => ['nullable', 'string', 'max:255'],
         ]);
@@ -57,13 +68,26 @@ class CurriculumRequirementController extends Controller implements HasMiddlewar
     ): RedirectResponse {
         $this->assertBelongs($career, $curriculum, $requirement);
 
+        $lastTerm = $curriculum->loadMissing('stages')->last_term_number;
+        $maxTerm = max(1, $lastTerm);
+        $projectTypeId = $request->input('project_type_id', $requirement->project_type_id);
+
         $validated = $request->validate([
             'project_type_id' => [
                 'sometimes',
                 'integer',
                 Rule::exists('project_types', 'id'),
             ],
-            'term_number' => ['sometimes', 'integer', 'min:1', 'max:30'],
+            'term_number' => [
+                'sometimes',
+                'integer',
+                'min:1',
+                'max:'.$maxTerm,
+                Rule::unique('curriculum_requirements', 'term_number')
+                    ->where('curriculum_id', $curriculum->id)
+                    ->where('project_type_id', $projectTypeId)
+                    ->ignore($requirement->id),
+            ],
             'is_mandatory' => ['sometimes', 'boolean'],
             'notes' => ['nullable', 'string', 'max:255'],
         ]);

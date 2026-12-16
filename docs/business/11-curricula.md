@@ -35,6 +35,7 @@ No cubre asignación de alumnos al plan ni avance de cohorte: [03-users-and-prof
 | CUR-R7 | `project_types.requires_term = true` significa que el tipo se rige por el plan (inscripción fuera de plan exige motivo en módulos posteriores). |
 | CUR-R8 | Gestionar requiere `curricula.manage`. |
 | CUR-R9 | Al alta de alumno, el plan activo solo aplica si `applies_from` es null o `applies_from <= starts_at` del periodo de ingreso; si no hay plan aplicable, el alta falla con validación (no se crea perfil a medias). |
+| CUR-R10 | No se elimina ni se reduce `total_terms` de una etapa si hay requisitos cuyo `term_number` cae en el rango afectado o quedaría fuera del plan tras resecuenciar. Hay que eliminar o mover esos requisitos antes. Los requisitos no tienen FK a etapa: se anclan al plan por `term_number`. |
 
 ## Escenarios
 
@@ -45,6 +46,10 @@ No cubre asignación de alumnos al plan ni avance de cohorte: [03-users-and-prof
 | CUR-03 | Director | Agrega requisito en término 13 con plan de 12 | Validación falla en `term_number` | CUR-R4 |
 | CUR-04 | Alumno | Abre `careers/{id}/curricula` | 403 Forbidden | CUR-R8 |
 | CUR-05 | Director | Alta alumno; plan activo con `applies_from` posterior al `starts_at` del periodo de ingreso | Validación: no se asigna plan; mensaje de plan no aplicable | CUR-R9 |
+| CUR-06 | Director | Plan TSU+Ing con requisito en cua. 7; intenta eliminar Ingeniería | Flash/validación de error; etapa y requisito siguen | CUR-R10 |
+| CUR-07 | Director | Plan TSU+Ing con requisito en cua. 7; intenta eliminar TSU | Error: el requisito quedaría fuera del plan; etapa no se elimina | CUR-R10 |
+| CUR-08 | Director | Etapa de 6 cua. con requisito en cua. 6; reduce `total_terms` a 4 | Validación falla en `total_terms` | CUR-R10 |
+| CUR-09 | Director | Intenta crear el mismo `project_type_id` + `term_number` otra vez | Validación falla en `term_number` (unique) | CUR-R5 |
 
 ## Referencias
 

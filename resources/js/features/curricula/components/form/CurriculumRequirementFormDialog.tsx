@@ -1,6 +1,9 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { Form } from '@inertiajs/react';
-import { store } from '@/actions/App/Http/Controllers/CurriculumRequirementController';
+import {
+  store,
+  update,
+} from '@/actions/App/Http/Controllers/CurriculumRequirementController';
 import {
   Button,
   Dialog,
@@ -13,30 +16,54 @@ import {
   DialogTrigger,
 } from '@/shared/components/ui';
 import { CurriculumRequirementFormFields } from './CurriculumRequirementFormFields';
+import { termOptionsForStage } from '../../utils/stageRequirements';
 import type {
   CurriculumCareerSummary,
   CurriculumItem,
+  CurriculumRequirementItem,
+  CurriculumStageItem,
   ProjectTypeOption,
 } from '../../types';
 
-type CurriculumRequirementFormDialogProps = {
+type CurriculumRequirementFormDialogBaseProps = {
   career: CurriculumCareerSummary;
   curriculum: CurriculumItem;
+  stage: CurriculumStageItem;
   projectTypes: ProjectTypeOption[];
   trigger: ReactElement;
   triggerContent: ReactNode;
 };
 
-export const CurriculumRequirementFormDialog = ({
-  career,
-  curriculum,
-  projectTypes,
-  trigger,
-  triggerContent,
-}: CurriculumRequirementFormDialogProps) => {
+type CurriculumRequirementFormDialogProps = CurriculumRequirementFormDialogBaseProps &
+  (
+    | { mode: 'create' }
+    | { mode: 'edit'; requirement: CurriculumRequirementItem }
+  );
+
+export const CurriculumRequirementFormDialog = (
+  props: CurriculumRequirementFormDialogProps,
+) => {
+  const {
+    career,
+    curriculum,
+    stage,
+    projectTypes,
+    trigger,
+    triggerContent,
+    mode,
+  } = props;
   const [open, setOpen] = useState(false);
-  const formProps = store.form([career.id, curriculum.id]);
-  const canAddRequirement = curriculum.last_term_number >= 1;
+  const isEdit = mode === 'edit';
+  const requirement = isEdit ? props.requirement : null;
+
+  const stageLabel = stage.education_level.code;
+  const termOptions = termOptionsForStage(stage, stageLabel);
+  const canAddRequirement = termOptions.length > 0;
+
+  const formProps =
+    isEdit && requirement
+      ? update.form([career.id, curriculum.id, requirement.id])
+      : store.form([career.id, curriculum.id]);
 
   const handleSuccess = () => {
     setOpen(false);
@@ -48,15 +75,19 @@ export const CurriculumRequirementFormDialog = ({
 
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Agregar requisito</DialogTitle>
+          <DialogTitle>
+            {isEdit ? 'Editar requisito' : 'Agregar requisito'}
+          </DialogTitle>
           <DialogDescription>
-            Define un proyecto requerido en un cuatrimestre de {curriculum.name}.
+            {isEdit
+              ? `Actualiza el requisito en ${stage.education_level.name} (${curriculum.name}).`
+              : `Define un proyecto requerido en ${stage.education_level.name} de ${curriculum.name}.`}
           </DialogDescription>
         </DialogHeader>
 
         {!canAddRequirement ? (
           <p className="text-sm text-muted-foreground">
-            Agrega al menos una etapa antes de registrar requisitos.
+            Esta etapa no tiene cuatrimestres disponibles.
           </p>
         ) : (
           <Form {...formProps} className="space-y-6" onSuccess={handleSuccess}>
@@ -65,7 +96,22 @@ export const CurriculumRequirementFormDialog = ({
                 <CurriculumRequirementFormFields
                   errors={errors}
                   projectTypes={projectTypes}
-                  lastTermNumber={curriculum.last_term_number}
+                  termOptions={termOptions}
+                  defaults={
+                    requirement
+                      ? {
+                          project_type_id: String(requirement.project_type_id),
+                          term_number: requirement.term_number,
+                          is_mandatory: requirement.is_mandatory,
+                          notes: requirement.notes ?? '',
+                        }
+                      : {
+                          project_type_id: '',
+                          term_number: stage.first_term_number,
+                          is_mandatory: true,
+                          notes: '',
+                        }
+                  }
                 />
                 <DialogFooter>
                   <DialogClose
@@ -74,7 +120,11 @@ export const CurriculumRequirementFormDialog = ({
                     Cancelar
                   </DialogClose>
                   <Button type="submit" disabled={processing}>
-                    {processing ? 'Guardando...' : 'Agregar requisito'}
+                    {processing
+                      ? 'Guardando...'
+                      : isEdit
+                        ? 'Actualizar'
+                        : 'Agregar requisito'}
                   </Button>
                 </DialogFooter>
               </>

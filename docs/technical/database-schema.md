@@ -363,6 +363,7 @@ Unique: `(curriculum_id, position)`, `(curriculum_id, education_level_id)`. Acce
 ### `curriculum_requirements`
 
 En qué cuatrimestre del plan toca cada tipo de proyecto (configurado por carrera/versión).
+No hay FK a `curriculum_stages`: la etapa se deriva del rango (`first_term_number`…`last_term_number`). Borrar o acortar una etapa se bloquea si hay requisitos en el rango afectado (CUR-R10).
 
 
 | Campo                       | Tipo                 | Notas             | Propósito                     |

@@ -77,7 +77,7 @@ store.post = (args: { career: number | { id: number }, curriculum: number | { id
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\CurriculumRequirementController::update
- * @see app/Http/Controllers/CurriculumRequirementController.php:52
+ * @see app/Http/Controllers/CurriculumRequirementController.php:63
  * @route '/careers/{career}/curricula/{curriculum}/requirements/{requirement}'
  */
 export const update = (args: { career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -92,7 +92,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\CurriculumRequirementController::update
- * @see app/Http/Controllers/CurriculumRequirementController.php:52
+ * @see app/Http/Controllers/CurriculumRequirementController.php:63
  * @route '/careers/{career}/curricula/{curriculum}/requirements/{requirement}'
  */
 update.url = (args: { career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } ], options?: RouteQueryOptions) => {
@@ -127,7 +127,7 @@ update.url = (args: { career: number | { id: number }, curriculum: number | { id
 
 /**
 * @see \App\Http\Controllers\CurriculumRequirementController::update
- * @see app/Http/Controllers/CurriculumRequirementController.php:52
+ * @see app/Http/Controllers/CurriculumRequirementController.php:63
  * @route '/careers/{career}/curricula/{curriculum}/requirements/{requirement}'
  */
 update.put = (args: { career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -137,7 +137,7 @@ update.put = (args: { career: number | { id: number }, curriculum: number | { id
 
     /**
 * @see \App\Http\Controllers\CurriculumRequirementController::update
- * @see app/Http/Controllers/CurriculumRequirementController.php:52
+ * @see app/Http/Controllers/CurriculumRequirementController.php:63
  * @route '/careers/{career}/curricula/{curriculum}/requirements/{requirement}'
  */
     const updateForm = (args: { career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -152,7 +152,7 @@ update.put = (args: { career: number | { id: number }, curriculum: number | { id
 
             /**
 * @see \App\Http\Controllers\CurriculumRequirementController::update
- * @see app/Http/Controllers/CurriculumRequirementController.php:52
+ * @see app/Http/Controllers/CurriculumRequirementController.php:63
  * @route '/careers/{career}/curricula/{curriculum}/requirements/{requirement}'
  */
         updateForm.put = (args: { career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -168,7 +168,7 @@ update.put = (args: { career: number | { id: number }, curriculum: number | { id
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\CurriculumRequirementController::destroy
- * @see app/Http/Controllers/CurriculumRequirementController.php:78
+ * @see app/Http/Controllers/CurriculumRequirementController.php:102
  * @route '/careers/{career}/curricula/{curriculum}/requirements/{requirement}'
  */
 export const destroy = (args: { career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -183,7 +183,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\CurriculumRequirementController::destroy
- * @see app/Http/Controllers/CurriculumRequirementController.php:78
+ * @see app/Http/Controllers/CurriculumRequirementController.php:102
  * @route '/careers/{career}/curricula/{curriculum}/requirements/{requirement}'
  */
 destroy.url = (args: { career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } ], options?: RouteQueryOptions) => {
@@ -218,7 +218,7 @@ destroy.url = (args: { career: number | { id: number }, curriculum: number | { i
 
 /**
 * @see \App\Http\Controllers\CurriculumRequirementController::destroy
- * @see app/Http/Controllers/CurriculumRequirementController.php:78
+ * @see app/Http/Controllers/CurriculumRequirementController.php:102
  * @route '/careers/{career}/curricula/{curriculum}/requirements/{requirement}'
  */
 destroy.delete = (args: { career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -228,7 +228,7 @@ destroy.delete = (args: { career: number | { id: number }, curriculum: number | 
 
     /**
 * @see \App\Http\Controllers\CurriculumRequirementController::destroy
- * @see app/Http/Controllers/CurriculumRequirementController.php:78
+ * @see app/Http/Controllers/CurriculumRequirementController.php:102
  * @route '/careers/{career}/curricula/{curriculum}/requirements/{requirement}'
  */
     const destroyForm = (args: { career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -243,7 +243,7 @@ destroy.delete = (args: { career: number | { id: number }, curriculum: number | 
 
             /**
 * @see \App\Http\Controllers\CurriculumRequirementController::destroy
- * @see app/Http/Controllers/CurriculumRequirementController.php:78
+ * @see app/Http/Controllers/CurriculumRequirementController.php:102
  * @route '/careers/{career}/curricula/{curriculum}/requirements/{requirement}'
  */
         destroyForm.delete = (args: { career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } } | [career: number | { id: number }, curriculum: number | { id: number }, requirement: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

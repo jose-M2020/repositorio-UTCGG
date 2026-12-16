@@ -9,12 +9,14 @@ type CurriculumStageFormFieldsProps = {
   errors: CurriculumStageFormErrors;
   educationLevels: EducationLevelOption[];
   defaults?: CurriculumStageFormValues;
+  lockDuration?: boolean;
 };
 
 export const CurriculumStageFormFields = ({
   errors,
   educationLevels,
   defaults,
+  lockDuration = false,
 }: CurriculumStageFormFieldsProps) => {
   const levelOptions = educationLevels.map((level) => ({
     value: String(level.id),
@@ -44,13 +46,18 @@ export const CurriculumStageFormFields = ({
         required
         defaultValue={defaults?.total_terms ?? 6}
         error={errors.total_terms}
-        hint="Los cuatrimestres se numeran de forma continua en el plan."
+        disabled={lockDuration}
+        hint={
+          lockDuration
+            ? 'No se puede cambiar la duración: el plan tiene alumnos asignados.'
+            : 'Los cuatrimestres se numeran de forma continua en el plan. Si hay requisitos en los cuatrimestres que se eliminarían, hay que moverlos o borrarlos antes.'
+        }
       />
 
       <InputField
         id="degree_title"
         name="degree_title"
-        label="Titulo al egreso"
+        label="Título al egreso"
         defaultValue={defaults?.degree_title ?? ''}
         error={errors.degree_title}
         hint="Opcional. Ejemplo: TSU en Tecnologías de la Información."

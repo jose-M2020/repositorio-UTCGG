@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { index as careersIndex } from '@/routes/careers';
 import { Button } from '@/shared/components/ui';
@@ -12,7 +12,6 @@ export const CareerCurriculaIndexContainer = ({
   educationLevels,
   projectTypes,
 }: CareerCurriculaIndexProps) => {
-  const { flash } = usePage().props;
   const careerTitle = `${career.code} — ${career.name}`;
 
   return (
@@ -28,11 +27,11 @@ export const CareerCurriculaIndexContainer = ({
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+            <h1 className="text-2xl font-semibold text-foreground">
               Planes de estudio
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              {careerTitle} · Etapas, cuatrimestres y requisitos academicos.
+            <p className="text-sm text-muted-foreground">
+              {careerTitle} · Etapas, cuatrimestres y requisitos académicos.
             </p>
           </div>
           <CurriculumFormDialog
@@ -44,21 +43,9 @@ export const CareerCurriculaIndexContainer = ({
         </div>
       </header>
 
-      {flash.status ? (
-        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
-          {flash.status}
-        </p>
-      ) : null}
-
-      {flash.error ? (
-        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
-          {flash.error}
-        </p>
-      ) : null}
-
       {curricula.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
-          Esta carrera aun no tiene planes de estudio. Crea el primero para
+          Esta carrera aún no tiene planes de estudio. Crea el primero para
           definir etapas y requisitos.
         </p>
       ) : (

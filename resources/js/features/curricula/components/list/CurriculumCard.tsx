@@ -1,13 +1,13 @@
 import { Pencil, Plus } from 'lucide-react';
 import { destroy as destroyCurriculum } from '@/actions/App/Http/Controllers/CurriculumController';
 import { destroy as destroyRequirement } from '@/actions/App/Http/Controllers/CurriculumRequirementController';
-import { destroy as destroyStage } from '@/actions/App/Http/Controllers/CurriculumStageController';
 import { ConfirmDeleteButton } from '@/shared/components/ConfirmDeleteButton';
 import { Button } from '@/shared/components/ui';
 import { CurriculumFormDialog } from '../form/CurriculumFormDialog';
-import { CurriculumRequirementFormDialog } from '../form/CurriculumRequirementFormDialog';
 import { CurriculumStageFormDialog } from '../form/CurriculumStageFormDialog';
 import { CurriculumActiveBadge } from './CurriculumActiveBadge';
+import { CurriculumStageBlock } from './CurriculumStageBlock';
+import { orphanRequirements } from '../../utils/stageRequirements';
 import type {
   CurriculumCareerSummary,
   CurriculumItem,
@@ -31,16 +31,17 @@ export const CurriculumCard = ({
   const curriculumDeleteDisabled = curriculum.has_students
     ? 'El plan tiene alumnos asignados.'
     : undefined;
-  const stageDeleteDisabled = curriculum.has_students
-    ? 'El plan tiene alumnos asignados.'
-    : undefined;
+  const orphans = orphanRequirements(
+    curriculum.stages,
+    curriculum.requirements,
+  );
 
   return (
     <article className="rounded-xl border border-border bg-card p-5 shadow-sm">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="text-lg font-semibold text-foreground">
               {curriculum.name}
             </h2>
             <CurriculumActiveBadge isActive={curriculum.is_active} />
@@ -78,107 +79,76 @@ export const CurriculumCard = ({
         </div>
       </header>
 
-      <div className="mt-4 space-y-6">
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-medium text-slate-900 dark:text-slate-100">
-              Etapas
-            </h3>
-            <CurriculumStageFormDialog
-              career={career}
-              curriculum={curriculum}
-              educationLevels={educationLevels}
-              trigger={<Button type="button" variant="outline" size="sm" />}
-              triggerContent={
-                <>
-                  <Plus className="mr-1.5 size-4" aria-hidden="true" />
-                  Etapa
-                </>
-              }
-            />
-          </div>
-
-          {curriculum.stages.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Sin etapas. Agrega niveles educativos para numerar cuatrimestres.
+      <section className="mt-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-medium text-foreground">Etapas</h3>
+            <p className="text-xs text-muted-foreground">
+              Define niveles y, dentro de cada uno, los requisitos por
+              cuatrimestre.
             </p>
-          ) : (
-            <ul className="divide-y divide-border rounded-lg border border-border">
-              {curriculum.stages.map((stage) => {
-                const stageLabel = `${stage.education_level.code} — ${stage.education_level.name}`;
-                const termRange = `Cua. ${stage.first_term_number}–${stage.last_term_number}`;
-
-                return (
-                  <li
-                    key={stage.id}
-                    className="flex flex-wrap items-start justify-between gap-2 px-3 py-2.5 text-sm"
-                  >
-                    <div>
-                      <p className="font-medium">{stageLabel}</p>
-                      <p className="text-muted-foreground">
-                        {termRange} · {stage.total_terms} cuatrimestre
-                        {stage.total_terms === 1 ? '' : 's'}
-                        {stage.degree_title
-                          ? ` · ${stage.degree_title}`
-                          : null}
-                      </p>
-                    </div>
-                    <ConfirmDeleteButton
-                      form={destroyStage.form([
-                        career.id,
-                        curriculum.id,
-                        stage.id,
-                      ])}
-                      itemLabel={stageLabel}
-                      disabledReason={stageDeleteDisabled}
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-medium text-slate-900 dark:text-slate-100">
-              Requisitos de proyecto
-            </h3>
-            <CurriculumRequirementFormDialog
-              career={career}
-              curriculum={curriculum}
-              projectTypes={projectTypes}
-              trigger={<Button type="button" variant="outline" size="sm" />}
-              triggerContent={
-                <>
-                  <Plus className="mr-1.5 size-4" aria-hidden="true" />
-                  Requisito
-                </>
-              }
-            />
           </div>
+          <CurriculumStageFormDialog
+            mode="create"
+            career={career}
+            curriculum={curriculum}
+            educationLevels={educationLevels}
+            trigger={<Button type="button" variant="outline" size="sm" />}
+            triggerContent={
+              <>
+                <Plus className="mr-1.5 size-4" aria-hidden="true" />
+                Etapa
+              </>
+            }
+          />
+        </div>
 
-          {curriculum.requirements.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Sin requisitos registrados para este plan.
+        {curriculum.stages.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+            Sin etapas. Agrega un nivel educativo para numerar cuatrimestres y
+            luego registrar requisitos dentro de cada etapa.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border rounded-lg border border-border">
+            {curriculum.stages.map((stage) => (
+              <CurriculumStageBlock
+                key={stage.id}
+                career={career}
+                curriculum={curriculum}
+                stage={stage}
+                educationLevels={educationLevels}
+                projectTypes={projectTypes}
+              />
+            ))}
+          </ul>
+        )}
+
+        {orphans.length > 0 ? (
+          <div className="space-y-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+            <p className="text-sm font-medium text-destructive">
+              Requisitos fuera de etapa
             </p>
-          ) : (
-            <ul className="divide-y divide-border rounded-lg border border-border">
-              {curriculum.requirements.map((requirement) => {
+            <p className="text-xs text-muted-foreground">
+              Estos cuatrimestres ya no pertenecen a ninguna etapa del plan.
+              Elimínalos o ajusta las etapas.
+            </p>
+            <ul className="divide-y divide-border rounded-md border border-border bg-background">
+              {orphans.map((requirement) => {
                 const requirementLabel = `${requirement.project_type.name} (cua. ${requirement.term_number})`;
 
                 return (
                   <li
                     key={requirement.id}
-                    className="flex flex-wrap items-start justify-between gap-2 px-3 py-2.5 text-sm"
+                    className="flex flex-wrap items-start justify-between gap-2 px-3 py-2 text-sm"
                   >
                     <div>
-                      <p className="font-medium">{requirementLabel}</p>
+                      <p className="font-medium text-foreground">
+                        {requirementLabel}
+                      </p>
                       <p className="text-muted-foreground">
                         {requirement.project_type.code}
                         {' · '}
                         {requirement.is_mandatory ? 'Obligatorio' : 'Opcional'}
-                        {requirement.notes ? ` · ${requirement.notes}` : null}
                       </p>
                     </div>
                     <ConfirmDeleteButton
@@ -193,9 +163,9 @@ export const CurriculumCard = ({
                 );
               })}
             </ul>
-          )}
-        </section>
-      </div>
+          </div>
+        ) : null}
+      </section>
     </article>
   );
 };

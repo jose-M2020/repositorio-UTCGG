@@ -1,6 +1,9 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { Form } from '@inertiajs/react';
-import { store } from '@/actions/App/Http/Controllers/CurriculumStageController';
+import {
+  store,
+  update,
+} from '@/actions/App/Http/Controllers/CurriculumStageController';
 import {
   Button,
   Dialog,
@@ -16,10 +19,11 @@ import { CurriculumStageFormFields } from './CurriculumStageFormFields';
 import type {
   CurriculumCareerSummary,
   CurriculumItem,
+  CurriculumStageItem,
   EducationLevelOption,
 } from '../../types';
 
-type CurriculumStageFormDialogProps = {
+type CurriculumStageFormDialogBaseProps = {
   career: CurriculumCareerSummary;
   curriculum: CurriculumItem;
   educationLevels: EducationLevelOption[];
@@ -27,21 +31,31 @@ type CurriculumStageFormDialogProps = {
   triggerContent: ReactNode;
 };
 
-export const CurriculumStageFormDialog = ({
-  career,
-  curriculum,
-  educationLevels,
-  trigger,
-  triggerContent,
-}: CurriculumStageFormDialogProps) => {
+type CurriculumStageFormDialogProps = CurriculumStageFormDialogBaseProps &
+  ({ mode: 'create' } | { mode: 'edit'; stage: CurriculumStageItem });
+
+export const CurriculumStageFormDialog = (
+  props: CurriculumStageFormDialogProps,
+) => {
+  const { career, curriculum, educationLevels, trigger, triggerContent, mode } =
+    props;
   const [open, setOpen] = useState(false);
+  const isEdit = mode === 'edit';
+  const stage = isEdit ? props.stage : null;
+
   const usedLevelIds = new Set(
-    curriculum.stages.map((stage) => stage.education_level_id),
+    curriculum.stages
+      .filter((item) => !stage || item.id !== stage.id)
+      .map((item) => item.education_level_id),
   );
   const availableLevels = educationLevels.filter(
     (level) => !usedLevelIds.has(level.id),
   );
-  const formProps = store.form([career.id, curriculum.id]);
+
+  const formProps =
+    isEdit && stage
+      ? update.form([career.id, curriculum.id, stage.id])
+      : store.form([career.id, curriculum.id]);
 
   const handleSuccess = () => {
     setOpen(false);
@@ -53,16 +67,19 @@ export const CurriculumStageFormDialog = ({
 
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Agregar etapa</DialogTitle>
+          <DialogTitle>
+            {isEdit ? 'Editar etapa' : 'Agregar etapa'}
+          </DialogTitle>
           <DialogDescription>
-            Añade un nivel educativo a {curriculum.name}. Los cuatrimestres
-            continuan despues de la etapa anterior.
+            {isEdit
+              ? `Actualiza ${stage?.education_level.name} en ${curriculum.name}.`
+              : `Añade un nivel educativo a ${curriculum.name}. Los cuatrimestres continúan después de la etapa anterior.`}
           </DialogDescription>
         </DialogHeader>
 
         {availableLevels.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Todos los niveles educativos activos ya estan en este plan.
+            Todos los niveles educativos activos ya están en este plan.
           </p>
         ) : (
           <Form {...formProps} className="space-y-6" onSuccess={handleSuccess}>
@@ -71,6 +88,16 @@ export const CurriculumStageFormDialog = ({
                 <CurriculumStageFormFields
                   errors={errors}
                   educationLevels={availableLevels}
+                  lockDuration={Boolean(curriculum.has_students && isEdit)}
+                  defaults={
+                    stage
+                      ? {
+                          education_level_id: String(stage.education_level_id),
+                          total_terms: stage.total_terms,
+                          degree_title: stage.degree_title ?? '',
+                        }
+                      : undefined
+                  }
                 />
                 <DialogFooter>
                   <DialogClose
@@ -79,7 +106,11 @@ export const CurriculumStageFormDialog = ({
                     Cancelar
                   </DialogClose>
                   <Button type="submit" disabled={processing}>
-                    {processing ? 'Guardando...' : 'Agregar etapa'}
+                    {processing
+                      ? 'Guardando...'
+                      : isEdit
+                        ? 'Actualizar'
+                        : 'Agregar etapa'}
                   </Button>
                 </DialogFooter>
               </>
