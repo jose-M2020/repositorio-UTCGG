@@ -8,7 +8,6 @@ import {
 } from 'react';
 import { cn } from 'cn';
 import {
-  OverflowMenuCheckIcon,
   OverflowMoreTriggerContent,
   OverflowTabContent,
 } from './parts';
@@ -201,12 +200,10 @@ export const OverflowTabsMenu = ({
         onClick={() => (open ? setOpen(false) : openMenu('active'))}
         onKeyDown={handleButtonKeyDown}
       >
-        <OverflowMoreTriggerContent label={label} />
-        {activeItem ? (
-          <span id={activeLabelId} className="sr-only">
-            ({activeItem.label})
-          </span>
-        ) : null}
+        <OverflowMoreTriggerContent
+          label={hasActive ? activeItem.label : label}
+          labelId={hasActive ? activeLabelId : undefined}
+        />
       </button>
 
       {open ? (
@@ -244,7 +241,6 @@ export const OverflowTabsMenu = ({
                 onClick={() => handleSelect(item.value)}
               >
                 <OverflowTabContent item={item} classNames={classNames} />
-                {isActive ? <OverflowMenuCheckIcon /> : null}
               </button>
             );
           })}

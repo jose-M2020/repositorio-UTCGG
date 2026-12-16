@@ -61,6 +61,14 @@ export type OverflowTabsProps<T extends string = string> = {
   /** Keep inactive panels mounted (hidden) to preserve their state. */
   keepMounted?: boolean;
 
+  /**
+   * Optional nested card (tabs + panel in one bordered box).
+   * Prefer the page pattern: put title + OverflowTabs inside
+   * `overflowTabsPageHeader`, and render the panel on the page background.
+   * @default false
+   */
+  framed?: boolean;
+
   className?: string;
   classNames?: OverflowTabsClassNames;
 

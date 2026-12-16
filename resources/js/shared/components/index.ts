@@ -17,6 +17,11 @@ export {
 } from './MonthCalendar';
 export {
   OverflowTabs,
+  overflowTabsListBare,
+  overflowTabsListFramed,
+  overflowTabsPageHeader,
+  overflowTabsPanelBase,
+  overflowTabsRootFramed,
   type OverflowTabItem,
   type OverflowTabsActivationMode,
   type OverflowTabsClassNames,

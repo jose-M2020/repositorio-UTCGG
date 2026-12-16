@@ -1,12 +1,11 @@
 import { lazy, Suspense, useState } from 'react';
 import { usePage } from '@inertiajs/react';
+import { cn } from 'cn';
 import { AUTH_ABILITIES, type Auth } from '@/features/auth/types';
 import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/shared/components/ui';
+  OverflowTabs,
+  overflowTabsPageHeader,
+} from '@/shared/components/overflow-tabs';
 import { UserHeader } from '../components/show/UserHeader';
 import {
   USER_SHOW_TAB_REGISTRY,
@@ -122,50 +121,51 @@ export const UserShowContainer = ({
   };
 
   return (
-    <main className="page-container space-y-6 py-8">
-      <UserHeader
-        user={user}
-        academicPeriodOptions={academicPeriodOptions}
-        defaultAcademicPeriodId={defaultAcademicPeriodId}
-        canEdit={canEdit}
-        onEdit={handleEdit}
-      />
+    <main className="flex flex-1 flex-col">
+      <header className={overflowTabsPageHeader}>
+        <div className="page-container space-y-4 pt-8">
+          <UserHeader
+            user={user}
+            academicPeriodOptions={academicPeriodOptions}
+            defaultAcademicPeriodId={defaultAcademicPeriodId}
+            canEdit={canEdit}
+            onEdit={handleEdit}
+          />
 
-      <Tabs
-        value={resolvedSection}
-        onValueChange={handleTabChange}
-        className="gap-6"
-      >
-        <TabsList
-          variant="line"
-          aria-label="Secciones del perfil"
-          className="h-auto w-full justify-start gap-4 overflow-x-auto rounded-none border-b border-border bg-transparent p-0"
-        >
-          {tabs.map((tab) => (
-            <TabsTrigger
-              key={tab.id}
-              value={tab.id}
-              className="rounded-none border-b-2 border-transparent px-1 pb-3 data-active:border-primary data-active:bg-transparent"
-            >
-              {tab.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
+          <OverflowTabs
+            value={resolvedSection}
+            onValueChange={handleTabChange}
+            aria-label="Secciones del perfil"
+            overflowLabel="Más"
+            items={tabs.map((tab) => ({
+              value: tab.id,
+              label: tab.label,
+            }))}
+          />
+        </div>
+      </header>
 
+      <div className="page-container space-y-6 py-6">
         {tabs.map((tab) => {
           if (!mountedTabs.has(tab.id)) {
             return null;
           }
 
           const definition = USER_SHOW_TAB_REGISTRY[tab.id];
+          const isActive = tab.id === resolvedSection;
 
           return (
-            <TabsContent key={tab.id} value={tab.id} className="mt-0">
+            <div
+              key={tab.id}
+              role="tabpanel"
+              hidden={!isActive}
+              className={cn(!isActive && 'hidden')}
+            >
               {definition.render(panelContext)}
-            </TabsContent>
+            </div>
           );
         })}
-      </Tabs>
+      </div>
 
       {canEdit && careerPolicy && editDialogMounted ? (
         <Suspense fallback={null}>

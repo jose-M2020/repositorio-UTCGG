@@ -7,7 +7,10 @@ import {
   overflowTabActive,
   overflowTabBase,
   overflowTabInactive,
+  overflowTabsListBare,
+  overflowTabsListFramed,
   overflowTabsPanelBase,
+  overflowTabsRootFramed,
 } from './styles';
 import type { OverflowTabsProps } from './types';
 import { useControllableState } from './use-controllable-state';
@@ -25,6 +28,7 @@ export const OverflowTabs = <T extends string = string>({
   overflowLabel = 'Más',
   menuAlign = 'end',
   keepMounted = false,
+  framed,
   className,
   classNames = {},
   'aria-label': ariaLabel,
@@ -139,6 +143,9 @@ export const OverflowTabs = <T extends string = string>({
   const moreMenuId = `${baseId}-more-menu`;
   const moreActiveLabelId = `${baseId}-more-active`;
 
+  const hasPanels = items.some((item) => item.content !== undefined);
+  const isFramed = framed ?? false;
+
   const hasPanel = (index: number) => {
     const item = items[index];
     return (
@@ -147,8 +154,20 @@ export const OverflowTabs = <T extends string = string>({
   };
 
   return (
-    <div className={cn('w-full min-w-0', classNames.root, className)}>
-      <div className={cn('relative border-b border-border', classNames.list)}>
+    <div
+      className={cn(
+        'w-full min-w-0',
+        isFramed && overflowTabsRootFramed,
+        classNames.root,
+        className,
+      )}
+    >
+      <div
+        className={cn(
+          isFramed ? overflowTabsListFramed : overflowTabsListBare,
+          classNames.list,
+        )}
+      >
         <div
           ref={measureRef}
           aria-hidden="true"
@@ -170,7 +189,10 @@ export const OverflowTabs = <T extends string = string>({
             data-measure="more"
             className={cn(overflowTabBase, classNames.tab, classNames.more)}
           >
-            <OverflowMoreTriggerContent label={overflowLabel} />
+            <OverflowMoreTriggerContent
+              label={overflowLabel}
+              reserveWidth
+            />
           </span>
         </div>
 
@@ -240,36 +262,42 @@ export const OverflowTabs = <T extends string = string>({
         </div>
       </div>
 
-      {items.map((item, index) => {
-        if (item.content === undefined) {
-          return null;
-        }
-        const isActive = item.value === activeValue;
-        if (!isActive && !keepMounted) {
-          return null;
-        }
-
-        const isVisibleTab = index < visibleCount;
-        return (
-          <div
-            key={item.value}
-            id={panelId(index)}
-            role="tabpanel"
-            aria-labelledby={
-              isVisibleTab
-                ? tabId(index)
-                : isActive
-                  ? moreActiveLabelId
-                  : undefined
+      {hasPanels
+        ? items.map((item, index) => {
+            if (item.content === undefined) {
+              return null;
             }
-            hidden={!isActive}
-            tabIndex={0}
-            className={cn(overflowTabsPanelBase, classNames.panel)}
-          >
-            {item.content}
-          </div>
-        );
-      })}
+            const isActive = item.value === activeValue;
+            if (!isActive && !keepMounted) {
+              return null;
+            }
+
+            const isVisibleTab = index < visibleCount;
+            return (
+              <div
+                key={item.value}
+                id={panelId(index)}
+                role="tabpanel"
+                aria-labelledby={
+                  isVisibleTab
+                    ? tabId(index)
+                    : isActive
+                      ? moreActiveLabelId
+                      : undefined
+                }
+                hidden={!isActive}
+                tabIndex={0}
+                className={cn(
+                  overflowTabsPanelBase,
+                  isFramed ? 'bg-muted/40 p-4 sm:p-6' : 'pt-6',
+                  classNames.panel,
+                )}
+              >
+                {item.content}
+              </div>
+            );
+          })
+        : null}
     </div>
   );
 };

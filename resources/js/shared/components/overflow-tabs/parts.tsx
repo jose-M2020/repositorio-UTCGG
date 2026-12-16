@@ -1,6 +1,10 @@
-import { Check, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from 'cn';
+import {
+  OVERFLOW_MORE_LABEL_CLASS,
+  OVERFLOW_MORE_LABEL_RESERVE_CLASS,
+} from './styles';
 import type { OverflowTabItem, OverflowTabsClassNames } from './types';
 
 export const OverflowTabContent = ({
@@ -40,17 +44,28 @@ export const OverflowTabContent = ({
 
 export const OverflowMoreTriggerContent = ({
   label,
+  labelId,
+  reserveWidth = false,
 }: {
   label: ReactNode;
+  labelId?: string;
+  /** Force full reserved width (hidden measurer) so overflow math stays stable. */
+  reserveWidth?: boolean;
 }) => {
   return (
     <>
-      <span>{label}</span>
-      <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
+      <span
+        id={labelId}
+        className={cn(
+          'truncate',
+          reserveWidth
+            ? OVERFLOW_MORE_LABEL_RESERVE_CLASS
+            : OVERFLOW_MORE_LABEL_CLASS,
+        )}
+      >
+        {label}
+      </span>
+      <ChevronDown className="size-4 shrink-0 opacity-70" aria-hidden="true" />
     </>
   );
-};
-
-export const OverflowMenuCheckIcon = () => {
-  return <Check className="ml-auto size-4 shrink-0" aria-hidden="true" />;
 };

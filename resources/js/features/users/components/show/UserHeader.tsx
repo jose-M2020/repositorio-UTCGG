@@ -82,7 +82,7 @@ export const UserHeader = ({
   return (
     <section
       aria-label="Identidad y contacto del usuario"
-      className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6"
+      className="flex flex-col gap-4"
     >
       <div>
         <Link
