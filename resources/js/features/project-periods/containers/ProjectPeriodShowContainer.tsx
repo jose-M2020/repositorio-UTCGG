@@ -1,8 +1,7 @@
-import { Form, Link, router, usePage } from '@inertiajs/react';
+import { Form, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import {
   close,
-  index,
   open,
   proposeDistribution,
 } from '@/actions/App/Http/Controllers/ProjectPeriodController';
@@ -98,13 +97,6 @@ export const ProjectPeriodShowContainer = ({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            render={<Link href={index.url()} />}
-          >
-            Volver
-          </Button>
           {canEdit ? (
             <ProjectPeriodFormDialog
               mode="edit"

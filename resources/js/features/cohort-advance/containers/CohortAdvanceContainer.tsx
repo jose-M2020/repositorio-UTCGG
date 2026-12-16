@@ -1,7 +1,5 @@
-import { Link } from '@inertiajs/react';
 import { useState } from 'react';
-import { ArrowLeft, FileUp, Users } from 'lucide-react';
-import { index as cohortAdvanceIndex } from '@/routes/academic/cohort-advance';
+import { FileUp, Users } from 'lucide-react';
 import { CohortAdvancePanel } from '../components/CohortAdvancePanel';
 import { TermImportPanel } from '../components/TermImportPanel';
 import type {
@@ -74,13 +72,6 @@ export const CohortAdvanceContainer = ({
   const pageHeader = (
     <header className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
       <div className="space-y-1.5">
-        <Link
-          href={cohortAdvanceIndex.url()}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" aria-hidden="true" />
-          Volver al estado de cohortes
-        </Link>
         <h1 className="text-3xl font-semibold tracking-tight text-foreground text-balance">
           Ejecutar avance de cohorte
         </h1>

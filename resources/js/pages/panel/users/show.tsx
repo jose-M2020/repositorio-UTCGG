@@ -1,4 +1,5 @@
-import { Head } from '@inertiajs/react';
+import { Head, setLayoutProps } from '@inertiajs/react';
+import { index } from '@/actions/App/Http/Controllers/UserController';
 import {
   UserShowContainer,
   type AcademicPeriodOption,
@@ -16,6 +17,7 @@ import {
   type UserSummaryExtras,
   type UserTypeOption,
 } from '@/features/users';
+import { formatUserName } from '@/shared/lib/formatUserName';
 
 type UsersShowPageProps = {
   user: UserShowDetails;
@@ -37,6 +39,13 @@ type UsersShowPageProps = {
 };
 
 const UsersShowPage = (props: UsersShowPageProps) => {
+  setLayoutProps({
+    breadcrumbs: [
+      { label: 'Usuarios', href: index.url() },
+      { label: formatUserName(props.user) },
+    ],
+  });
+
   return (
     <>
       <Head title={`${props.user.first_name} ${props.user.last_name}`} />

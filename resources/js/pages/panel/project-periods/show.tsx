@@ -1,4 +1,5 @@
-import { Head } from '@inertiajs/react';
+import { Head, setLayoutProps } from '@inertiajs/react';
+import { index } from '@/actions/App/Http/Controllers/ProjectPeriodController';
 import {
   ProjectPeriodShowContainer,
   type AcademicPeriodOption,
@@ -22,6 +23,13 @@ type PageProps = {
 };
 
 const ProjectPeriodShowPage = (props: PageProps) => {
+  setLayoutProps({
+    breadcrumbs: [
+      { label: 'Periodos de proyecto', href: index.url() },
+      { label: props.period.display_name },
+    ],
+  });
+
   return (
     <>
       <Head title={`Periodo · ${props.period.display_name}`} />

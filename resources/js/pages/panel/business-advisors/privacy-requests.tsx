@@ -6,7 +6,6 @@ import {
   resolve,
   store,
 } from '@/actions/App/Http/Controllers/BusinessAdvisorPrivacyRequestController';
-import { pending } from '@/routes/business-advisors';
 import { SelectField, TextareaField } from '@/shared/components/form';
 import { Button, Input } from '@/shared/components/ui';
 
@@ -87,19 +86,12 @@ const PrivacyRequestsPage = ({
     <>
       <Head title="Solicitudes ARCO" />
       <main className="page-container space-y-6 py-8">
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold">Solicitudes ARCO</h1>
-            <p className="text-sm text-muted-foreground">
-              Registra y atiende solicitudes de acceso, rectificacion,
-              cancelacion u oposicion sobre asesores empresariales.
-            </p>
-          </div>
-          <Link href={pending.url()}>
-            <Button type="button" variant="outline" size="sm">
-              Volver a pendientes
-            </Button>
-          </Link>
+        <header className="space-y-1">
+          <h1 className="text-2xl font-semibold">Solicitudes ARCO</h1>
+          <p className="text-sm text-muted-foreground">
+            Registra y atiende solicitudes de acceso, rectificacion,
+            cancelacion u oposicion sobre asesores empresariales.
+          </p>
         </header>
 
         {flash.status ? (

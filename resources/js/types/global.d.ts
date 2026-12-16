@@ -1,4 +1,5 @@
 import type { Auth } from '@/features/auth';
+import type { PageBreadcrumbItem } from '@/shared/components/page-breadcrumbs';
 
 declare module 'react' {
   interface InputHTMLAttributes<T> {
@@ -27,6 +28,9 @@ declare module '@inertiajs/core' {
       };
       sidebarOpen: boolean;
       [key: string]: unknown;
+    };
+    layoutProps: {
+      breadcrumbs?: PageBreadcrumbItem[];
     };
   }
 }

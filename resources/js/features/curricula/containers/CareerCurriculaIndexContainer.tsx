@@ -1,8 +1,6 @@
 import { useState } from 'react';
-import { Link } from '@inertiajs/react';
 import { cn } from 'cn';
-import { ArrowLeft, BookOpen, Lock, Plus } from 'lucide-react';
-import { index as careersIndex } from '@/routes/careers';
+import { BookOpen, Lock, Plus } from 'lucide-react';
 import {
   OverflowTabs,
   overflowTabsPageHeader,
@@ -45,14 +43,6 @@ export const CareerCurriculaIndexContainer = ({
         showPlanTabs ? undefined : 'pb-8',
       )}
     >
-      <Link
-        href={careersIndex.url()}
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Volver a carreras
-      </Link>
-
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">

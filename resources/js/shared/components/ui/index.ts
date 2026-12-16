@@ -25,7 +25,17 @@ export {
 } from './attachment';
 export { Alert, AlertAction, AlertDescription, AlertTitle } from './alert';
 export { Avatar, AvatarBadge, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage } from './avatar';
+export {
+    Breadcrumb,
+    BreadcrumbEllipsis,
+    BreadcrumbItem,
+    BreadcrumbLink,
+    BreadcrumbList,
+    BreadcrumbPage,
+    BreadcrumbSeparator,
+} from './breadcrumb';
 export { Button, buttonVariants } from './button';
+
 export { Checkbox } from './checkbox';
 export {
     Combobox,

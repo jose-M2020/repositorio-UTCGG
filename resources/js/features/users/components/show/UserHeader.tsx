@@ -1,6 +1,3 @@
-import { Link } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
-import { index } from '@/actions/App/Http/Controllers/UserController';
 import {
   Avatar,
   AvatarFallback,
@@ -84,16 +81,6 @@ export const UserHeader = ({
       aria-label="Identidad y contacto del usuario"
       className="flex flex-col gap-4"
     >
-      <div>
-        <Link
-          href={index.url()}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" aria-hidden />
-          Usuarios
-        </Link>
-      </div>
-
       {user.deleted_at ? (
         <div
           role="status"

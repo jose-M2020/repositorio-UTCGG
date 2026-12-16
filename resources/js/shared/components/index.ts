@@ -5,6 +5,10 @@ export { AppSidebar } from './sidebar/AppSidebar';
 export { NavMain } from './sidebar/nav-main';
 export { NavUser } from './sidebar/nav-user';
 export { FlashToaster } from './FlashToaster';
+export {
+  PageBreadcrumbs,
+  type PageBreadcrumbItem,
+} from './page-breadcrumbs';
 export { PublicFooter } from './PublicFooter';
 export { PublicHeader } from './PublicHeader';
 export { SurfaceNavLink } from './SurfaceNavLink';
@@ -27,3 +31,4 @@ export {
   type OverflowTabsClassNames,
   type OverflowTabsProps,
 } from './overflow-tabs';
+
