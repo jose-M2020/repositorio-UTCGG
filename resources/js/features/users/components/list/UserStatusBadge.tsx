@@ -3,6 +3,7 @@ import type { UserAccountStatus } from '../../types';
 
 type UserStatusBadgeProps = {
   status: UserAccountStatus;
+  label?: string;
 };
 
 const STATUS_STYLES: Record<UserAccountStatus, string> = {
@@ -17,7 +18,7 @@ const STATUS_LABELS: Record<UserAccountStatus, string> = {
   pending_activation: 'Pendiente',
 };
 
-export const UserStatusBadge = ({ status }: UserStatusBadgeProps) => {
+export const UserStatusBadge = ({ status, label }: UserStatusBadgeProps) => {
   return (
     <span
       className={cn(
@@ -25,7 +26,7 @@ export const UserStatusBadge = ({ status }: UserStatusBadgeProps) => {
         STATUS_STYLES[status],
       )}
     >
-      {STATUS_LABELS[status]}
+      {label ?? STATUS_LABELS[status]}
     </span>
   );
 };

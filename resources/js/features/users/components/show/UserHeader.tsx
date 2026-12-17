@@ -6,10 +6,12 @@ import {
   Button,
 } from '@/shared/components/ui';
 import {
+  ACADEMIC_STATUS_LABELS,
   USER_TYPE,
   isAcademicStatus,
   type AcademicStatus,
 } from '@/shared/types';
+import type { UserAccountStatus } from '../../types';
 import { AcademicStatusBadge } from '../list/AcademicStatusBadge';
 import { UserStatusBadge } from '../list/UserStatusBadge';
 import type { UserShowDetails } from '../../types/show';
@@ -25,6 +27,15 @@ type UserHeaderProps = {
   canEdit: boolean;
   onEdit: () => void;
 };
+
+const ACCOUNT_STATUS_BADGE_LABELS: Record<UserAccountStatus, string> = {
+  active: 'Cuenta activa',
+  inactive: 'Cuenta inactiva',
+  pending_activation: 'Activación pendiente',
+};
+
+const academicBadgeLabel = (status: AcademicStatus): string =>
+  status === 'active' ? 'Alumno activo' : ACADEMIC_STATUS_LABELS[status];
 
 const initialsFor = (user: UserShowDetails): string => {
   const parts = [user.first_name, user.last_name].filter(Boolean);
@@ -116,12 +127,18 @@ export const UserHeader = ({
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               {resolvedAcademicStatus ? (
-                <AcademicStatusBadge status={resolvedAcademicStatus} />
+                <AcademicStatusBadge
+                  status={resolvedAcademicStatus}
+                  label={academicBadgeLabel(resolvedAcademicStatus)}
+                />
               ) : null}
-              <UserStatusBadge status={user.status} />
+              <UserStatusBadge
+                status={user.status}
+                label={ACCOUNT_STATUS_BADGE_LABELS[user.status]}
+              />
               {teacher ? (
                 <Badge variant={teacher.can_be_advisor ? 'secondary' : 'outline'}>
-                  {teacher.can_be_advisor ? 'Asesor' : 'No asesor'}
+                  {teacher.can_be_advisor ? 'Puede asesorar' : 'No puede asesorar'}
                 </Badge>
               ) : null}
               {termLabel ? (

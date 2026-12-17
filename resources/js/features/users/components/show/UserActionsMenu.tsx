@@ -33,6 +33,7 @@ import {
   DialogTitle,
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -190,7 +191,7 @@ export const UserActionsMenu = ({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
           {lifecycleItems.length > 0 ? (
-            <>
+            <DropdownMenuGroup>
               <DropdownMenuLabel>Ciclo académico</DropdownMenuLabel>
               {lifecycleItems.map((item) => (
                 <DropdownMenuItem
@@ -203,7 +204,7 @@ export const UserActionsMenu = ({
                 </DropdownMenuItem>
               ))}
               {canPasswordLink ? <DropdownMenuSeparator /> : null}
-            </>
+            </DropdownMenuGroup>
           ) : null}
           {canPasswordLink ? (
             <DropdownMenuItem onClick={() => setPasswordLinkOpen(true)}>

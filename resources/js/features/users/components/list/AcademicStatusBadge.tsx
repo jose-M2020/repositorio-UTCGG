@@ -6,6 +6,7 @@ import {
 
 type AcademicStatusBadgeProps = {
   status: AcademicStatus | null | undefined;
+  label?: string;
 };
 
 const STATUS_STYLES: Record<AcademicStatus, string> = {
@@ -16,7 +17,10 @@ const STATUS_STYLES: Record<AcademicStatus, string> = {
   titled: 'bg-violet-500/15 text-violet-700 dark:text-violet-400',
 };
 
-export const AcademicStatusBadge = ({ status }: AcademicStatusBadgeProps) => {
+export const AcademicStatusBadge = ({
+  status,
+  label,
+}: AcademicStatusBadgeProps) => {
   if (!status) {
     return <span className="text-muted-foreground">—</span>;
   }
@@ -28,7 +32,7 @@ export const AcademicStatusBadge = ({ status }: AcademicStatusBadgeProps) => {
         STATUS_STYLES[status],
       )}
     >
-      {ACADEMIC_STATUS_LABELS[status]}
+      {label ?? ACADEMIC_STATUS_LABELS[status]}
     </span>
   );
 };
