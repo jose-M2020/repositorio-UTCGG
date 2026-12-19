@@ -6,17 +6,21 @@ use App\Enums\ProjectPeriodStatus;
 use App\Http\Middleware\AuthorizeMember;
 use App\Http\Requests\StoreRepositoryRequest;
 use App\Http\Requests\UpdateRepositoryRequest;
+use App\Http\Requests\UpdateRepositoryVisibilityRequest;
 use App\Models\Career;
 use App\Models\EducationLevel;
 use App\Models\File;
 use App\Models\ProjectPeriod;
 use App\Models\ProjectType;
 use App\Models\Repository;
+use App\Models\RepositoryCareer;
 use App\Models\User;
 use App\Services\Advisors\EligibleAdvisorsQuery;
+use App\Services\Repositories\RepositoryManageView;
 use App\Services\Repositories\RepositoryMemberCareerGuard;
 use App\Services\Repositories\RepositoryOrganizationService;
 use App\Services\Repositories\RepositoryPlanSnapshotService;
+use App\Services\Repositories\RepositoryReadiness;
 use App\Support\Media;
 use App\Support\Permissions;
 use App\Support\UserRoles;
@@ -33,11 +37,11 @@ class RepositoryController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('auth', only: ['create', 'store', 'edit', 'update', 'destroy', 'mine', 'showByUser']),
+            new Middleware('auth', only: ['create', 'store', 'edit', 'update', 'updateVisibility', 'destroy', 'mine', 'showByUser']),
             new Middleware(Permissions::ability(Permissions::REPOSITORIES_CREATE), only: ['create', 'store']),
-            new Middleware(Permissions::ability(Permissions::REPOSITORIES_EDIT), only: ['edit', 'update']),
+            new Middleware(Permissions::ability(Permissions::REPOSITORIES_EDIT), only: ['edit', 'update', 'updateVisibility']),
             new Middleware(Permissions::ability(Permissions::REPOSITORIES_DESTROY), only: ['destroy']),
-            new Middleware(AuthorizeMember::class, only: ['edit', 'update', 'destroy', 'showByUser']),
+            new Middleware(AuthorizeMember::class, only: ['edit', 'update', 'updateVisibility', 'destroy', 'showByUser']),
         ];
     }
 
@@ -246,17 +250,20 @@ class RepositoryController extends Controller implements HasMiddleware
         ]);
     }
 
-    public function showByUser(Repository $repository, EligibleAdvisorsQuery $eligibleAdvisorsQuery): Response
-    {
+    public function showByUser(
+        Repository $repository,
+        EligibleAdvisorsQuery $eligibleAdvisorsQuery,
+        RepositoryManageView $manageView,
+    ): Response {
         $repository->load([
-            'users:id,first_name,last_name,second_last_name,email',
+            'users.studentProfile.career:id,name',
             'files',
             'activeAdvisor.advisor:id,first_name,last_name,second_last_name,email',
             'activeCoAdvisors.advisor:id,first_name,last_name,second_last_name,email',
             'advisors' => fn ($query) => $query->latest('assigned_at')->with('advisor:id,first_name,last_name,second_last_name,email'),
-            'period:id,name,status',
-            'projectType:id,code,requires_academic_advisor',
-        ]);
+            'period.academicPeriod',
+            'projectType',
+        ])->loadCount('files');
 
         $activeAdvisorIds = collect([
             $repository->activeAdvisor?->user_id,
@@ -291,10 +298,25 @@ class RepositoryController extends Controller implements HasMiddleware
             ->all();
 
         return Inertia::render('panel/repositories/manage', [
-            'repository' => $this->serializeRepository($repository),
+            'repository' => $manageView->decorate(
+                $repository,
+                $this->serializeRepository($repository),
+                request()->user(),
+            ),
             'eligibleAdvisors' => $eligibleAdvisors,
             'careerOptions' => $careerOptions,
         ]);
+    }
+
+    public function updateVisibility(
+        UpdateRepositoryVisibilityRequest $request,
+        Repository $repository,
+    ): RedirectResponse {
+        $repository->update([
+            'is_public' => $request->string('visibility')->toString() === 'public',
+        ]);
+
+        return back()->with('status', 'Visibilidad actualizada.');
     }
 
     public function edit(Repository $repository): Response
@@ -442,20 +464,26 @@ class RepositoryController extends Controller implements HasMiddleware
     /**
      * @return array<string, mixed>
      */
-    private function serializeRepository(Repository $repository, bool $includeBusinessAdvisor = true): array
-    {
+    private function serializeRepository(
+        Repository $repository,
+        bool $includeBusinessAdvisor = true,
+        ?RepositoryReadiness $readiness = null,
+    ): array {
         $repository->loadMissing([
-            'career:id,code',
+            'career:id,code,name',
             'repositoryCareers.career:id,code,name',
-            'projectType:id,code,requires_academic_advisor,requires_business_advisor',
-            'educationLevel:id,code',
-            'period:id,name,status',
+            'projectType:id,code,name,requires_academic_advisor,requires_business_advisor',
+            'educationLevel:id,code,name',
+            'period.academicPeriod',
             'company.address',
+            'users.studentProfile.career:id,name',
             'activeBusinessAdvisor.businessAdvisor',
             'activeAdvisor.advisor:id,first_name,last_name,second_last_name,email',
             'activeCoAdvisors.advisor:id,first_name,last_name,second_last_name,email',
             'advisors' => fn ($query) => $query->latest('assigned_at')->with('advisor:id,first_name,last_name,second_last_name,email'),
         ]);
+
+        $readiness ??= app(RepositoryReadiness::class);
 
         $imagePaths = json_decode($repository->images ?? '[]', true) ?: [];
         $businessAdvisor = $includeBusinessAdvisor ? $repository->activeBusinessAdvisor : null;
@@ -468,14 +496,17 @@ class RepositoryController extends Controller implements HasMiddleware
             'slug' => $repository->slug,
             'description' => $repository->description,
             'project_type' => $repository->projectType?->code ?? '—',
+            'project_type_name' => $repository->projectType?->name,
             'requires_academic_advisor' => (bool) $repository->projectType?->requires_academic_advisor,
             'requires_business_advisor' => (bool) $repository->projectType?->requires_business_advisor,
             'academic_degree' => $repository->educationLevel?->code ?? '—',
+            'academic_degree_name' => $repository->educationLevel?->name,
             'keywords' => $repository->keywords,
             'is_public' => $repository->is_public,
             'career' => $repository->career?->code ?? '—',
+            'career_name' => $repository->career?->name,
             'additional_careers' => $repository->repositoryCareers
-                ->map(fn (\App\Models\RepositoryCareer $link): array => [
+                ->map(fn (RepositoryCareer $link): array => [
                     'id' => $link->id,
                     'career_id' => $link->career_id,
                     'code' => $link->career?->code ?? '—',
@@ -486,9 +517,26 @@ class RepositoryController extends Controller implements HasMiddleware
             'project_period_id' => $repository->project_period_id,
             'project_period' => $repository->period ? [
                 'id' => $repository->period->id,
-                'name' => $repository->period->name,
+                'name' => $repository->period->name ?: $repository->period->display_name,
                 'status' => $repository->period->status->value,
+                'status_label' => $repository->period->status->label(),
+                'starts_at' => $repository->period->effective_starts_at?->toDateString(),
+                'ends_at' => $repository->period->effective_ends_at?->toDateString(),
             ] : null,
+            'academic_period' => $repository->period?->academicPeriod ? [
+                'id' => $repository->period->academicPeriod->id,
+                'name' => $repository->period->academicPeriod->name,
+                'status' => $repository->period->academicPeriod->status->value,
+                'status_label' => $repository->period->academicPeriod->status->label(),
+                'starts_at' => $repository->period->academicPeriod->starts_at?->toDateString(),
+                'ends_at' => $repository->period->academicPeriod->ends_at?->toDateString(),
+            ] : null,
+            'term_number' => $repository->term_number,
+            'in_plan' => $repository->curriculum_requirement_id !== null,
+            'files_count' => (int) ($repository->files_count ?? ($repository->relationLoaded('files') ? $repository->files->count() : 0)),
+            'readiness' => $readiness->forRepository($repository),
+            'created_at' => $repository->created_at?->toIso8601String(),
+            'updated_at' => $repository->updated_at?->toIso8601String(),
             'active_advisor' => $repository->activeAdvisor ? [
                 'id' => $repository->activeAdvisor->id,
                 'user_id' => $repository->activeAdvisor->user_id,
@@ -538,6 +586,8 @@ class RepositoryController extends Controller implements HasMiddleware
                     'formatted' => $companyAddress->format(),
                 ] : null,
                 'notes' => $repository->company->notes,
+                'status' => $repository->company->status?->value,
+                'status_label' => $repository->company->status?->label(),
             ] : null,
             'business_advisor' => $businessAdvisor ? [
                 'id' => $businessAdvisor->id,
@@ -552,9 +602,13 @@ class RepositoryController extends Controller implements HasMiddleware
                 'department' => $snapshot['department'] ?? null,
                 'notes' => $businessAdvisor->notes,
                 'acceptance_status' => $businessAdvisor->acceptance_status->value,
+                'acceptance_status_label' => $businessAdvisor->acceptance_status->label(),
                 'confirmed_via' => $businessAdvisor->confirmed_via?->value,
+                'confirmed_via_label' => $businessAdvisor->confirmed_via?->label(),
+                'confirmation_expires_at' => $businessAdvisor->confirmation_expires_at?->toIso8601String(),
                 'full_name' => $businessAdvisor->fullName(),
                 'catalog_status' => $businessAdvisor->businessAdvisor?->status?->value,
+                'catalog_status_label' => $businessAdvisor->businessAdvisor?->status?->label(),
             ] : null,
             'generation' => $repository->generation,
             'created_by' => $repository->created_by,
@@ -580,6 +634,7 @@ class RepositoryController extends Controller implements HasMiddleware
                     'last_name' => $user->last_name,
                     'second_last_name' => $user->second_last_name,
                     'email' => $user->email,
+                    'career_name' => $user->studentProfile?->career?->name,
                 ])->values()->all()
                 : [],
         ];

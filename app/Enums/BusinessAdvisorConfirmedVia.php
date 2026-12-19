@@ -11,7 +11,7 @@ enum BusinessAdvisorConfirmedVia: string
     {
         return match ($this) {
             self::EmailLink => 'Enlace de correo',
-            self::AcademicAdvisor => 'Asesor academico',
+            self::AcademicAdvisor => 'Asesor académico',
         };
     }
 }

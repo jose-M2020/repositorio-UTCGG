@@ -23,6 +23,7 @@ export {
     AttachmentTitle,
     AttachmentTrigger,
 } from './attachment';
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './accordion';
 export { Alert, AlertAction, AlertDescription, AlertTitle } from './alert';
 export { Avatar, AvatarBadge, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage } from './avatar';
 export {
@@ -35,6 +36,15 @@ export {
     BreadcrumbSeparator,
 } from './breadcrumb';
 export { Button, buttonVariants } from './button';
+export {
+    Card,
+    CardAction,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from './card';
 
 export { Checkbox } from './checkbox';
 export {
@@ -117,7 +127,25 @@ export {
     SelectTrigger,
     SelectValue,
 } from './select';
+export {
+    Progress,
+    ProgressIndicator,
+    ProgressLabel,
+    ProgressTrack,
+    ProgressValue,
+} from './progress';
 export { Separator } from './separator';
+export {
+    Sheet,
+    SheetClose,
+    SheetContent,
+    SheetDescription,
+    SheetFooter,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+} from './sheet';
+export { Switch } from './switch';
 export { Textarea } from './textarea';
 
 export {

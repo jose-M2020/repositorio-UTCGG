@@ -44,8 +44,8 @@ class RepositoryAdvisorController extends Controller implements HasMiddleware
         );
 
         $status = $role === AdvisorRole::CoAdvisor
-            ? 'Co-asesor academico asignado.'
-            : 'Asesor academico asignado.';
+            ? 'Co-asesor académico asignado.'
+            : 'Asesor académico asignado.';
 
         return back()->with('status', $status);
     }
@@ -64,7 +64,7 @@ class RepositoryAdvisorController extends Controller implements HasMiddleware
             $request->validated('override_reason'),
         );
 
-        return back()->with('status', 'Asesor academico reasignado.');
+        return back()->with('status', 'Asesor académico reasignado.');
     }
 
     public function release(
@@ -76,7 +76,7 @@ class RepositoryAdvisorController extends Controller implements HasMiddleware
 
         $assignmentService->release($repositoryAdvisor, request()->user());
 
-        return back()->with('status', 'Asesor academico liberado.');
+        return back()->with('status', 'Asesor académico liberado.');
     }
 
     public function applyDistribution(
