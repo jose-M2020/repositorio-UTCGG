@@ -15,6 +15,7 @@ type RepositoryFormFieldsProps = {
   errors: RepositoryFormErrors;
   defaults?: Partial<Repository> & { visibility?: string };
   lookups: RepositoryLookups;
+  includeVisibility?: boolean;
 };
 
 const mapOptions = (options: Record<string, string>, withCode = false) =>
@@ -27,6 +28,7 @@ export const RepositoryFormFields = ({
   errors,
   defaults,
   lookups,
+  includeVisibility = true,
 }: RepositoryFormFieldsProps) => {
   const [projectType, setProjectType] = useState(defaults?.project_type ?? '');
   const projectMeta = lookups.project_types_meta?.find(
@@ -127,18 +129,20 @@ export const RepositoryFormFields = ({
         </p>
       ) : null}
 
-      <SelectField
-        id="visibility"
-        name="visibility"
-        label="Visibilidad"
-        required
-        defaultValue={defaults?.visibility ?? 'private'}
-        error={errors.visibility}
-        options={[
-          { value: 'private', label: 'Privado' },
-          { value: 'public', label: 'Público' },
-        ]}
-      />
+      {includeVisibility ? (
+        <SelectField
+          id="visibility"
+          name="visibility"
+          label="Visibilidad"
+          required
+          defaultValue={defaults?.visibility ?? 'private'}
+          error={errors.visibility}
+          options={[
+            { value: 'private', label: 'Privado' },
+            { value: 'public', label: 'Público' },
+          ]}
+        />
+      ) : null}
     </div>
   );
 };

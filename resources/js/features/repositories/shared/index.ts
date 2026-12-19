@@ -15,4 +15,6 @@ export type {
   RepositoryFileItem,
   RepositoryCareerOption,
   RepositoryAdditionalCareer,
+  ReadinessAction,
+  ReadinessItem,
 } from './types';

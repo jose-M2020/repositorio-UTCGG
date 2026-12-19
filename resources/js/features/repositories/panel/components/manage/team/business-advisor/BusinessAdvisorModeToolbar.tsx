@@ -1,6 +1,6 @@
 import { Button } from '@/shared/components/ui';
 import { cn } from '@/shared/lib/cn';
-import type { PanelMode } from '../../../types/businessAdvisor';
+import type { PanelMode } from '../../../../types/businessAdvisor';
 
 type BusinessAdvisorModeToolbarProps = {
   mode: PanelMode;

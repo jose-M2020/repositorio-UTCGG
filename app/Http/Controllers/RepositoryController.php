@@ -305,6 +305,7 @@ class RepositoryController extends Controller implements HasMiddleware
             ),
             'eligibleAdvisors' => $eligibleAdvisors,
             'careerOptions' => $careerOptions,
+            'lookups' => $this->lookups(),
         ]);
     }
 
@@ -368,8 +369,15 @@ class RepositoryController extends Controller implements HasMiddleware
             );
         }
 
+        $tab = $request->string('return_tab')->toString();
+        $parameters = ['repository' => $repository];
+
+        if (in_array($tab, ['overview', 'team', 'files', 'settings'], true)) {
+            $parameters['tab'] = $tab;
+        }
+
         return redirect()
-            ->route('repositories.account.show', $repository)
+            ->route('repositories.account.show', $parameters)
             ->with('status', 'Repositorio actualizado exitosamente.');
     }
 

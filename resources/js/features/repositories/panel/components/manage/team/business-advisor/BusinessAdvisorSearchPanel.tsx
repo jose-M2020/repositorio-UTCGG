@@ -1,5 +1,5 @@
 import { Input } from '@/shared/components/ui';
-import type { CatalogAdvisorHit } from '../../../types/businessAdvisor';
+import type { CatalogAdvisorHit } from '../../../../types/businessAdvisor';
 
 type BusinessAdvisorSearchPanelProps = {
   advisorQuery: string;

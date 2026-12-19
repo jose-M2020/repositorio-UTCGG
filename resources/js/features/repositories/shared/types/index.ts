@@ -17,6 +17,7 @@ export type RepositoryMember = {
   last_name: string;
   second_last_name?: string | null;
   email: string;
+  career_name?: string | null;
 };
 
 export type RepositoryFileItem = {
@@ -36,6 +37,8 @@ export type RepositoryAdvisorSummary = {
   assigned_at: string | null;
   released_at?: string | null;
   override_reason?: string | null;
+  load?: number | null;
+  capacity?: number | null;
 };
 
 export type EligibleAdvisorOption = {
@@ -68,6 +71,8 @@ export type RepositoryCompany = {
   email?: string | null;
   address?: RepositoryAddress | null;
   notes?: string | null;
+  status?: string | null;
+  status_label?: string | null;
 };
 
 export type RepositoryBusinessAdvisor = {
@@ -83,9 +88,38 @@ export type RepositoryBusinessAdvisor = {
   department?: string | null;
   notes?: string | null;
   acceptance_status?: string;
+  acceptance_status_label?: string | null;
   confirmed_via?: string | null;
+  confirmed_via_label?: string | null;
+  confirmation_expires_at?: string | null;
   full_name?: string;
   catalog_status?: string | null;
+  catalog_status_label?: string | null;
+};
+
+export const READINESS_KEYS = {
+  PERIOD: 'period',
+  ACADEMIC_ADVISOR: 'academic_advisor',
+  BUSINESS_ADVISOR: 'business_advisor',
+  BA_CONFIRMED: 'ba_confirmed',
+  DOCUMENTS: 'documents',
+} as const;
+
+export const READINESS_ACTIONS = {
+  ASSIGN_ADVISOR: 'assign_advisor',
+  ATTACH_BUSINESS_ADVISOR: 'attach_business_advisor',
+  UPLOAD_FILE: 'upload_file',
+} as const;
+
+export type ReadinessAction =
+  (typeof READINESS_ACTIONS)[keyof typeof READINESS_ACTIONS];
+
+export type ReadinessItem = {
+  key: (typeof READINESS_KEYS)[keyof typeof READINESS_KEYS];
+  label: string;
+  required: boolean;
+  done: boolean;
+  action: ReadinessAction | null;
 };
 
 export type Repository = {
@@ -94,19 +128,41 @@ export type Repository = {
   slug: string;
   description: string;
   project_type: string;
+  project_type_name?: string | null;
   requires_academic_advisor?: boolean;
   requires_business_advisor?: boolean;
   academic_degree: string;
+  academic_degree_name?: string | null;
   keywords: string;
   is_public: boolean;
   career: string;
+  career_name?: string | null;
   additional_careers?: RepositoryAdditionalCareer[];
   project_period_id?: number | null;
   project_period?: {
     id: number;
     name: string;
     status: string;
+    status_label?: string | null;
+    starts_at?: string | null;
+    ends_at?: string | null;
   } | null;
+  academic_period?: {
+    id: number;
+    name: string;
+    status?: string;
+    status_label?: string | null;
+    starts_at?: string | null;
+    ends_at?: string | null;
+  } | null;
+  term_number?: number | null;
+  in_plan?: boolean;
+  files_count?: number;
+  readiness?: ReadinessItem[];
+  can_assign_advisors?: boolean;
+  max_co_advisors?: number;
+  created_at?: string | null;
+  updated_at?: string | null;
   active_advisor?: RepositoryAdvisorSummary | null;
   active_co_advisors?: RepositoryAdvisorSummary[];
   advisor_history?: RepositoryAdvisorSummary[];

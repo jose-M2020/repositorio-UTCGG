@@ -67,14 +67,10 @@ class FileController extends Controller implements HasMiddleware
                 }
             }
         } catch (Throwable) {
-            return redirect()
-                ->route('repositories.account.show', $repository)
-                ->with('status', 'Ningún archivo ha sido guardado.');
+            return $this->redirectToFiles($repository, 'Ningún archivo ha sido guardado.');
         }
 
-        return redirect()
-            ->route('repositories.account.show', $repository)
-            ->with('status', 'Los archivos han sido guardados.');
+        return $this->redirectToFiles($repository, 'Los archivos han sido guardados.');
     }
 
     public function update(
@@ -88,9 +84,7 @@ class FileController extends Controller implements HasMiddleware
             'is_public' => $request->boolean('is_public'),
         ]);
 
-        return redirect()
-            ->route('repositories.account.show', $repository)
-            ->with('status', 'Archivo actualizado exitosamente.');
+        return $this->redirectToFiles($repository, 'Archivo actualizado exitosamente.');
     }
 
     public function destroy(Repository $repository, File $file): RedirectResponse
@@ -100,9 +94,7 @@ class FileController extends Controller implements HasMiddleware
         Storage::delete($file->file_path);
         $file->delete();
 
-        return redirect()
-            ->route('repositories.account.show', $repository)
-            ->with('status', 'El archivo se ha eliminado exitosamente.');
+        return $this->redirectToFiles($repository, 'El archivo se ha eliminado exitosamente.');
     }
 
     public function destroyImage(Repository $repository, int $index): RedirectResponse
@@ -121,9 +113,7 @@ class FileController extends Controller implements HasMiddleware
             'images' => json_encode(array_values($images)),
         ]);
 
-        return redirect()
-            ->route('repositories.account.show', $repository)
-            ->with('status', 'La imagen se ha eliminado exitosamente.');
+        return $this->redirectToFiles($repository, 'La imagen se ha eliminado exitosamente.');
     }
 
     public function download(File $file): StreamedResponse|HttpResponse
@@ -153,6 +143,16 @@ class FileController extends Controller implements HasMiddleware
         }
 
         return $paths;
+    }
+
+    private function redirectToFiles(Repository $repository, string $status): RedirectResponse
+    {
+        return redirect()
+            ->route('repositories.account.show', [
+                'repository' => $repository,
+                'tab' => 'files',
+            ])
+            ->with('status', $status);
     }
 
     private function basePath(Repository $repository): string

@@ -4,8 +4,8 @@ import {
   resend,
 } from '@/actions/App/Http/Controllers/RepositoryBusinessAdvisorController';
 import { Button } from '@/shared/components/ui';
-import type { Repository } from '../../../../shared/types';
-import type { CatalogAdvisorHit } from '../../../types/businessAdvisor';
+import type { Repository } from '../../../../../shared/types';
+import type { CatalogAdvisorHit } from '../../../../types/businessAdvisor';
 
 type BusinessAdvisorAssignedCardProps = {
   repository: Repository;
@@ -25,11 +25,7 @@ export const BusinessAdvisorAssignedCard = ({
   const advisor = repository.business_advisor;
 
   if (!advisor) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        Sin asesor empresarial asignado.
-      </p>
-    );
+    return null;
   }
 
   return (
@@ -47,12 +43,6 @@ export const BusinessAdvisorAssignedCard = ({
                 'Sin contacto'}
             </p>
           ) : null}
-          <p className="text-[0.75rem] text-muted-foreground">
-            Estado: {advisor.acceptance_status ?? 'pending'}
-            {advisor.catalog_status
-              ? ` · catalogo: ${advisor.catalog_status}`
-              : ''}
-          </p>
         </div>
         {canAttach && advisor.id != null ? (
           <div className="flex flex-wrap gap-2">
@@ -64,7 +54,7 @@ export const BusinessAdvisorAssignedCard = ({
                   variant="outline"
                   disabled={processing}
                 >
-                  Reenviar confirmacion
+                  Reenviar confirmación
                 </Button>
               )}
             </Form>

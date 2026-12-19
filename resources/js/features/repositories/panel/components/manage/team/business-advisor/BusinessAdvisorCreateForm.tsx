@@ -10,7 +10,7 @@ import type {
   DraftAdvisor,
   PanelMode,
   PersonDuplicateHit,
-} from '../../../types/businessAdvisor';
+} from '../../../../types/businessAdvisor';
 
 type BusinessAdvisorCreateFormProps = {
   repositorySlug: string;

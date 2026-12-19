@@ -42,7 +42,10 @@ class FileManagementTest extends TestCase
             ],
         );
 
-        $response->assertRedirect(route('repositories.account.show', $repo));
+        $response->assertRedirect(route('repositories.account.show', [
+            'repository' => $repo,
+            'tab' => 'files',
+        ]));
         $this->assertDatabaseHas('files', [
             'repository_id' => $repo->id,
             'original_name' => 'documento.pdf',
@@ -70,7 +73,10 @@ class FileManagementTest extends TestCase
             ->put(route('files.update', [$repo, $file]), [
                 'is_public' => true,
             ])
-            ->assertRedirect(route('repositories.account.show', $repo));
+            ->assertRedirect(route('repositories.account.show', [
+            'repository' => $repo,
+            'tab' => 'files',
+        ]));
 
         $this->assertTrue($file->fresh()?->is_public);
     }
@@ -91,7 +97,10 @@ class FileManagementTest extends TestCase
 
         $this->actingAs($user)
             ->delete(route('files.destroy', [$repo, $file]))
-            ->assertRedirect(route('repositories.account.show', $repo));
+            ->assertRedirect(route('repositories.account.show', [
+            'repository' => $repo,
+            'tab' => 'files',
+        ]));
 
         $this->assertDatabaseMissing('files', ['id' => $file->id]);
         Storage::assertMissing('files/test/demo.pdf');

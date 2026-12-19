@@ -40,6 +40,9 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/repositories/{repository}', [RepositoryController::class, 'showByUser'])
             ->name('repositories.account.show');
 
+        Route::patch('/repositories/{repository}/visibility', [RepositoryController::class, 'updateVisibility'])
+            ->name('repositories.visibility.update');
+
         Route::post('/repositories/{repository}/members', [RepositoryMemberController::class, 'store'])
             ->name('repositories.members.store');
 

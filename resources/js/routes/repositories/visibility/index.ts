@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RepositoryController::update
- * @see app/Http/Controllers/RepositoryController.php:311
+ * @see app/Http/Controllers/RepositoryController.php:312
  * @route '/account/repositories/{repository}/visibility'
  */
 export const update = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -16,7 +16,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\RepositoryController::update
- * @see app/Http/Controllers/RepositoryController.php:311
+ * @see app/Http/Controllers/RepositoryController.php:312
  * @route '/account/repositories/{repository}/visibility'
  */
 update.url = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ update.url = (args: { repository: string | { slug: string } } | [repository: str
 
 /**
 * @see \App\Http\Controllers\RepositoryController::update
- * @see app/Http/Controllers/RepositoryController.php:311
+ * @see app/Http/Controllers/RepositoryController.php:312
  * @route '/account/repositories/{repository}/visibility'
  */
 update.patch = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -59,7 +59,7 @@ update.patch = (args: { repository: string | { slug: string } } | [repository: s
 
     /**
 * @see \App\Http\Controllers\RepositoryController::update
- * @see app/Http/Controllers/RepositoryController.php:311
+ * @see app/Http/Controllers/RepositoryController.php:312
  * @route '/account/repositories/{repository}/visibility'
  */
     const updateForm = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -74,7 +74,7 @@ update.patch = (args: { repository: string | { slug: string } } | [repository: s
 
             /**
 * @see \App\Http\Controllers\RepositoryController::update
- * @see app/Http/Controllers/RepositoryController.php:311
+ * @see app/Http/Controllers/RepositoryController.php:312
  * @route '/account/repositories/{repository}/visibility'
  */
         updateForm.patch = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
