@@ -48,6 +48,9 @@ const AdvisorRow = ({
 }) => {
   const name = presentText(advisor.name) ?? 'Docente sin nombre';
   const reason = presentText(advisor.override_reason);
+  const email = presentText(advisor.email);
+  const assigned = formatDate(advisor.assigned_at);
+  const meta = [email, assigned ? `Asignado ${assigned}` : null].filter(Boolean).join(' · ');
   const loadLabel =
     advisor.load != null && advisor.capacity != null
       ? `${advisor.load}/${advisor.capacity}`
@@ -61,6 +64,7 @@ const AdvisorRow = ({
         </Avatar>
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-foreground">{name}</p>
+          {meta ? <p className="truncate text-xs text-muted-foreground">{meta}</p> : null}
           <div className="mt-1 flex flex-wrap gap-1">
             {badge ? <Badge variant="secondary">{badge}</Badge> : null}
             {loadLabel ? <Badge variant="outline">{loadLabel}</Badge> : null}
@@ -223,6 +227,7 @@ export const AcademicAdvisorCard = ({
                   {history.map((item) => {
                     const assigned = formatDate(item.assigned_at);
                     const released = formatDate(item.released_at);
+                    const reason = presentText(item.override_reason);
 
                     return (
                       <li key={item.id}>
@@ -230,6 +235,7 @@ export const AcademicAdvisorCard = ({
                         {presentText(item.role_label) ?? 'Asesor'}
                         {assigned ? ` · asignado ${assigned}` : ''}
                         {released ? ` · liberado ${released}` : ' · activo'}
+                        {reason ? ` · excepción: ${reason}` : ''}
                       </li>
                     );
                   })}

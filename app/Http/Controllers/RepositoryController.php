@@ -7,12 +7,16 @@ use App\Http\Middleware\AuthorizeMember;
 use App\Http\Requests\StoreRepositoryRequest;
 use App\Http\Requests\UpdateRepositoryRequest;
 use App\Http\Requests\UpdateRepositoryVisibilityRequest;
+use App\Models\AcademicPeriod;
+use App\Models\Address;
 use App\Models\Career;
+use App\Models\Company;
 use App\Models\EducationLevel;
 use App\Models\File;
 use App\Models\ProjectPeriod;
 use App\Models\ProjectType;
 use App\Models\Repository;
+use App\Models\RepositoryAdvisor;
 use App\Models\RepositoryCareer;
 use App\Models\User;
 use App\Services\Advisors\EligibleAdvisorsQuery;
@@ -232,7 +236,11 @@ class RepositoryController extends Controller implements HasMiddleware
             ->all();
 
         return Inertia::render('public/repositories/show', [
-            'repository' => $this->serializeRepository($repository, includeBusinessAdvisor: false),
+            'repository' => $this->serializeRepository(
+                $repository,
+                includeBusinessAdvisor: false,
+                includeAccountDetails: false,
+            ),
             'related' => $related,
         ]);
     }
@@ -476,6 +484,7 @@ class RepositoryController extends Controller implements HasMiddleware
         Repository $repository,
         bool $includeBusinessAdvisor = true,
         ?RepositoryReadiness $readiness = null,
+        bool $includeAccountDetails = true,
     ): array {
         $repository->loadMissing([
             'career:id,code,name',
@@ -483,6 +492,8 @@ class RepositoryController extends Controller implements HasMiddleware
             'projectType:id,code,name,requires_academic_advisor,requires_business_advisor',
             'educationLevel:id,code,name',
             'period.academicPeriod',
+            'academicPeriod',
+            'curriculumRequirement.curriculum:id,name',
             'company.address',
             'users.studentProfile.career:id,name',
             'activeBusinessAdvisor.businessAdvisor',
@@ -531,72 +542,33 @@ class RepositoryController extends Controller implements HasMiddleware
                 'starts_at' => $repository->period->effective_starts_at?->toDateString(),
                 'ends_at' => $repository->period->effective_ends_at?->toDateString(),
             ] : null,
-            'academic_period' => $repository->period?->academicPeriod ? [
-                'id' => $repository->period->academicPeriod->id,
-                'name' => $repository->period->academicPeriod->name,
-                'status' => $repository->period->academicPeriod->status->value,
-                'status_label' => $repository->period->academicPeriod->status->label(),
-                'starts_at' => $repository->period->academicPeriod->starts_at?->toDateString(),
-                'ends_at' => $repository->period->academicPeriod->ends_at?->toDateString(),
-            ] : null,
+            'academic_period' => $this->serializeAcademicPeriod(
+                $repository->period?->academicPeriod ?? $repository->academicPeriod,
+            ),
             'term_number' => $repository->term_number,
             'in_plan' => $repository->curriculum_requirement_id !== null,
+            'curriculum' => $repository->curriculumRequirement?->curriculum ? [
+                'id' => $repository->curriculumRequirement->curriculum->id,
+                'name' => $repository->curriculumRequirement->curriculum->name,
+            ] : null,
             'files_count' => (int) ($repository->files_count ?? ($repository->relationLoaded('files') ? $repository->files->count() : 0)),
             'readiness' => $readiness->forRepository($repository),
             'created_at' => $repository->created_at?->toIso8601String(),
             'updated_at' => $repository->updated_at?->toIso8601String(),
-            'active_advisor' => $repository->activeAdvisor ? [
-                'id' => $repository->activeAdvisor->id,
-                'user_id' => $repository->activeAdvisor->user_id,
-                'name' => $repository->activeAdvisor->advisor?->fullName(),
-                'role' => $repository->activeAdvisor->role->value,
-                'role_label' => $repository->activeAdvisor->role->label(),
-                'assigned_at' => $repository->activeAdvisor->assigned_at?->toIso8601String(),
-                'override_reason' => $repository->activeAdvisor->override_reason,
-            ] : null,
-            'active_co_advisors' => $repository->activeCoAdvisors->map(fn ($assignment): array => [
-                'id' => $assignment->id,
-                'user_id' => $assignment->user_id,
-                'name' => $assignment->advisor?->fullName(),
-                'role' => $assignment->role->value,
-                'role_label' => $assignment->role->label(),
-                'assigned_at' => $assignment->assigned_at?->toIso8601String(),
-                'override_reason' => $assignment->override_reason,
-            ])->values()->all(),
+            'active_advisor' => $repository->activeAdvisor
+                ? $this->serializeAdvisorAssignment($repository->activeAdvisor, $includeAccountDetails)
+                : null,
+            'active_co_advisors' => $repository->activeCoAdvisors
+                ->map(fn (RepositoryAdvisor $assignment): array => $this->serializeAdvisorAssignment($assignment, $includeAccountDetails))
+                ->values()
+                ->all(),
             'advisor_history' => $repository->relationLoaded('advisors')
-                ? $repository->advisors->map(fn ($assignment): array => [
-                    'id' => $assignment->id,
-                    'name' => $assignment->advisor?->fullName(),
-                    'role' => $assignment->role->value,
-                    'role_label' => $assignment->role->label(),
-                    'assigned_at' => $assignment->assigned_at?->toIso8601String(),
-                    'released_at' => $assignment->released_at?->toIso8601String(),
-                    'override_reason' => $assignment->override_reason,
-                ])->values()->all()
+                ? $repository->advisors
+                    ->map(fn (RepositoryAdvisor $assignment): array => $this->serializeAdvisorAssignment($assignment, $includeAccountDetails, includeReleased: true))
+                    ->values()
+                    ->all()
                 : [],
-            'company' => $repository->company ? [
-                'id' => $repository->company->id,
-                'name' => $repository->company->name,
-                'rfc' => $repository->company->rfc,
-                'sector' => $repository->company->sector,
-                'phone' => $repository->company->phone,
-                'email' => $repository->company->email,
-                'address' => $companyAddress ? [
-                    'id' => $companyAddress->id,
-                    'street_line' => $companyAddress->street_line,
-                    'street_line_2' => $companyAddress->street_line_2,
-                    'neighborhood' => $companyAddress->neighborhood,
-                    'city' => $companyAddress->city,
-                    'state' => $companyAddress->state,
-                    'postal_code' => $companyAddress->postal_code,
-                    'country' => $companyAddress->country,
-                    'references' => $companyAddress->references,
-                    'formatted' => $companyAddress->format(),
-                ] : null,
-                'notes' => $repository->company->notes,
-                'status' => $repository->company->status?->value,
-                'status_label' => $repository->company->status?->label(),
-            ] : null,
+            'company' => $this->serializeCompany($repository->company, $companyAddress, $includeAccountDetails),
             'business_advisor' => $businessAdvisor ? [
                 'id' => $businessAdvisor->id,
                 'business_advisor_id' => $businessAdvisor->business_advisor_id,
@@ -613,6 +585,7 @@ class RepositoryController extends Controller implements HasMiddleware
                 'acceptance_status_label' => $businessAdvisor->acceptance_status->label(),
                 'confirmed_via' => $businessAdvisor->confirmed_via?->value,
                 'confirmed_via_label' => $businessAdvisor->confirmed_via?->label(),
+                'confirmed_at' => $businessAdvisor->confirmed_at?->toIso8601String(),
                 'confirmation_expires_at' => $businessAdvisor->confirmation_expires_at?->toIso8601String(),
                 'full_name' => $businessAdvisor->fullName(),
                 'catalog_status' => $businessAdvisor->businessAdvisor?->status?->value,
@@ -645,6 +618,96 @@ class RepositoryController extends Controller implements HasMiddleware
                     'career_name' => $user->studentProfile?->career?->name,
                 ])->values()->all()
                 : [],
+        ];
+    }
+
+    /**
+     * @return array{id: int, name: string, status: string, status_label: string, starts_at: string|null, ends_at: string|null}|null
+     */
+    private function serializeAcademicPeriod(?AcademicPeriod $period): ?array
+    {
+        if ($period === null) {
+            return null;
+        }
+
+        return [
+            'id' => $period->id,
+            'name' => $period->name,
+            'status' => $period->status->value,
+            'status_label' => $period->status->label(),
+            'starts_at' => $period->starts_at?->toDateString(),
+            'ends_at' => $period->ends_at?->toDateString(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function serializeAdvisorAssignment(
+        RepositoryAdvisor $assignment,
+        bool $includeAccountDetails,
+        bool $includeReleased = false,
+    ): array {
+        $payload = [
+            'id' => $assignment->id,
+            'user_id' => $assignment->user_id,
+            'name' => $assignment->advisor?->fullName(),
+            'role' => $assignment->role->value,
+            'role_label' => $assignment->role->label(),
+            'assigned_at' => $assignment->assigned_at?->toIso8601String(),
+            'override_reason' => $assignment->override_reason,
+        ];
+
+        if ($includeAccountDetails) {
+            $payload['email'] = $assignment->advisor?->email;
+        }
+
+        if ($includeReleased) {
+            $payload['released_at'] = $assignment->released_at?->toIso8601String();
+        }
+
+        return $payload;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function serializeCompany(?Company $company, ?Address $address, bool $includeAccountDetails): ?array
+    {
+        if ($company === null) {
+            return null;
+        }
+
+        $payload = [
+            'id' => $company->id,
+            'name' => $company->name,
+            'status' => $company->status?->value,
+            'status_label' => $company->status?->label(),
+        ];
+
+        if (! $includeAccountDetails) {
+            return $payload;
+        }
+
+        return [
+            ...$payload,
+            'rfc' => $company->rfc,
+            'sector' => $company->sector,
+            'phone' => $company->phone,
+            'email' => $company->email,
+            'notes' => $company->notes,
+            'address' => $address ? [
+                'id' => $address->id,
+                'street_line' => $address->street_line,
+                'street_line_2' => $address->street_line_2,
+                'neighborhood' => $address->neighborhood,
+                'city' => $address->city,
+                'state' => $address->state,
+                'postal_code' => $address->postal_code,
+                'country' => $address->country,
+                'references' => $address->references,
+                'formatted' => $address->format(),
+            ] : null,
         ];
     }
 }

@@ -5,6 +5,7 @@ import {
 } from '@/actions/App/Http/Controllers/RepositoryBusinessAdvisorController';
 import { Button } from '@/shared/components/ui';
 import type { Repository } from '../../../../../shared/types';
+import { presentText } from '../../format';
 import type { CatalogAdvisorHit } from '../../../../types/businessAdvisor';
 
 type BusinessAdvisorAssignedCardProps = {
@@ -28,14 +29,22 @@ export const BusinessAdvisorAssignedCard = ({
     return null;
   }
 
+  const notes = presentText(advisor.notes);
+  const department = presentText(advisor.department);
+
   return (
     <div className="space-y-3 rounded-lg bg-muted/40 px-3 py-3 text-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <p className="font-medium text-foreground">{advisor.full_name}</p>
           <p className="text-muted-foreground">
-            {advisor.job_title ?? 'Sin puesto'}
-            {repository.company?.name ? ` · ${repository.company.name}` : ''}
+            {[
+              advisor.job_title ?? 'Sin puesto',
+              department,
+              repository.company?.name,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
           {canViewContact ? (
             <p className="text-muted-foreground">
@@ -43,6 +52,7 @@ export const BusinessAdvisorAssignedCard = ({
                 'Sin contacto'}
             </p>
           ) : null}
+          {notes ? <p className="text-muted-foreground">{notes}</p> : null}
         </div>
         {canAttach && advisor.id != null ? (
           <div className="flex flex-wrap gap-2">

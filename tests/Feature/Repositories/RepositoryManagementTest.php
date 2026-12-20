@@ -3,9 +3,15 @@
 namespace Tests\Feature\Repositories;
 
 use App\Enums\ProjectPeriodStatus;
+use App\Models\AcademicPeriod;
+use App\Models\Address;
+use App\Models\Company;
+use App\Models\Curriculum;
+use App\Models\CurriculumRequirement;
 use App\Models\ProjectPeriod;
 use App\Models\ProjectType;
 use App\Models\Repository;
+use App\Models\RepositoryAdvisor;
 use App\Models\User;
 use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -194,5 +200,88 @@ class RepositoryManagementTest extends TestCase
         $this->actingAs($admin)
             ->get(route('repositories.account.show', $repo))
             ->assertOk();
+    }
+
+    public function test_manage_page_includes_account_details_hidden_on_the_public_page(): void
+    {
+        $member = User::factory()->create();
+        $member->assignRole('teacher');
+
+        $advisor = User::factory()->teacher()->create([
+            'email' => 'asesor@example.com',
+            'first_name' => 'Ana',
+            'last_name' => 'López',
+        ]);
+
+        $address = Address::factory()->create([
+            'street_line' => 'Calle Conocida 10',
+        ]);
+
+        $company = Company::factory()->create([
+            'name' => 'Empresa Visible',
+            'rfc' => 'XAXX010101000',
+            'sector' => 'Software',
+            'phone' => '5555555555',
+            'email' => 'empresa@example.com',
+            'address_id' => $address->id,
+        ]);
+
+        $academicPeriod = AcademicPeriod::factory()->create([
+            'name' => 'Sep-Dic 2024',
+        ]);
+
+        $curriculum = Curriculum::factory()->create([
+            'career_id' => $this->careerId('TIC'),
+            'name' => 'Plan 2022',
+        ]);
+
+        $requirement = CurriculumRequirement::factory()->create([
+            'curriculum_id' => $curriculum->id,
+            'project_type_id' => ProjectType::query()->where('code', 'integrative')->value('id'),
+            'term_number' => 9,
+        ]);
+
+        $repo = Repository::factory()->create([
+            'career_id' => $this->careerId('TIC'),
+            'company_id' => $company->id,
+            'academic_period_id' => $academicPeriod->id,
+            'project_period_id' => null,
+            'curriculum_requirement_id' => $requirement->id,
+            'term_number' => 9,
+            'is_public' => true,
+        ]);
+        $repo->users()->attach($member->id);
+
+        RepositoryAdvisor::factory()->create([
+            'repository_id' => $repo->id,
+            'user_id' => $advisor->id,
+            'project_period_id' => ProjectPeriod::factory(),
+            'override_reason' => 'Cupo lleno por dirección',
+        ]);
+
+        $this->actingAs($member)
+            ->get(route('repositories.account.show', $repo))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('panel/repositories/manage')
+                ->where('repository.company.rfc', 'XAXX010101000')
+                ->where('repository.company.email', 'empresa@example.com')
+                ->where('repository.company.sector', 'Software')
+                ->where('repository.company.phone', '5555555555')
+                ->where('repository.company.address.street_line', 'Calle Conocida 10')
+                ->where('repository.curriculum.name', 'Plan 2022')
+                ->where('repository.academic_period.name', 'Sep-Dic 2024')
+                ->where('repository.active_advisor.email', 'asesor@example.com')
+                ->where('repository.active_advisor.override_reason', 'Cupo lleno por dirección'));
+
+        $this->get(route('repositories.show', $repo))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('public/repositories/show')
+                ->where('repository.company.name', 'Empresa Visible')
+                ->missing('repository.company.rfc')
+                ->missing('repository.company.email')
+                ->missing('repository.company.address')
+                ->missing('repository.active_advisor.email'));
     }
 }

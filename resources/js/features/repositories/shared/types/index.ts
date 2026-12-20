@@ -32,6 +32,7 @@ export type RepositoryAdvisorSummary = {
   id: number;
   user_id?: number;
   name: string | null;
+  email?: string | null;
   role?: 'primary' | 'co_advisor';
   role_label?: string;
   assigned_at: string | null;
@@ -91,6 +92,7 @@ export type RepositoryBusinessAdvisor = {
   acceptance_status_label?: string | null;
   confirmed_via?: string | null;
   confirmed_via_label?: string | null;
+  confirmed_at?: string | null;
   confirmation_expires_at?: string | null;
   full_name?: string;
   catalog_status?: string | null;
@@ -113,6 +115,11 @@ export const READINESS_ACTIONS = {
 
 export type ReadinessAction =
   (typeof READINESS_ACTIONS)[keyof typeof READINESS_ACTIONS];
+
+export type RepositoryCurriculum = {
+  id: number;
+  name: string;
+};
 
 export type ReadinessItem = {
   key: (typeof READINESS_KEYS)[keyof typeof READINESS_KEYS];
@@ -157,6 +164,7 @@ export type Repository = {
   } | null;
   term_number?: number | null;
   in_plan?: boolean;
+  curriculum?: RepositoryCurriculum | null;
   files_count?: number;
   readiness?: ReadinessItem[];
   can_assign_advisors?: boolean;

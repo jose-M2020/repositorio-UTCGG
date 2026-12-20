@@ -20,7 +20,7 @@ import { show as privacyNotice } from '@/routes/privacy-notice';
 import type { Repository } from '../../../../shared/types';
 import { useBusinessAdvisorPanel } from '../../../hooks/useBusinessAdvisorPanel';
 import { BusinessAdvisorAssignedCard } from './business-advisor/BusinessAdvisorAssignedCard';
-import { daysUntil, presentText } from '../format';
+import { daysUntil, formatDate, presentText } from '../format';
 import { ConfirmSubmitButton } from '../ConfirmSubmitButton';
 import { BusinessAdvisorSheet } from './BusinessAdvisorSheet';
 
@@ -89,7 +89,12 @@ export const BusinessAdvisorCard = ({
 
   const acceptance = presentText(advisor?.acceptance_status_label);
   const companyStatus = presentText(repository.company?.status_label);
+  const catalogStatus = presentText(advisor?.catalog_status_label);
   const confirmedVia = presentText(advisor?.confirmed_via_label);
+  const confirmedAt =
+    advisor?.acceptance_status === 'confirmed'
+      ? formatDate(advisor.confirmed_at)
+      : null;
   const expiry =
     advisor?.acceptance_status === 'pending'
       ? expiryCopy(advisor.confirmation_expires_at)
@@ -117,8 +122,10 @@ export const BusinessAdvisorCard = ({
             />
             <div className="flex flex-wrap gap-1">
               {acceptance ? <Badge variant="secondary">{acceptance}</Badge> : null}
-              {companyStatus ? <Badge variant="outline">{companyStatus}</Badge> : null}
+              {companyStatus ? <Badge variant="outline">{`Empresa · ${companyStatus}`}</Badge> : null}
+              {catalogStatus ? <Badge variant="outline">{`Catálogo · ${catalogStatus}`}</Badge> : null}
               {expiry ? <Badge variant="outline">{expiry}</Badge> : null}
+              {confirmedAt ? <Badge variant="outline">{`Confirmado ${confirmedAt}`}</Badge> : null}
               {advisor.acceptance_status === 'confirmed' && confirmedVia ? (
                 <Badge variant="outline">{confirmedVia}</Badge>
               ) : null}

@@ -20,7 +20,9 @@ const factsFor = (repository: Repository): Fact[] => {
     .filter((name): name is string => name !== null);
   const level = presentText(repository.academic_degree_name);
   const generation = presentText(repository.generation);
-  const company = presentText(repository.company?.name);
+  const company = repository.company;
+  const companyName = presentText(company?.name);
+  const plan = repository.in_plan ? presentText(repository.curriculum?.name) : null;
 
   if (career) {
     facts.push({ label: 'Carrera', value: career });
@@ -28,6 +30,10 @@ const factsFor = (repository: Repository): Fact[] => {
 
   if (extraCareers.length > 0) {
     facts.push({ label: 'Carreras adicionales', value: extraCareers.join(', ') });
+  }
+
+  if (plan) {
+    facts.push({ label: 'Plan', value: plan });
   }
 
   if (level) {
@@ -38,8 +44,24 @@ const factsFor = (repository: Repository): Fact[] => {
     facts.push({ label: 'Generación', value: generation });
   }
 
-  if (company) {
-    facts.push({ label: 'Empresa', value: company });
+  if (companyName) {
+    facts.push({ label: 'Empresa', value: companyName });
+  }
+
+  const companyFacts: Array<[string, string | null | undefined]> = [
+    ['RFC', company?.rfc],
+    ['Sector', company?.sector],
+    ['Teléfono', company?.phone],
+    ['Correo', company?.email],
+    ['Dirección', company?.address?.formatted],
+  ];
+
+  for (const [label, value] of companyFacts) {
+    const present = presentText(value);
+
+    if (present) {
+      facts.push({ label, value: present });
+    }
   }
 
   return facts;
