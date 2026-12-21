@@ -5,6 +5,7 @@ import {
   assignCoAdvisors,
   reassign,
 } from '@/actions/App/Http/Controllers/RepositoryAdvisorController';
+import { SelectionList } from '@/shared/components';
 import { InputField } from '@/shared/components/form';
 import {
   Button,
@@ -19,7 +20,8 @@ import type {
   EligibleAdvisorOption,
   Repository,
 } from '../../../../shared/types';
-import { AdvisorPickerList } from './advisors/AdvisorPickerList';
+import { AdvisorOption, isAdvisorFull } from './advisors/AdvisorOption';
+import { teamDrawerClassName } from './drawer';
 
 export const ASSIGN_ADVISOR_MODES = {
   ASSIGN: 'assign',
@@ -43,9 +45,6 @@ const TITLES: Record<AssignAdvisorMode, string> = {
   reassign: 'Reasignar asesor académico',
   co_advisor: 'Agregar co-asesores',
 };
-
-const sheetClassName =
-  'w-full max-w-none gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg';
 
 const formFor = (mode: AssignAdvisorMode, slug: string) => {
   if (mode === ASSIGN_ADVISOR_MODES.REASSIGN) {
@@ -76,26 +75,11 @@ export const AssignAdvisorSheet = ({
   const selected = eligibleAdvisors.filter((advisor) =>
     selectedIds.includes(advisor.id),
   );
-  const needOverride = selected.filter(
-    (advisor) => advisor.load >= advisor.capacity,
-  );
+  const needOverride = selected.filter(isAdvisorFull);
 
   const close = () => {
     setSelectedIds([]);
     onModeChange(null);
-  };
-
-  const handleToggle = (id: number) => {
-    if (!isCoAdvisor) {
-      setSelectedIds([id]);
-      return;
-    }
-
-    setSelectedIds((current) =>
-      current.includes(id)
-        ? current.filter((value) => value !== id)
-        : [...current, id],
-    );
   };
 
   return (
@@ -103,7 +87,7 @@ export const AssignAdvisorSheet = ({
       open={mode !== null}
       onOpenChange={(open) => (open ? undefined : close())}
     >
-      <SheetContent className={sheetClassName}>
+      <SheetContent className={teamDrawerClassName}>
         {mode ? (
           <Form
             {...formFor(mode, repository.slug)}
@@ -127,33 +111,37 @@ export const AssignAdvisorSheet = ({
                 </SheetHeader>
 
                 <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-2">
-                  {isCoAdvisor ? (
-                    selectedIds.map((id) => (
-                      <input
-                        key={id}
-                        type="hidden"
-                        name="advisor_ids[]"
-                        value={id}
-                      />
-                    ))
-                  ) : (
-                    <>
-                      <input type="hidden" name="role" value="primary" />
-                      <input
-                        type="hidden"
-                        name="advisor_id"
-                        value={selectedIds[0] ?? ''}
-                      />
-                    </>
+                  {isCoAdvisor ? null : (
+                    <input type="hidden" name="role" value="primary" />
                   )}
 
-                  <AdvisorPickerList
-                    advisors={eligibleAdvisors}
+                  <SelectionList
+                    label="Docentes elegibles"
+                    items={eligibleAdvisors}
+                    getId={(advisor) => advisor.id}
+                    renderItem={(advisor) => (
+                      <AdvisorOption
+                        advisor={advisor}
+                        showFullBadge={canOverride}
+                      />
+                    )}
+                    getDisabledReason={(advisor) =>
+                      isAdvisorFull(advisor) && !canOverride
+                        ? 'Cupo lleno'
+                        : null
+                    }
+                    filterText={(advisor) => advisor.name}
+                    searchPlaceholder="Buscar docente por nombre"
+                    emptyText={
+                      eligibleAdvisors.length === 0
+                        ? 'No hay docentes elegibles en este periodo.'
+                        : 'Ningún docente coincide con la búsqueda.'
+                    }
                     selectedIds={selectedIds}
-                    onToggle={handleToggle}
+                    onSelectedChange={setSelectedIds}
                     multiple={isCoAdvisor}
-                    maxSelected={isCoAdvisor ? available : 1}
-                    canOverride={canOverride}
+                    max={isCoAdvisor ? available : undefined}
+                    name={isCoAdvisor ? 'advisor_ids[]' : 'advisor_id'}
                   />
 
                   {needOverride.map((advisor) => (

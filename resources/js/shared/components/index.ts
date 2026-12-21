@@ -5,14 +5,12 @@ export { AppSidebar } from './sidebar/AppSidebar';
 export { NavMain } from './sidebar/nav-main';
 export { NavUser } from './sidebar/nav-user';
 export { FlashToaster } from './FlashToaster';
-export {
-  PageBreadcrumbs,
-  type PageBreadcrumbItem,
-} from './page-breadcrumbs';
+export { PageBreadcrumbs, type PageBreadcrumbItem } from './page-breadcrumbs';
 export { PublicFooter } from './PublicFooter';
 export { PublicHeader } from './PublicHeader';
 export { SurfaceNavLink } from './SurfaceNavLink';
 export { UserSearchPicker, type SearchableUser } from './UserSearchPicker';
+export { SelectionList, type SelectionListProps } from './selection-list';
 export {
   MonthCalendar,
   MONTH_CALENDAR_SHORT_LABELS,
@@ -31,4 +29,3 @@ export {
   type OverflowTabsClassNames,
   type OverflowTabsProps,
 } from './overflow-tabs';
-

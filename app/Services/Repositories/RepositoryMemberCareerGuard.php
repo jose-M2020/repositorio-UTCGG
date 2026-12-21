@@ -17,14 +17,7 @@ class RepositoryMemberCareerGuard
             return;
         }
 
-        $repository->loadMissing('additionalCareers:id');
-
-        $allowedCareerIds = collect([$repository->career_id])
-            ->merge($repository->additionalCareers->pluck('id'))
-            ->filter()
-            ->map(fn ($id): int => (int) $id)
-            ->unique()
-            ->all();
+        $allowedCareerIds = $repository->memberCareerIds();
 
         $users = User::query()
             ->whereIn('id', $userIds)

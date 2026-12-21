@@ -122,6 +122,25 @@ class Repository extends Model
             ->withTimestamps();
     }
 
+    /**
+     * Careers whose students can join the team: the main career plus the
+     * additional ones (REP-R18). Academic advisors stay main-career only (ADV-R6).
+     *
+     * @return list<int>
+     */
+    public function memberCareerIds(): array
+    {
+        $this->loadMissing('additionalCareers:id');
+
+        return collect([$this->career_id])
+            ->merge($this->additionalCareers->pluck('id'))
+            ->filter()
+            ->map(fn ($id): int => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+    }
+
     public function advisors(): HasMany
     {
         return $this->hasMany(RepositoryAdvisor::class);

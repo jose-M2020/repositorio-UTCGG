@@ -1,16 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { search } from '@/actions/App/Http/Controllers/UserController';
 import { Button, Input } from '@/shared/components/ui';
+import type {
+  SearchableUser,
+  UserSearchResponse,
+} from '@/shared/hooks/use-user-search';
 import { formatUserName } from '@/shared/lib';
 
-export type SearchableUser = {
-  id: number;
-  first_name: string;
-  last_name: string;
-  second_last_name?: string | null;
-  email: string;
-  roles?: Array<{ name: string }>;
-};
+export type { SearchableUser };
 
 type UserSearchPickerProps = {
   mode: 'email' | 'id';
@@ -27,12 +24,6 @@ type UserSearchPickerProps = {
   minQueryLength?: number;
   /** Render hidden inputs for form posts. */
   includeHiddenInputs?: boolean;
-};
-
-type SearchResponse = {
-  data: SearchableUser[];
-  current_page: number;
-  last_page: number;
 };
 
 export const UserSearchPicker = ({
@@ -61,7 +52,10 @@ export const UserSearchPicker = ({
 
   useEffect(() => {
     const trimmed = query.trim();
-    if (trimmed.length < minQueryLength && !(minQueryLength === 0 && hasSearched)) {
+    if (
+      trimmed.length < minQueryLength &&
+      !(minQueryLength === 0 && hasSearched)
+    ) {
       if (trimmed.length < minQueryLength) {
         setResults([]);
         setLastPage(1);
@@ -100,7 +94,7 @@ export const UserSearchPicker = ({
           throw new Error('No se pudo buscar usuarios.');
         }
 
-        const payload = (await response.json()) as SearchResponse;
+        const payload = (await response.json()) as UserSearchResponse;
         const next = payload.data.filter((user) => !excluded.has(user.id));
         setResults((current) => (page === 1 ? next : [...current, ...next]));
         setLastPage(payload.last_page);
@@ -118,7 +112,15 @@ export const UserSearchPicker = ({
     return () => window.clearTimeout(timeout);
     // excluded is derived each render; depend on stable primitives
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, page, role, minQueryLength, hasSearched, excludeIds.join(','), selected.map((u) => u.id).join(',')]);
+  }, [
+    query,
+    page,
+    role,
+    minQueryLength,
+    hasSearched,
+    excludeIds.join(','),
+    selected.map((u) => u.id).join(','),
+  ]);
 
   const handleSelect = (user: SearchableUser) => {
     if (selected.some((item) => item.id === user.id)) {

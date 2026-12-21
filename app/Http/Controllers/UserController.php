@@ -18,6 +18,7 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\AcademicPeriod;
 use App\Models\Career;
+use App\Models\Repository;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Users\UserShow\UserShowPresenter;
@@ -278,15 +279,17 @@ class UserController extends Controller implements HasMiddleware
         ]);
     }
 
-    public function search(Request $request): JsonResponse
+    public function search(Request $request, ?Repository $repository = null): JsonResponse
     {
         $search = $request->string('query')->toString();
         $authUser = $request->user();
 
         $roleFilter = $request->string('role')->toString();
-        $roles = match ($roleFilter) {
-            UserRoles::STUDENT => [UserRoles::STUDENT],
-            UserRoles::TEACHER => [UserRoles::TEACHER],
+        $roles = match (true) {
+            // Repository team search: only students can be members (REP-R13).
+            $repository !== null => [UserRoles::STUDENT],
+            $roleFilter === UserRoles::STUDENT => [UserRoles::STUDENT],
+            $roleFilter === UserRoles::TEACHER => [UserRoles::TEACHER],
             default => [UserRoles::STUDENT, UserRoles::TEACHER],
         };
 
@@ -301,6 +304,16 @@ class UserController extends Controller implements HasMiddleware
                     }
                 },
             )
+            ->when($repository !== null, function ($query) use ($repository): void {
+                // Students of the main or additional careers that are not members yet (REP-R20).
+                $query->whereHas(
+                    'studentProfile',
+                    fn ($profile) => $profile->whereIn('career_id', $repository->memberCareerIds()),
+                )->whereDoesntHave(
+                    'repositories',
+                    fn ($repositories) => $repositories->whereKey($repository->id),
+                );
+            })
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($inner) use ($search): void {
                     $inner->where('first_name', 'like', "%{$search}%")
@@ -311,7 +324,10 @@ class UserController extends Controller implements HasMiddleware
             })
             ->role($roles)
             ->with('roles:id,name')
-            ->paginate(10, ['id', 'first_name', 'last_name', 'second_last_name', 'email'])
+            ->paginate(
+                min(max($request->integer('per_page', 10), 1), 50),
+                ['id', 'first_name', 'last_name', 'second_last_name', 'email'],
+            )
             ->withQueryString();
 
         return response()->json($users);
