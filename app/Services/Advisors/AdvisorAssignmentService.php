@@ -84,6 +84,32 @@ class AdvisorAssignmentService
         });
     }
 
+    /**
+     * Assigns several co-advisors at once. All or nothing: if one fails
+     * (limit, eligibility, capacity) none is assigned.
+     *
+     * @param  list<User>  $advisors
+     * @param  array<int|string, string|null>  $overrideReasons  keyed by advisor id
+     * @return list<RepositoryAdvisor>
+     */
+    public function assignCoAdvisors(
+        Repository $repository,
+        array $advisors,
+        User $actor,
+        array $overrideReasons = [],
+    ): array {
+        return DB::transaction(fn (): array => array_map(
+            fn (User $advisor): RepositoryAdvisor => $this->assign(
+                $repository,
+                $advisor,
+                $actor,
+                $overrideReasons[$advisor->id] ?? null,
+                AdvisorRole::CoAdvisor,
+            ),
+            $advisors,
+        ));
+    }
+
     public function release(RepositoryAdvisor $assignment, User $actor): RepositoryAdvisor
     {
         $assignment->loadMissing('repository');

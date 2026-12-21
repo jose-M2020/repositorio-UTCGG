@@ -2,12 +2,12 @@ import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import {
   assign,
+  assignCoAdvisors,
   reassign,
 } from '@/actions/App/Http/Controllers/RepositoryAdvisorController';
-import { InputField, SelectField } from '@/shared/components/form';
+import { InputField } from '@/shared/components/form';
 import {
   Button,
-  Progress,
   Sheet,
   SheetContent,
   SheetDescription,
@@ -15,7 +15,11 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/shared/components/ui';
-import type { EligibleAdvisorOption, Repository } from '../../../../shared/types';
+import type {
+  EligibleAdvisorOption,
+  Repository,
+} from '../../../../shared/types';
+import { AdvisorPickerList } from './advisors/AdvisorPickerList';
 
 export const ASSIGN_ADVISOR_MODES = {
   ASSIGN: 'assign',
@@ -37,11 +41,23 @@ type AssignAdvisorSheetProps = {
 const TITLES: Record<AssignAdvisorMode, string> = {
   assign: 'Asignar asesor académico',
   reassign: 'Reasignar asesor académico',
-  co_advisor: 'Agregar co-asesor',
+  co_advisor: 'Agregar co-asesores',
 };
 
 const sheetClassName =
-  'w-full max-w-none gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md';
+  'w-full max-w-none gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg';
+
+const formFor = (mode: AssignAdvisorMode, slug: string) => {
+  if (mode === ASSIGN_ADVISOR_MODES.REASSIGN) {
+    return reassign.form(slug);
+  }
+
+  if (mode === ASSIGN_ADVISOR_MODES.CO_ADVISOR) {
+    return assignCoAdvisors.form(slug);
+  }
+
+  return assign.form(slug);
+};
 
 export const AssignAdvisorSheet = ({
   repository,
@@ -50,112 +66,138 @@ export const AssignAdvisorSheet = ({
   mode,
   onModeChange,
 }: AssignAdvisorSheetProps) => {
-  const [advisorId, setAdvisorId] = useState<string | null>(null);
-  const selected = eligibleAdvisors.find(
-    (advisor) => String(advisor.id) === advisorId,
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const isCoAdvisor = mode === ASSIGN_ADVISOR_MODES.CO_ADVISOR;
+  const maxCo = repository.max_co_advisors ?? 2;
+  const available = Math.max(
+    0,
+    maxCo - (repository.active_co_advisors?.length ?? 0),
   );
-  const needsOverride = Boolean(
-    selected && selected.load >= selected.capacity && canOverride,
+  const selected = eligibleAdvisors.filter((advisor) =>
+    selectedIds.includes(advisor.id),
   );
-  const capacityPercent =
-    selected && selected.capacity > 0
-      ? Math.min(100, Math.round((selected.load / selected.capacity) * 100))
-      : selected
-        ? 100
-        : 0;
+  const needOverride = selected.filter(
+    (advisor) => advisor.load >= advisor.capacity,
+  );
 
-  const handleOpenChange = (open: boolean) => {
-    if (!open) {
-      setAdvisorId(null);
-      onModeChange(null);
+  const close = () => {
+    setSelectedIds([]);
+    onModeChange(null);
+  };
+
+  const handleToggle = (id: number) => {
+    if (!isCoAdvisor) {
+      setSelectedIds([id]);
+      return;
     }
+
+    setSelectedIds((current) =>
+      current.includes(id)
+        ? current.filter((value) => value !== id)
+        : [...current, id],
+    );
   };
 
   return (
-    <Sheet open={mode !== null} onOpenChange={handleOpenChange}>
+    <Sheet
+      open={mode !== null}
+      onOpenChange={(open) => (open ? undefined : close())}
+    >
       <SheetContent className={sheetClassName}>
         {mode ? (
           <Form
-            {...(mode === ASSIGN_ADVISOR_MODES.REASSIGN
-              ? reassign.form(repository.slug)
-              : assign.form(repository.slug))}
+            {...formFor(mode, repository.slug)}
             className="flex h-full min-h-0 flex-col"
+            onSuccess={close}
           >
             {({ errors, processing }) => (
               <>
                 <SheetHeader className="px-6 pr-14">
                   <SheetTitle>{TITLES[mode]}</SheetTitle>
                   <SheetDescription>
-                    Elige un docente elegible del periodo. La carga se muestra
-                    junto al cupo.
+                    {isCoAdvisor
+                      ? `Puedes elegir hasta ${available} ${available === 1 ? 'docente' : 'docentes'}. Se muestra la carga de cada uno en el periodo.`
+                      : 'Elige un docente elegible del periodo. Se muestra su carga actual.'}
                   </SheetDescription>
+                  {isCoAdvisor ? (
+                    <p className="text-xs font-medium text-primary tabular-nums">
+                      {selectedIds.length} de {available} seleccionados
+                    </p>
+                  ) : null}
                 </SheetHeader>
 
                 <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-2">
-                  <input
-                    type="hidden"
-                    name="role"
-                    value={
-                      mode === ASSIGN_ADVISOR_MODES.CO_ADVISOR
-                        ? 'co_advisor'
-                        : 'primary'
-                    }
+                  {isCoAdvisor ? (
+                    selectedIds.map((id) => (
+                      <input
+                        key={id}
+                        type="hidden"
+                        name="advisor_ids[]"
+                        value={id}
+                      />
+                    ))
+                  ) : (
+                    <>
+                      <input type="hidden" name="role" value="primary" />
+                      <input
+                        type="hidden"
+                        name="advisor_id"
+                        value={selectedIds[0] ?? ''}
+                      />
+                    </>
+                  )}
+
+                  <AdvisorPickerList
+                    advisors={eligibleAdvisors}
+                    selectedIds={selectedIds}
+                    onToggle={handleToggle}
+                    multiple={isCoAdvisor}
+                    maxSelected={isCoAdvisor ? available : 1}
+                    canOverride={canOverride}
                   />
 
-                  <SelectField
-                    id={`advisor-${mode}`}
-                    name="advisor_id"
-                    label="Docente"
-                    required
-                    value={advisorId}
-                    onValueChange={setAdvisorId}
-                    error={errors.advisor_id ?? errors.advisor}
-                    placeholder="Selecciona un docente"
-                    options={eligibleAdvisors.map((advisor) => {
-                      const isFull = advisor.load >= advisor.capacity;
-
-                      return {
-                        value: String(advisor.id),
-                        disabled: isFull && !canOverride,
-                        label:
-                          isFull && !canOverride
-                            ? `${advisor.name} (${advisor.load}/${advisor.capacity}) · Cupo lleno`
-                            : `${advisor.name} (${advisor.load}/${advisor.capacity})`,
-                      };
-                    })}
-                  />
-
-                  {selected ? (
-                    <Progress
-                      value={capacityPercent}
-                      aria-label="Carga del docente"
-                    >
-                      <span className="text-xs text-muted-foreground">
-                        Carga {selected.load}/{selected.capacity}
-                      </span>
-                    </Progress>
-                  ) : null}
-
-                  {needsOverride ? (
+                  {needOverride.map((advisor) => (
                     <InputField
-                      id={`override-reason-${mode}`}
-                      name="override_reason"
-                      label="Motivo de excepción"
+                      key={advisor.id}
+                      id={`override-reason-${advisor.id}`}
+                      name={
+                        isCoAdvisor
+                          ? `override_reasons[${advisor.id}]`
+                          : 'override_reason'
+                      }
+                      label={`Motivo de excepción para ${advisor.name}`}
+                      hint={`Tiene ${advisor.load}/${advisor.capacity} proyectos en el periodo.`}
                       required
-                      error={errors.override_reason}
+                      error={
+                        isCoAdvisor
+                          ? errors[`override_reasons.${advisor.id}`]
+                          : errors.override_reason
+                      }
                     />
-                  ) : null}
+                  ))}
 
-                  {eligibleAdvisors.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                      No hay docentes elegibles en este periodo.
+                  {errors.advisor || errors.advisor_id || errors.advisor_ids ? (
+                    <p role="alert" className="text-sm text-destructive">
+                      {errors.advisor ??
+                        errors.advisor_id ??
+                        errors.advisor_ids}
                     </p>
                   ) : null}
                 </div>
 
-                <SheetFooter className="px-6">
-                  <Button type="submit" disabled={processing || !advisorId}>
-                    {processing ? 'Guardando…' : 'Guardar'}
+                <SheetFooter className="flex-row justify-end gap-2 px-6">
+                  <Button type="button" variant="outline" onClick={close}>
+                    Cancelar
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={processing || selectedIds.length === 0}
+                  >
+                    {processing
+                      ? 'Guardando…'
+                      : isCoAdvisor && selectedIds.length > 1
+                        ? `Agregar ${selectedIds.length} co-asesores`
+                        : 'Guardar'}
                   </Button>
                 </SheetFooter>
               </>

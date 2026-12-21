@@ -38,7 +38,7 @@ No cubre detalle de organización BA: ver [08-business-advisors-and-companies.md
 | REP-R15 | Al crear con periodo, copia `curriculum_requirement_id` y `term_number` del participante del creador, si existe. |
 | REP-R16 | Si `curriculum_requirement_id` está presente, debe pertenecer a un plan de la carrera principal del repositorio. |
 | REP-R17 | `education_level_id` en alta con periodo: nivel de la etapa del requisito si aplica; si no, nivel del alumno registrante. |
-| REP-R18 | `repository_careers` no puede repetir `repositories.career_id`. Colaboradores de otra carrera requieren esa carrera en `repository_careers`. |
+| REP-R18 | `repository_careers` no puede repetir `repositories.career_id`. Colaboradores de otra carrera requieren esa carrera en `repository_careers`. Las carreras adicionales solo amplían a los **alumnos** colaboradores; los asesores académicos siguen limitados a la carrera principal (ADV-R6). |
 | REP-R19 | El update acepta payload **parcial** (guardado por sección en Configuración): solo se validan y guardan los campos enviados; los no enviados conservan su valor actual. La regla de periodo/tipo (incl. REP-R10) solo se evalúa si se envía `project_type` o `project_period_id` (el que falte se toma del repositorio). Enviar `project_period_id` vacío/null sí lo limpia. |
 
 ## Flujos

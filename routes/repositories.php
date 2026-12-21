@@ -12,6 +12,8 @@ Route::post('repositories/{repository}/advisors', [RepositoryAdvisorController::
     ->name('repositories.advisors.assign');
 Route::post('repositories/{repository}/advisors/reassign', [RepositoryAdvisorController::class, 'reassign'])
     ->name('repositories.advisors.reassign');
+Route::post('repositories/{repository}/co-advisors', [RepositoryAdvisorController::class, 'assignCoAdvisors'])
+    ->name('repositories.advisors.assign-co-advisors');
 Route::delete('repositories/{repository}/advisors/{repository_advisor}', [RepositoryAdvisorController::class, 'release'])
     ->name('repositories.advisors.release');
 

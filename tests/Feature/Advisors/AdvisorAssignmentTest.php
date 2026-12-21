@@ -203,6 +203,73 @@ class AdvisorAssignmentTest extends TestCase
         app(AdvisorAssignmentService::class)->assign($repository, $third, $actor, null, AdvisorRole::CoAdvisor);
     }
 
+    public function test_assign_co_advisors_batch_succeeds_with_active_primary(): void
+    {
+        config(['projects.max_co_advisors' => 2]);
+
+        [, $repository, $primary, $actor] = $this->setupAssignmentContext(capacity: 5);
+        app(AdvisorAssignmentService::class)->assign($repository, $primary, $actor);
+
+        [$first, $second] = $this->makeTicTeachers(2);
+
+        $assignments = app(AdvisorAssignmentService::class)->assignCoAdvisors(
+            $repository,
+            [$first, $second],
+            $actor,
+        );
+
+        $this->assertCount(2, $assignments);
+        $this->assertSame(2, $this->activeCoAdvisorCount($repository));
+        $this->assertEqualsCanonicalizing(
+            [$first->id, $second->id],
+            array_map(fn (RepositoryAdvisor $assignment): int => $assignment->user_id, $assignments),
+        );
+    }
+
+    public function test_assign_co_advisors_batch_over_limit_is_all_or_nothing(): void
+    {
+        config(['projects.max_co_advisors' => 2]);
+
+        [, $repository, $primary, $actor] = $this->setupAssignmentContext(capacity: 5);
+        app(AdvisorAssignmentService::class)->assign($repository, $primary, $actor);
+
+        [$existing, $first, $second] = $this->makeTicTeachers(3);
+        app(AdvisorAssignmentService::class)->assign($repository, $existing, $actor, null, AdvisorRole::CoAdvisor);
+
+        $rowsBefore = RepositoryAdvisor::query()->where('repository_id', $repository->id)->count();
+
+        try {
+            app(AdvisorAssignmentService::class)->assignCoAdvisors($repository, [$first, $second], $actor);
+            $this->fail('Expected the batch to exceed the co-advisor limit.');
+        } catch (ValidationException) {
+            // expected
+        }
+
+        $this->assertSame(
+            $rowsBefore,
+            RepositoryAdvisor::query()->where('repository_id', $repository->id)->count(),
+        );
+        $this->assertSame(1, $this->activeCoAdvisorCount($repository));
+    }
+
+    public function test_assign_co_advisors_batch_requires_active_primary(): void
+    {
+        [, $repository, , $actor] = $this->setupAssignmentContext(capacity: 5);
+        [$first, $second] = $this->makeTicTeachers(2);
+
+        try {
+            app(AdvisorAssignmentService::class)->assignCoAdvisors($repository, [$first, $second], $actor);
+            $this->fail('Expected the batch to require an active primary advisor.');
+        } catch (ValidationException) {
+            // expected
+        }
+
+        $this->assertSame(
+            0,
+            RepositoryAdvisor::query()->where('repository_id', $repository->id)->count(),
+        );
+    }
+
     public function test_co_advisor_counts_toward_period_load(): void
     {
         [$period, $repository, $advisor, $actor] = $this->setupAssignmentContext(capacity: 5);
@@ -248,6 +315,31 @@ class AdvisorAssignmentTest extends TestCase
 
         $this->assertNull($coAssignment->fresh()->released_at);
         $this->assertSame($replacement->id, $repository->fresh()->activeAdvisor?->user_id);
+    }
+
+    /**
+     * @return list<User>
+     */
+    private function makeTicTeachers(int $count): array
+    {
+        $teachers = [];
+
+        for ($i = 0; $i < $count; $i++) {
+            $teacher = User::factory()->teacher()->create();
+            $this->seedTeacherCareer($teacher, 'TIC');
+            $teachers[] = $teacher;
+        }
+
+        return $teachers;
+    }
+
+    private function activeCoAdvisorCount(Repository $repository): int
+    {
+        return RepositoryAdvisor::query()
+            ->where('repository_id', $repository->id)
+            ->where('role', AdvisorRole::CoAdvisor->value)
+            ->whereNull('released_at')
+            ->count();
     }
 
     /**

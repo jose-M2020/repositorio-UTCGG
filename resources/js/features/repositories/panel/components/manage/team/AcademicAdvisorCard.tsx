@@ -1,27 +1,35 @@
 import { usePage } from '@inertiajs/react';
+import { useState } from 'react';
+import { MoreHorizontal, Plus } from 'lucide-react';
 import { release } from '@/actions/App/Http/Controllers/RepositoryAdvisorController';
 import { AUTH_ABILITIES } from '@/features/auth';
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
   Avatar,
   AvatarFallback,
   Badge,
   Button,
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/shared/components/ui';
-import type { EligibleAdvisorOption, Repository, RepositoryAdvisorSummary } from '../../../../shared/types';
-import { ConfirmSubmitButton } from '../ConfirmSubmitButton';
+import type {
+  EligibleAdvisorOption,
+  Repository,
+  RepositoryAdvisorSummary,
+} from '../../../../shared/types';
+import { ConfirmSubmitDialog } from '../ConfirmSubmitButton';
 import { formatDate, initialsFromName, presentText } from '../format';
+import { AdvisorHistoryDialog } from './advisors/AdvisorHistoryDialog';
 import {
   ASSIGN_ADVISOR_MODES,
   AssignAdvisorSheet,
@@ -35,62 +43,101 @@ type AcademicAdvisorCardProps = {
   onSheetModeChange: (mode: AssignAdvisorMode | null) => void;
 };
 
+type AdvisorRowProps = {
+  advisor: RepositoryAdvisorSummary;
+  isPrimary: boolean;
+  canRelease: boolean;
+  canChange: boolean;
+  onChange: () => void;
+  onRelease: () => void;
+};
+
 const AdvisorRow = ({
   advisor,
-  repositorySlug,
+  isPrimary,
   canRelease,
-  badge,
-}: {
-  advisor: RepositoryAdvisorSummary;
-  repositorySlug: string;
-  canRelease: boolean;
-  badge?: string;
-}) => {
+  canChange,
+  onChange,
+  onRelease,
+}: AdvisorRowProps) => {
   const name = presentText(advisor.name) ?? 'Docente sin nombre';
   const reason = presentText(advisor.override_reason);
-  const email = presentText(advisor.email);
   const assigned = formatDate(advisor.assigned_at);
-  const meta = [email, assigned ? `Asignado ${assigned}` : null].filter(Boolean).join(' · ');
-  const loadLabel =
-    advisor.load != null && advisor.capacity != null
-      ? `${advisor.load}/${advisor.capacity}`
-      : null;
+  const meta = [
+    presentText(advisor.email),
+    assigned ? `Asignado ${assigned}` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const hasActions = canRelease || (isPrimary && canChange);
 
   return (
-    <div className="flex items-center justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <Avatar>
-          <AvatarFallback>{initialsFromName(name)}</AvatarFallback>
-        </Avatar>
-        <div className="min-w-0">
+    <li className="flex items-center gap-3 py-3">
+      <Avatar>
+        <AvatarFallback>{initialsFromName(name)}</AvatarFallback>
+      </Avatar>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-1.5">
           <p className="truncate text-sm font-medium text-foreground">{name}</p>
-          {meta ? <p className="truncate text-xs text-muted-foreground">{meta}</p> : null}
-          <div className="mt-1 flex flex-wrap gap-1">
-            {badge ? <Badge variant="secondary">{badge}</Badge> : null}
-            {loadLabel ? <Badge variant="outline">{loadLabel}</Badge> : null}
-            {reason ? (
-              <Tooltip>
-                <TooltipTrigger
-                  render={<span className="inline-flex" tabIndex={0} />}
-                >
-                  <Badge variant="outline">Con excepción</Badge>
-                </TooltipTrigger>
-                <TooltipContent>{reason}</TooltipContent>
-              </Tooltip>
-            ) : null}
-          </div>
+          {isPrimary ? (
+            <Badge>Principal</Badge>
+          ) : (
+            <Badge
+              variant="outline"
+              className="border-accent bg-accent/40 text-accent-foreground"
+            >
+              Co-asesor
+            </Badge>
+          )}
+          {reason ? (
+            <Tooltip>
+              <TooltipTrigger
+                render={<span className="inline-flex" tabIndex={0} />}
+              >
+                <Badge variant="outline">Con excepción</Badge>
+              </TooltipTrigger>
+              <TooltipContent>{reason}</TooltipContent>
+            </Tooltip>
+          ) : null}
         </div>
+        {meta ? (
+          <p className="truncate text-xs text-muted-foreground">{meta}</p>
+        ) : null}
       </div>
-      {canRelease ? (
-        <ConfirmSubmitButton
-          form={release.form([repositorySlug, advisor.id])}
-          title={`¿Liberar a ${name}?`}
-          description="La asignación queda en el historial. El docente deja de estar activo en este repositorio."
-          confirmLabel="Liberar"
-          triggerLabel="Liberar"
-        />
+      {advisor.load != null && advisor.capacity != null ? (
+        <span className="hidden text-xs text-muted-foreground tabular-nums sm:inline">
+          {advisor.load}/{advisor.capacity} proyectos
+        </span>
       ) : null}
-    </div>
+      {hasActions ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                aria-label={`Acciones de ${name}`}
+              />
+            }
+          >
+            <MoreHorizontal aria-hidden="true" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {isPrimary && canChange ? (
+              <DropdownMenuItem onClick={onChange}>
+                Cambiar asesor principal
+              </DropdownMenuItem>
+            ) : null}
+            {canRelease ? (
+              <DropdownMenuItem variant="destructive" onClick={onRelease}>
+                Liberar
+              </DropdownMenuItem>
+            ) : null}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
+    </li>
   );
 };
 
@@ -101,19 +148,20 @@ export const AcademicAdvisorCard = ({
   onSheetModeChange,
 }: AcademicAdvisorCardProps) => {
   const { auth } = usePage().props;
+  const [releaseTarget, setReleaseTarget] =
+    useState<RepositoryAdvisorSummary | null>(null);
   const canAssign = Boolean(auth.abilities[AUTH_ABILITIES.ADVISORS_ASSIGN]);
   const canOverride = Boolean(
     auth.abilities[AUTH_ABILITIES.ADVISORS_OVERRIDE_CAPACITY],
   );
   const history = repository.advisor_history ?? [];
+  const primary = repository.active_advisor ?? null;
   const coAdvisors = repository.active_co_advisors ?? [];
-  const hasPrimary = Boolean(repository.active_advisor);
-  const hasHistory = history.length > 0;
   const visible =
     repository.requires_academic_advisor ||
-    hasPrimary ||
+    primary !== null ||
     coAdvisors.length > 0 ||
-    hasHistory;
+    history.length > 0;
 
   if (!visible) {
     return null;
@@ -121,130 +169,122 @@ export const AcademicAdvisorCard = ({
 
   const maxCoAdvisors = repository.max_co_advisors ?? 2;
   const canOpenAssign = Boolean(repository.can_assign_advisors);
-  const canAddCoAdvisor =
-    canOpenAssign && hasPrimary && coAdvisors.length < maxCoAdvisors;
+  const coLimitReached = coAdvisors.length >= maxCoAdvisors;
+  const releaseName = presentText(releaseTarget?.name) ?? 'el docente';
+  const summary = primary
+    ? `1 principal · ${coAdvisors.length}/${maxCoAdvisors} co-asesores`
+    : 'Sin asesor principal';
+
+  const addButton = canOpenAssign ? (
+    primary ? (
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <span className="inline-flex" tabIndex={coLimitReached ? 0 : -1} />
+          }
+        >
+          <Button
+            type="button"
+            size="sm"
+            disabled={coLimitReached}
+            aria-label="Agregar co-asesores"
+            onClick={() => onSheetModeChange(ASSIGN_ADVISOR_MODES.CO_ADVISOR)}
+          >
+            <Plus aria-hidden="true" />
+            Co-asesor
+          </Button>
+        </TooltipTrigger>
+        {coLimitReached ? (
+          <TooltipContent>
+            Ya tiene el máximo de {maxCoAdvisors} co-asesores.
+          </TooltipContent>
+        ) : null}
+      </Tooltip>
+    ) : (
+      <Button
+        type="button"
+        size="sm"
+        aria-label="Asignar asesor principal"
+        onClick={() => onSheetModeChange(ASSIGN_ADVISOR_MODES.ASSIGN)}
+      >
+        <Plus aria-hidden="true" />
+        Asignar
+      </Button>
+    )
+  ) : null;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Asesor académico</CardTitle>
-        <CardDescription>
-          Docente principal y co-asesores de apoyo.
-        </CardDescription>
+        <CardTitle>Asesores académicos</CardTitle>
+        <CardDescription>{summary}</CardDescription>
+        <CardAction className="flex flex-wrap items-center justify-end gap-1">
+          <AdvisorHistoryDialog history={history} />
+          {addButton}
+        </CardAction>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3">
         {!repository.project_period_id ? (
           <p className="text-sm text-muted-foreground">
             Repositorio sin periodo (legado). No se pueden asignar asesores.
           </p>
         ) : null}
 
-        {repository.project_period_id && !canOpenAssign && canAssign && !hasPrimary ? (
+        {repository.project_period_id &&
+        !canOpenAssign &&
+        canAssign &&
+        !primary ? (
           <p className="text-sm text-muted-foreground">
             El periodo no está abierto. No se pueden asignar asesores.
           </p>
         ) : null}
 
-        {hasPrimary && repository.active_advisor ? (
-          <AdvisorRow
-            advisor={repository.active_advisor}
-            repositorySlug={repository.slug}
-            canRelease={canAssign}
-            badge="Principal"
-          />
-        ) : null}
-
-        {!hasPrimary && repository.project_period_id && canOpenAssign ? (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-muted-foreground">
-              Sin asesor principal asignado.
-            </p>
-            <Button
-              type="button"
-              size="sm"
-              className="min-h-11"
-              onClick={() => onSheetModeChange(ASSIGN_ADVISOR_MODES.ASSIGN)}
-            >
-              Asignar asesor
-            </Button>
-          </div>
-        ) : null}
-
-        {hasPrimary ? (
-          <div className="space-y-3 border-t border-border pt-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-medium">Co-asesores</h3>
-              {hasPrimary && canOpenAssign ? (
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => onSheetModeChange(ASSIGN_ADVISOR_MODES.REASSIGN)}
-                  >
-                    Reasignar
-                  </Button>
-                  {canAddCoAdvisor ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={() =>
-                        onSheetModeChange(ASSIGN_ADVISOR_MODES.CO_ADVISOR)
-                      }
-                    >
-                      Agregar co-asesor
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-            {coAdvisors.length > 0 ? (
-              <ul className="space-y-3">
-                {coAdvisors.map((advisor) => (
-                  <li key={advisor.id}>
-                    <AdvisorRow
-                      advisor={advisor}
-                      repositorySlug={repository.slug}
-                      canRelease={canAssign}
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Sin co-asesores activos.
-              </p>
-            )}
-          </div>
-        ) : null}
-
-        {hasHistory ? (
-          <Accordion>
-            <AccordionItem value="history">
-              <AccordionTrigger>Historial</AccordionTrigger>
-              <AccordionContent>
-                <ul className="space-y-2 text-sm text-muted-foreground">
-                  {history.map((item) => {
-                    const assigned = formatDate(item.assigned_at);
-                    const released = formatDate(item.released_at);
-                    const reason = presentText(item.override_reason);
-
-                    return (
-                      <li key={item.id}>
-                        {presentText(item.name) ?? 'Docente'} ·{' '}
-                        {presentText(item.role_label) ?? 'Asesor'}
-                        {assigned ? ` · asignado ${assigned}` : ''}
-                        {released ? ` · liberado ${released}` : ' · activo'}
-                        {reason ? ` · excepción: ${reason}` : ''}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
+        {primary || coAdvisors.length > 0 ? (
+          <ul className="divide-y divide-border">
+            {primary ? (
+              <AdvisorRow
+                advisor={primary}
+                isPrimary
+                canRelease={canAssign}
+                canChange={canOpenAssign}
+                onChange={() =>
+                  onSheetModeChange(ASSIGN_ADVISOR_MODES.REASSIGN)
+                }
+                onRelease={() => setReleaseTarget(primary)}
+              />
+            ) : null}
+            {coAdvisors.map((advisor) => (
+              <AdvisorRow
+                key={advisor.id}
+                advisor={advisor}
+                isPrimary={false}
+                canRelease={canAssign}
+                canChange={false}
+                onChange={() => undefined}
+                onRelease={() => setReleaseTarget(advisor)}
+              />
+            ))}
+          </ul>
+        ) : repository.project_period_id ? (
+          <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
+            Aún no hay asesores asignados.
+          </p>
         ) : null}
       </CardContent>
+
+      <ConfirmSubmitDialog
+        open={releaseTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setReleaseTarget(null);
+          }
+        }}
+        form={release.form([repository.slug, releaseTarget?.id ?? 0])}
+        title={`¿Liberar a ${releaseName}?`}
+        description="La asignación queda en el historial. El docente deja de estar activo en este repositorio."
+        confirmLabel="Liberar"
+      />
+
       <AssignAdvisorSheet
         repository={repository}
         eligibleAdvisors={eligibleAdvisors}

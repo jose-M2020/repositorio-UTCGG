@@ -42,7 +42,7 @@ Asesor empresarial (persona externa): ver [08-business-advisors-and-companies.md
 | ADV-R3  | Carga = asignaciones activas (`released_at` null) del asesor en el periodo.                                                                              |
 | ADV-R4  | Si carga ≥ cupo, rechazo salvo `advisors.override_capacity` + motivo.                                                                                    |
 | ADV-R5  | `can_be_advisor = false` → fuera del pool de elegibles.                                                                                                  |
-| ADV-R6  | Elegible solo si alguna carrera del docente cubre la del repo y solapa fechas del periodo.                                                               |
+| ADV-R6  | Elegible solo si alguna carrera del docente cubre la carrera **principal** del repo (`repositories.career_id`) y solapa fechas del periodo. Las carreras adicionales (`repository_careers`) **no** amplían el pool de asesores: aplica al listado, a asignar, reasignar, co-asesores y al reparto automático. |
 | ADV-R7  | Director de carrera sin `users.career.any` solo ve/opera sobre sus carreras: detalle del periodo (elegibles, cobertura, inscritos, cupos), asignación, reparto y ajuste de capacidad. |
 | ADV-R8  | Un solo asesor `primary` activo por proyecto.                                                                                                            |
 | ADV-R9  | Reasignar = liberar el `primary` actual (`released_at`) y asignar otro `primary`; no toca co-asesores.                                                   |
@@ -52,6 +52,7 @@ Asesor empresarial (persona externa): ver [08-business-advisors-and-companies.md
 | ADV-R13 | Cobertura: demanda = # repos si `is_team_project`, si no # inscritos; sugiere cupo ≈ ceil(demanda / docentes elegibles distintos).                       |
 | ADV-R14 | Un docente no puede tener dos asignaciones activas en el mismo repo (ni primary+co ni dos co).                                                           |
 | ADV-R15 | Carga del periodo cuenta **todas** las asignaciones activas del docente (`primary` y `co_advisor`).                                                      |
+| ADV-R16 | Co-asesores en lote: se pueden agregar varios en una sola operación (`advisor_ids[]`, máx. `PROJECTS_MAX_CO_ADVISORS`). Cada uno pasa las mismas validaciones (ADV-R10, R14, cupo/override con motivo por docente en `override_reasons[id]`). Todo o nada: si uno falla, no se asigna ninguno. |
 
 
 
@@ -126,6 +127,8 @@ flowchart TD
 | ADV-15 | Sistema (carga) | Docente con 1 primary y 1 co_advisor activos en el periodo | `currentLoad` = 2 | ADV-R15 |
 | ADV-16 | Director de carrera (solo TIC) | Abre el detalle de un periodo con elegibles TIC y ER | `eligibleAdvisors` y cobertura solo incluyen carrera TIC; no aparecen asesores solo-ER | ADV-R7 |
 | ADV-17 | Director de carrera (solo TIC) | Intenta upsert de capacidad para un docente solo asignado a ER | Validación rechazada en `user_id`; no se guarda el cupo | ADV-R7 |
+| ADV-18 | Director | Repo con primary y 1 co-asesor activo (máx. 2); envía 2 co-asesores en lote | Rechazado: el segundo excede el máximo; no se crea ninguna fila nueva | ADV-R16 |
+| ADV-19 | Sistema (pool) | Repo TIC con ER en `repository_careers`; docente solo con career_assignment en ER | Docente **no** aparece elegible ni se puede asignar sin override; las carreras adicionales solo aplican a alumnos | ADV-R6 |
 
 
 

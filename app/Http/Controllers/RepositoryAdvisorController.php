@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\AdvisorRole;
 use App\Http\Requests\ApplyAdvisorDistributionRequest;
 use App\Http\Requests\AssignRepositoryAdvisorRequest;
+use App\Http\Requests\AssignRepositoryCoAdvisorsRequest;
 use App\Models\ProjectPeriod;
 use App\Models\Repository;
 use App\Models\RepositoryAdvisor;
@@ -22,7 +23,7 @@ class RepositoryAdvisorController extends Controller implements HasMiddleware
     {
         return [
             'auth',
-            new Middleware(Permissions::ability(Permissions::ADVISORS_ASSIGN), only: ['assign', 'reassign', 'release']),
+            new Middleware(Permissions::ability(Permissions::ADVISORS_ASSIGN), only: ['assign', 'reassign', 'assignCoAdvisors', 'release']),
             new Middleware(Permissions::ability(Permissions::ADVISORS_DISTRIBUTE), only: ['applyDistribution']),
         ];
     }
@@ -65,6 +66,31 @@ class RepositoryAdvisorController extends Controller implements HasMiddleware
         );
 
         return back()->with('status', 'Asesor académico reasignado.');
+    }
+
+    public function assignCoAdvisors(
+        AssignRepositoryCoAdvisorsRequest $request,
+        Repository $repository,
+        AdvisorAssignmentService $assignmentService,
+    ): RedirectResponse {
+        /** @var list<int> $advisorIds */
+        $advisorIds = array_map('intval', $request->validated('advisor_ids'));
+        $advisors = User::query()->whereIn('id', $advisorIds)->get()->sortBy(
+            fn (User $user): int => array_search((int) $user->id, $advisorIds, true),
+        );
+
+        $assignmentService->assignCoAdvisors(
+            $repository,
+            $advisors->values()->all(),
+            $request->user(),
+            $request->validated('override_reasons') ?? [],
+        );
+
+        $status = count($advisorIds) === 1
+            ? 'Co-asesor académico asignado.'
+            : sprintf('%d co-asesores académicos asignados.', count($advisorIds));
+
+        return back()->with('status', $status);
     }
 
     public function release(
