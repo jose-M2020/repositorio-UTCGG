@@ -1,6 +1,13 @@
 import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { cn } from 'cn';
+import {
+  CircleCheck,
+  FolderArchive,
+  LayoutDashboard,
+  Settings2,
+  Users,
+} from 'lucide-react';
 import { AUTH_ABILITIES } from '@/features/auth';
 import {
   OverflowTabs,
@@ -41,13 +48,17 @@ export const RepositoryManageContainer = ({
 }: RepositoryManageContainerProps) => {
   const { flash, auth } = usePage().props;
   const canAssignAdvisors = Boolean(
-    repository.can_assign_advisors && auth.abilities[AUTH_ABILITIES.ADVISORS_ASSIGN],
+    repository.can_assign_advisors &&
+    auth.abilities[AUTH_ABILITIES.ADVISORS_ASSIGN],
   );
   const canAttachBusinessAdvisor = Boolean(
     auth.abilities[AUTH_ABILITIES.BUSINESS_ADVISORS_ATTACH],
   );
   const readiness = (repository.readiness ?? []).map((item) => {
-    if (item.action === READINESS_ACTIONS.ASSIGN_ADVISOR && !canAssignAdvisors) {
+    if (
+      item.action === READINESS_ACTIONS.ASSIGN_ADVISOR &&
+      !canAssignAdvisors
+    ) {
       return { ...item, action: null };
     }
 
@@ -61,7 +72,8 @@ export const RepositoryManageContainer = ({
     return item;
   });
   const { tab, handleTabChange } = useManageTab(repository.slug);
-  const [advisorSheetMode, setAdvisorSheetMode] = useState<AssignAdvisorMode | null>(null);
+  const [advisorSheetMode, setAdvisorSheetMode] =
+    useState<AssignAdvisorMode | null>(null);
   const [businessSearchRequest, setBusinessSearchRequest] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -89,21 +101,38 @@ export const RepositoryManageContainer = ({
     <main className="flex flex-1 flex-col">
       <header className={overflowTabsPageHeader}>
         <div className="page-container space-y-4 pt-8">
-          <RepositoryHeader repository={repository} onEdit={() => setEditOpen(true)} />
+          <RepositoryHeader
+            repository={repository}
+            readiness={readiness}
+            onEdit={() => setEditOpen(true)}
+          />
           <OverflowTabs
             value={tab}
             onValueChange={handleTabChange}
             aria-label="Secciones del repositorio"
             overflowLabel="Más"
             items={[
-              { value: MANAGE_TABS.OVERVIEW, label: 'Resumen' },
-              { value: MANAGE_TABS.TEAM, label: 'Equipo' },
+              {
+                value: MANAGE_TABS.OVERVIEW,
+                label: 'Resumen',
+                icon: <LayoutDashboard className="size-4" />,
+              },
+              {
+                value: MANAGE_TABS.TEAM,
+                label: 'Equipo',
+                icon: <Users className="size-4" />,
+              },
               {
                 value: MANAGE_TABS.FILES,
                 label: 'Archivos',
+                icon: <FolderArchive className="size-4" />,
                 badge: fileCount,
               },
-              { value: MANAGE_TABS.SETTINGS, label: 'Configuración' },
+              {
+                value: MANAGE_TABS.SETTINGS,
+                label: 'Configuración',
+                icon: <Settings2 className="size-4" />,
+              },
             ]}
           />
         </div>
@@ -113,20 +142,35 @@ export const RepositoryManageContainer = ({
         {flash.status ? (
           <p
             role="status"
-            className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground"
+            className="flex items-center gap-2 rounded-lg border border-accent bg-accent/25 px-3 py-2 text-sm text-foreground"
           >
+            <CircleCheck
+              className="size-4 shrink-0 text-primary"
+              aria-hidden="true"
+            />
             {flash.status}
           </p>
         ) : null}
 
-        <AttentionBanner items={readiness} onAction={handleAttention} />
+        {tab !== MANAGE_TABS.OVERVIEW ? (
+          <AttentionBanner
+            items={readiness}
+            onAction={handleAttention}
+            onShowDetails={() => handleTabChange(MANAGE_TABS.OVERVIEW)}
+          />
+        ) : null}
 
         <div
           role="tabpanel"
           hidden={tab !== MANAGE_TABS.OVERVIEW}
           className={cn(tab !== MANAGE_TABS.OVERVIEW && 'hidden')}
         >
-          <OverviewTab repository={repository} />
+          <OverviewTab
+            repository={repository}
+            readiness={readiness}
+            onAction={handleAttention}
+            onManageImages={() => handleTabChange(MANAGE_TABS.FILES)}
+          />
         </div>
         <div
           role="tabpanel"
@@ -140,7 +184,9 @@ export const RepositoryManageContainer = ({
             advisorSheetMode={advisorSheetMode}
             onAdvisorSheetModeChange={setAdvisorSheetMode}
             businessSearchRequest={businessSearchRequest}
-            onBusinessSearchRequestHandled={() => setBusinessSearchRequest(false)}
+            onBusinessSearchRequestHandled={() =>
+              setBusinessSearchRequest(false)
+            }
           />
         </div>
         <div
@@ -159,7 +205,10 @@ export const RepositoryManageContainer = ({
           hidden={tab !== MANAGE_TABS.SETTINGS}
           className={cn(tab !== MANAGE_TABS.SETTINGS && 'hidden')}
         >
-          <SettingsTab repository={repository} onEdit={() => setEditOpen(true)} />
+          <SettingsTab
+            repository={repository}
+            onEdit={() => setEditOpen(true)}
+          />
         </div>
       </div>
 

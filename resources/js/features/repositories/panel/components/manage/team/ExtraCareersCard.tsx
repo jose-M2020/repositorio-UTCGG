@@ -4,8 +4,19 @@ import {
   store as storeCareer,
 } from '@/actions/App/Http/Controllers/RepositoryCareerController';
 import { SelectField } from '@/shared/components/form';
-import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui';
-import type { Repository, RepositoryCareerOption } from '../../../../shared/types';
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/shared/components/ui';
+import type {
+  Repository,
+  RepositoryCareerOption,
+} from '../../../../shared/types';
 import { ConfirmSubmitButton } from '../ConfirmSubmitButton';
 import { presentText } from '../format';
 
@@ -25,16 +36,22 @@ export const ExtraCareersCard = ({
       <CardHeader>
         <CardTitle>Carreras adicionales</CardTitle>
         <CardDescription>
-          Permite colaboradores de otras carreras en proyectos interdisciplinarios.
+          Permite colaboradores de otras carreras en proyectos
+          interdisciplinarios.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {careers.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Sin carreras adicionales.</p>
+          <p className="text-sm text-muted-foreground">
+            Sin carreras adicionales.
+          </p>
         ) : (
           <ul className="flex flex-wrap gap-2">
             {careers.map((career) => {
-              const label = presentText(career.name) ?? presentText(career.code) ?? 'Carrera';
+              const label =
+                presentText(career.name) ??
+                presentText(career.code) ??
+                'Carrera';
 
               return (
                 <li key={career.id} className="inline-flex items-center gap-1">
@@ -55,7 +72,10 @@ export const ExtraCareersCard = ({
           </ul>
         )}
 
-        <Form {...storeCareer.form(repository.slug)} className="flex flex-wrap items-end gap-3">
+        <Form
+          {...storeCareer.form(repository.slug)}
+          className="flex flex-wrap items-end gap-3"
+        >
           {({ errors, processing }) => (
             <>
               <SelectField

@@ -1,19 +1,37 @@
 import { Link } from '@inertiajs/react';
-import { ExternalLink, Pencil } from 'lucide-react';
+import {
+  CalendarRange,
+  ExternalLink,
+  Globe,
+  Layers,
+  Lock,
+  Pencil,
+} from 'lucide-react';
+import type { ReactNode } from 'react';
+import { cn } from 'cn';
 import { show } from '@/actions/App/Http/Controllers/RepositoryController';
-import { Badge, Button, Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui';
-import type { Repository } from '../../../shared/types';
+import {
+  Badge,
+  Button,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/shared/components/ui';
+import type { ReadinessItem, Repository } from '../../../shared/types';
 import { presentText } from './format';
 
 type RepositoryHeaderProps = {
   repository: Repository;
+  readiness: ReadinessItem[];
   onEdit: () => void;
 };
 
 type HeaderBadge = {
   key: string;
   label: string;
+  icon?: ReactNode;
   tooltip?: string;
+  highlight?: boolean;
 };
 
 const headerBadges = (repository: Repository): HeaderBadge[] => {
@@ -21,19 +39,23 @@ const headerBadges = (repository: Repository): HeaderBadge[] => {
     {
       key: 'visibility',
       label: repository.is_public ? 'Público' : 'Privado',
+      icon: repository.is_public ? (
+        <Globe aria-hidden="true" />
+      ) : (
+        <Lock aria-hidden="true" />
+      ),
+      highlight: repository.is_public,
     },
   ];
 
   const projectType = presentText(repository.project_type_name);
 
   if (projectType) {
-    badges.push({ key: 'type', label: projectType });
-  }
-
-  const career = presentText(repository.career_name);
-
-  if (career) {
-    badges.push({ key: 'career', label: career });
+    badges.push({
+      key: 'type',
+      label: projectType,
+      icon: <Layers aria-hidden="true" />,
+    });
   }
 
   const academicPeriod = presentText(repository.academic_period?.name);
@@ -42,54 +64,94 @@ const headerBadges = (repository: Repository): HeaderBadge[] => {
     badges.push({
       key: 'academic-period',
       label: academicPeriod,
-      tooltip: presentText(repository.academic_period?.status_label) ?? undefined,
+      icon: <CalendarRange aria-hidden="true" />,
+      tooltip:
+        presentText(repository.academic_period?.status_label) ?? undefined,
     });
   }
-
-  if (repository.term_number) {
-    badges.push({
-      key: 'term',
-      label: `Cuatrimestre ${repository.term_number}`,
-    });
-  }
-
-  badges.push({
-    key: 'plan',
-    label: repository.in_plan ? 'Dentro del plan' : 'Fuera del plan',
-  });
 
   return badges;
 };
 
-export const RepositoryHeader = ({ repository, onEdit }: RepositoryHeaderProps) => {
+const ReadinessPill = ({ items }: { items: ReadinessItem[] }) => {
+  if (items.length === 0) {
+    return null;
+  }
+
+  const done = items.filter((item) => item.done).length;
+  const requiredPending = items.some((item) => item.required && !item.done);
+
+  return (
+    <span
+      className={cn(
+        'inline-flex h-5 items-center gap-1.5 rounded-4xl px-2 text-xs font-medium tabular-nums',
+        requiredPending
+          ? 'bg-destructive/10 text-destructive'
+          : 'bg-accent/40 text-accent-foreground',
+      )}
+    >
+      <span
+        className={cn(
+          'size-1.5 rounded-full',
+          requiredPending ? 'bg-destructive' : 'bg-primary',
+        )}
+        aria-hidden="true"
+      />
+      {done}/{items.length} listo
+    </span>
+  );
+};
+
+export const RepositoryHeader = ({
+  repository,
+  readiness,
+  onEdit,
+}: RepositoryHeaderProps) => {
   const badges = headerBadges(repository);
+  const career = presentText(repository.career_name);
 
   return (
     <header className="space-y-3">
-      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-        Gestionar
-      </p>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="min-w-0 text-2xl font-semibold tracking-tight text-balance text-foreground">
-          {repository.title}
-        </h1>
+        <div className="min-w-0 space-y-1">
+          <p className="text-xs font-medium tracking-wide text-primary uppercase">
+            Gestionar repositorio
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-balance text-foreground">
+            {repository.title}
+          </h1>
+          {career ? (
+            <p className="text-sm text-muted-foreground">{career}</p>
+          ) : null}
+        </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={onEdit}>
             <Pencil aria-hidden="true" />
             Editar datos
           </Button>
           {repository.is_public ? (
-            <Button variant="outline" render={<Link href={show.url(repository.slug)} />}>
+            <Button
+              variant="outline"
+              render={<Link href={show.url(repository.slug)} />}
+            >
               <ExternalLink aria-hidden="true" />
               Ver página pública
             </Button>
           ) : null}
         </div>
       </div>
-      <ul className="flex flex-wrap gap-2">
+      <ul className="flex flex-wrap items-center gap-2">
         {badges.map((badge) => {
           const chip = (
-            <Badge key={badge.key} variant="outline" className="max-w-full">
+            <Badge
+              variant="outline"
+              className={cn(
+                'max-w-full',
+                badge.highlight &&
+                  'border-accent bg-accent/30 text-accent-foreground',
+              )}
+            >
+              {badge.icon}
               <span className="truncate">{badge.label}</span>
             </Badge>
           );
@@ -101,7 +163,11 @@ export const RepositoryHeader = ({ repository, onEdit }: RepositoryHeaderProps) 
           return (
             <li key={badge.key}>
               <Tooltip>
-                <TooltipTrigger render={<span className="inline-flex max-w-full" tabIndex={0} />}>
+                <TooltipTrigger
+                  render={
+                    <span className="inline-flex max-w-full" tabIndex={0} />
+                  }
+                >
                   {chip}
                 </TooltipTrigger>
                 <TooltipContent>{badge.tooltip}</TooltipContent>
@@ -109,6 +175,9 @@ export const RepositoryHeader = ({ repository, onEdit }: RepositoryHeaderProps) 
             </li>
           );
         })}
+        <li>
+          <ReadinessPill items={readiness} />
+        </li>
       </ul>
     </header>
   );

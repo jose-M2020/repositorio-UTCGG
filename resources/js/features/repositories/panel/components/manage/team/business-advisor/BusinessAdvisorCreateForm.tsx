@@ -119,10 +119,7 @@ export const BusinessAdvisorCreateForm = ({
                   label="Apellido materno"
                   value={draftAdvisor.second_last_name}
                   onChange={(event) =>
-                    onDraftAdvisorChange(
-                      'second_last_name',
-                      event.target.value,
-                    )
+                    onDraftAdvisorChange('second_last_name', event.target.value)
                   }
                   error={errors['advisor.second_last_name']}
                 />
@@ -193,9 +190,7 @@ export const BusinessAdvisorCreateForm = ({
               <>
                 <Input
                   value={companyQuery}
-                  onChange={(event) =>
-                    onCompanyQueryChange(event.target.value)
-                  }
+                  onChange={(event) => onCompanyQueryChange(event.target.value)}
                   placeholder="Buscar empresa (min. 3 caracteres) o escribe una nueva abajo"
                   aria-label="Buscar empresa"
                 />

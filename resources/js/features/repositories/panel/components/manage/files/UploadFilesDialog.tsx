@@ -58,11 +58,16 @@ export const UploadFilesDialog = ({
         <DialogHeader>
           <DialogTitle>Subir archivos</DialogTitle>
           <DialogDescription>
-            Los documentos nuevos quedan privados hasta que cambies su visibilidad.
+            Los documentos nuevos quedan privados hasta que cambies su
+            visibilidad.
           </DialogDescription>
         </DialogHeader>
 
-        <form id="upload-repository-files" onSubmit={handleSubmit} className="space-y-4">
+        <form
+          id="upload-repository-files"
+          onSubmit={handleSubmit}
+          className="space-y-4"
+        >
           <FileUploadField
             label="Documentos"
             accept={{
@@ -100,7 +105,11 @@ export const UploadFilesDialog = ({
         </form>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleOpenChange(false)}
+          >
             Cancelar
           </Button>
           <Button

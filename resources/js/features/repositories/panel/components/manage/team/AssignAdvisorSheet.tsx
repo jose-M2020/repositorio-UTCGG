@@ -92,61 +92,65 @@ export const AssignAdvisorSheet = ({
                 </SheetHeader>
 
                 <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-2">
-                <input
-                  type="hidden"
-                  name="role"
-                  value={
-                    mode === ASSIGN_ADVISOR_MODES.CO_ADVISOR
-                      ? 'co_advisor'
-                      : 'primary'
-                  }
-                />
-
-                <SelectField
-                  id={`advisor-${mode}`}
-                  name="advisor_id"
-                  label="Docente"
-                  required
-                  value={advisorId}
-                  onValueChange={setAdvisorId}
-                  error={errors.advisor_id ?? errors.advisor}
-                  placeholder="Selecciona un docente"
-                  options={eligibleAdvisors.map((advisor) => {
-                    const isFull = advisor.load >= advisor.capacity;
-
-                    return {
-                      value: String(advisor.id),
-                      disabled: isFull && !canOverride,
-                      label: isFull && !canOverride
-                        ? `${advisor.name} (${advisor.load}/${advisor.capacity}) · Cupo lleno`
-                        : `${advisor.name} (${advisor.load}/${advisor.capacity})`,
-                    };
-                  })}
-                />
-
-                {selected ? (
-                  <Progress value={capacityPercent} aria-label="Carga del docente">
-                    <span className="text-xs text-muted-foreground">
-                      Carga {selected.load}/{selected.capacity}
-                    </span>
-                  </Progress>
-                ) : null}
-
-                {needsOverride ? (
-                  <InputField
-                    id={`override-reason-${mode}`}
-                    name="override_reason"
-                    label="Motivo de excepción"
-                    required
-                    error={errors.override_reason}
+                  <input
+                    type="hidden"
+                    name="role"
+                    value={
+                      mode === ASSIGN_ADVISOR_MODES.CO_ADVISOR
+                        ? 'co_advisor'
+                        : 'primary'
+                    }
                   />
-                ) : null}
 
-                {eligibleAdvisors.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    No hay docentes elegibles en este periodo.
-                  </p>
-                ) : null}
+                  <SelectField
+                    id={`advisor-${mode}`}
+                    name="advisor_id"
+                    label="Docente"
+                    required
+                    value={advisorId}
+                    onValueChange={setAdvisorId}
+                    error={errors.advisor_id ?? errors.advisor}
+                    placeholder="Selecciona un docente"
+                    options={eligibleAdvisors.map((advisor) => {
+                      const isFull = advisor.load >= advisor.capacity;
+
+                      return {
+                        value: String(advisor.id),
+                        disabled: isFull && !canOverride,
+                        label:
+                          isFull && !canOverride
+                            ? `${advisor.name} (${advisor.load}/${advisor.capacity}) · Cupo lleno`
+                            : `${advisor.name} (${advisor.load}/${advisor.capacity})`,
+                      };
+                    })}
+                  />
+
+                  {selected ? (
+                    <Progress
+                      value={capacityPercent}
+                      aria-label="Carga del docente"
+                    >
+                      <span className="text-xs text-muted-foreground">
+                        Carga {selected.load}/{selected.capacity}
+                      </span>
+                    </Progress>
+                  ) : null}
+
+                  {needsOverride ? (
+                    <InputField
+                      id={`override-reason-${mode}`}
+                      name="override_reason"
+                      label="Motivo de excepción"
+                      required
+                      error={errors.override_reason}
+                    />
+                  ) : null}
+
+                  {eligibleAdvisors.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                      No hay docentes elegibles en este periodo.
+                    </p>
+                  ) : null}
                 </div>
 
                 <SheetFooter className="px-6">

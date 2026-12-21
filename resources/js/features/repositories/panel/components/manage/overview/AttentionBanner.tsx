@@ -1,5 +1,5 @@
 import { CircleAlert } from 'lucide-react';
-import { Alert, AlertDescription, AlertTitle, Button } from '@/shared/components/ui';
+import { Button } from '@/shared/components/ui';
 import {
   READINESS_ACTIONS,
   READINESS_KEYS,
@@ -10,9 +10,10 @@ import {
 type AttentionBannerProps = {
   items: ReadinessItem[];
   onAction: (action: ReadinessAction) => void;
+  onShowDetails?: () => void;
 };
 
-const COPY: Record<ReadinessItem['key'], string> = {
+export const READINESS_COPY: Record<ReadinessItem['key'], string> = {
   [READINESS_KEYS.PERIOD]:
     'Este repositorio no tiene periodo de proyecto asignado.',
   [READINESS_KEYS.ACADEMIC_ADVISOR]:
@@ -24,45 +25,65 @@ const COPY: Record<ReadinessItem['key'], string> = {
   [READINESS_KEYS.DOCUMENTS]: 'Todavía no hay documentos cargados.',
 };
 
-const ACTION_LABELS: Record<ReadinessAction, string> = {
+export const READINESS_ACTION_LABELS: Record<ReadinessAction, string> = {
   [READINESS_ACTIONS.ASSIGN_ADVISOR]: 'Asignar',
   [READINESS_ACTIONS.ATTACH_BUSINESS_ADVISOR]: 'Agregar',
   [READINESS_ACTIONS.UPLOAD_FILE]: 'Subir archivo',
 };
 
-export const AttentionBanner = ({ items, onAction }: AttentionBannerProps) => {
+/**
+ * Compact reminder shown outside the Resumen tab. The full checklist with
+ * actions lives in the "Estado y preparación" card of the overview.
+ */
+export const AttentionBanner = ({
+  items,
+  onAction,
+  onShowDetails,
+}: AttentionBannerProps) => {
   const pending = items.filter((item) => item.required && !item.done);
 
   if (pending.length === 0) {
     return null;
   }
 
+  const [first] = pending;
+  const summary =
+    pending.length === 1
+      ? READINESS_COPY[first.key]
+      : `${pending.length} requisitos obligatorios pendientes.`;
+
   return (
-    <Alert>
-      <CircleAlert aria-hidden="true" />
-      <AlertTitle>Pendientes de este repositorio</AlertTitle>
-      <AlertDescription>
-        <ul className="space-y-2">
-          {pending.map((item) => (
-            <li
-              key={item.key}
-              className="flex flex-wrap items-center justify-between gap-2"
-            >
-              <span>{COPY[item.key]}</span>
-              {item.action ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => onAction(item.action as ReadinessAction)}
-                >
-                  {ACTION_LABELS[item.action]}
-                </Button>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      </AlertDescription>
-    </Alert>
+    <div
+      role="status"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm"
+    >
+      <CircleAlert
+        className="size-4 shrink-0 text-destructive"
+        aria-hidden="true"
+      />
+      <p className="min-w-0 flex-1 text-foreground">{summary}</p>
+      <div className="flex flex-wrap gap-2">
+        {pending.length === 1 && first.action ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => onAction(first.action as ReadinessAction)}
+          >
+            {READINESS_ACTION_LABELS[first.action]}
+          </Button>
+        ) : null}
+        {onShowDetails ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={onShowDetails}
+          >
+            Ver pendientes
+          </Button>
+        ) : null}
+      </div>
+    </div>
   );
 };

@@ -34,7 +34,8 @@ export const EditRepositorySheet = ({
         <SheetHeader className="px-6 pr-14">
           <SheetTitle>Editar datos</SheetTitle>
           <SheetDescription>
-            Título, descripción, tipo, carrera y generación. La visibilidad se cambia en Configuración.
+            Título, descripción, tipo, carrera y generación. La visibilidad se
+            cambia en Configuración.
           </SheetDescription>
         </SheetHeader>
 
@@ -59,7 +60,11 @@ export const EditRepositorySheet = ({
                 />
               </div>
               <SheetFooter className="px-6">
-                <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => onOpenChange(false)}
+                >
                   Cancelar
                 </Button>
                 <Button type="submit" disabled={processing}>

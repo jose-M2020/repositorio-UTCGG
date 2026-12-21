@@ -55,63 +55,66 @@ export const BusinessAdvisorSheet = ({
         </SheetHeader>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pt-2 pb-6">
-        <BusinessAdvisorModeToolbar
-          mode={panel.mode}
-          canSearch={canSearch}
-          canCreate={canCreate}
-          hasSelectedAdvisor={Boolean(panel.selectedAdvisor)}
-          onModeChange={panel.setMode}
-          onClose={panel.closePanel}
-        />
-
-        {panel.searchError ? (
-          <p className="text-sm text-destructive">{panel.searchError}</p>
-        ) : null}
-
-        {panel.mode === 'search' ? (
-          <BusinessAdvisorSearchPanel
-            advisorQuery={panel.advisorQuery}
-            onAdvisorQueryChange={panel.setAdvisorQuery}
-            advisorHits={panel.advisorHits}
-            onSelectExisting={panel.handleSelectExisting}
-            onOpenCreate={panel.openCreate}
-          />
-        ) : null}
-
-        {panel.mode === 'create' || panel.mode === 'change' ? (
-          <BusinessAdvisorCreateForm
-            repositorySlug={repository.slug}
+          <BusinessAdvisorModeToolbar
             mode={panel.mode}
-            selectedAdvisor={panel.selectedAdvisor}
-            selectedCompany={panel.selectedCompany}
-            companyQuery={panel.companyQuery}
-            onCompanyQueryChange={panel.setCompanyQuery}
-            companyHits={panel.companyHits}
-            draftAdvisor={panel.draftAdvisor}
-            onDraftAdvisorChange={panel.updateDraftAdvisor}
-            draftCompanyName={panel.draftCompanyName}
-            onDraftCompanyNameChange={panel.setDraftCompanyName}
-            draftCompanyRfc={panel.draftCompanyRfc}
-            onDraftCompanyRfcChange={panel.setDraftCompanyRfc}
-            personDuplicates={panel.personDuplicates}
-            companyDuplicateHits={panel.companyDuplicateHits}
-            dismissedDuplicates={panel.dismissedDuplicates}
-            onDismissDuplicates={() => panel.setDismissedDuplicates(true)}
-            onReusePersonDuplicate={panel.reusePersonDuplicate}
-            onSelectCompany={panel.selectCompany}
-            onClearSelectedCompany={panel.clearSelectedCompany}
-            onCancel={panel.closePanel}
-            onSuccess={panel.closePanel}
+            canSearch={canSearch}
+            canCreate={canCreate}
+            hasSelectedAdvisor={Boolean(panel.selectedAdvisor)}
+            onModeChange={panel.setMode}
+            onClose={panel.closePanel}
           />
-        ) : null}
 
-        <p className="text-xs text-muted-foreground">
-          Al registrar datos de contacto aplica el{' '}
-          <Link href={privacyNotice.url()} className="underline underline-offset-4">
-            aviso de privacidad
-          </Link>
-          .
-        </p>
+          {panel.searchError ? (
+            <p className="text-sm text-destructive">{panel.searchError}</p>
+          ) : null}
+
+          {panel.mode === 'search' ? (
+            <BusinessAdvisorSearchPanel
+              advisorQuery={panel.advisorQuery}
+              onAdvisorQueryChange={panel.setAdvisorQuery}
+              advisorHits={panel.advisorHits}
+              onSelectExisting={panel.handleSelectExisting}
+              onOpenCreate={panel.openCreate}
+            />
+          ) : null}
+
+          {panel.mode === 'create' || panel.mode === 'change' ? (
+            <BusinessAdvisorCreateForm
+              repositorySlug={repository.slug}
+              mode={panel.mode}
+              selectedAdvisor={panel.selectedAdvisor}
+              selectedCompany={panel.selectedCompany}
+              companyQuery={panel.companyQuery}
+              onCompanyQueryChange={panel.setCompanyQuery}
+              companyHits={panel.companyHits}
+              draftAdvisor={panel.draftAdvisor}
+              onDraftAdvisorChange={panel.updateDraftAdvisor}
+              draftCompanyName={panel.draftCompanyName}
+              onDraftCompanyNameChange={panel.setDraftCompanyName}
+              draftCompanyRfc={panel.draftCompanyRfc}
+              onDraftCompanyRfcChange={panel.setDraftCompanyRfc}
+              personDuplicates={panel.personDuplicates}
+              companyDuplicateHits={panel.companyDuplicateHits}
+              dismissedDuplicates={panel.dismissedDuplicates}
+              onDismissDuplicates={() => panel.setDismissedDuplicates(true)}
+              onReusePersonDuplicate={panel.reusePersonDuplicate}
+              onSelectCompany={panel.selectCompany}
+              onClearSelectedCompany={panel.clearSelectedCompany}
+              onCancel={panel.closePanel}
+              onSuccess={panel.closePanel}
+            />
+          ) : null}
+
+          <p className="text-xs text-muted-foreground">
+            Al registrar datos de contacto aplica el{' '}
+            <Link
+              href={privacyNotice.url()}
+              className="underline underline-offset-4"
+            >
+              aviso de privacidad
+            </Link>
+            .
+          </p>
         </div>
       </SheetContent>
     </Sheet>

@@ -1,114 +1,113 @@
 import {
   Card,
   CardContent,
+  CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
+  Progress,
+  ProgressLabel,
+  ProgressValue,
 } from '@/shared/components/ui';
-import type { Repository } from '../../../../shared/types';
-import { formatDate, formatDateRange, presentText } from '../format';
+import type {
+  ReadinessAction,
+  ReadinessItem,
+  Repository,
+} from '../../../../shared/types';
+import { formatDate } from '../format';
 import { ReadinessChecklist } from './ReadinessChecklist';
 
 type ProjectStatusCardProps = {
   repository: Repository;
+  readiness: ReadinessItem[];
+  onAction?: (action: ReadinessAction) => void;
 };
 
-type StatusRow = {
-  label: string;
-  value: string;
+const summaryCopy = (items: ReadinessItem[]): string => {
+  const requiredPending = items.filter((item) => item.required && !item.done).length;
+  const recommendedPending = items.filter((item) => !item.required && !item.done).length;
+
+  if (requiredPending > 0) {
+    return requiredPending === 1
+      ? 'Falta 1 requisito obligatorio.'
+      : `Faltan ${requiredPending} requisitos obligatorios.`;
+  }
+
+  if (recommendedPending > 0) {
+    return recommendedPending === 1
+      ? 'Requisitos obligatorios completos. 1 recomendado pendiente.'
+      : `Requisitos obligatorios completos. ${recommendedPending} recomendados pendientes.`;
+  }
+
+  return 'Todo listo.';
 };
 
-const statusRows = (repository: Repository): StatusRow[] => {
-  const rows: StatusRow[] = [];
-  const academicName = presentText(repository.academic_period?.name);
-  const academicRange = formatDateRange(
-    repository.academic_period?.starts_at,
-    repository.academic_period?.ends_at,
-  );
-  const periodName = presentText(repository.project_period?.name);
-  const periodRange = formatDateRange(
-    repository.project_period?.starts_at,
-    repository.project_period?.ends_at,
-  );
-
-  if (academicName) {
-    rows.push({
-      label: 'Periodo escolar',
-      value: [academicName, academicRange, presentText(repository.academic_period?.status_label)]
-        .filter(Boolean)
-        .join(' · '),
-    });
-  }
-
-  if (periodName) {
-    rows.push({
-      label: 'Periodo de proyecto',
-      value: [periodName, periodRange, presentText(repository.project_period?.status_label)]
-        .filter(Boolean)
-        .join(' · '),
-    });
-  } else {
-    rows.push({
-      label: 'Periodo de proyecto',
-      value: 'Sin periodo asignado',
-    });
-  }
-
-  if (repository.term_number) {
-    rows.push({
-      label: 'Cuatrimestre',
-      value: String(repository.term_number),
-    });
-  }
-
-  rows.push({
-    label: 'Plan de estudios',
-    value: repository.in_plan ? 'Dentro del plan' : 'Fuera del plan',
-  });
-
+export const ProjectStatusCard = ({
+  repository,
+  readiness,
+  onAction,
+}: ProjectStatusCardProps) => {
+  const total = readiness.length;
+  const done = readiness.filter((item) => item.done).length;
+  const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+  const files = repository.files ?? [];
+  const publicCount = files.filter((file) => file.is_public).length;
   const createdAt = formatDate(repository.created_at);
   const updatedAt = formatDate(repository.updated_at);
+  const meta: Array<[string, string]> = [
+    [
+      'Archivos',
+      `${publicCount} públicos · ${files.length - publicCount} privados`,
+    ],
+  ];
 
   if (createdAt) {
-    rows.push({ label: 'Creado el', value: createdAt });
+    meta.push(['Creado', createdAt]);
   }
 
   if (updatedAt) {
-    rows.push({ label: 'Actualizado el', value: updatedAt });
+    meta.push(['Actualizado', updatedAt]);
   }
-
-  const files = repository.files ?? [];
-
-  if (files.length > 0) {
-    const publicCount = files.filter((file) => file.is_public).length;
-    const privateCount = files.length - publicCount;
-    rows.push({
-      label: 'Archivos',
-      value: `${publicCount} públicos · ${privateCount} privados`,
-    });
-  }
-
-  return rows;
-};
-
-export const ProjectStatusCard = ({ repository }: ProjectStatusCardProps) => {
-  const rows = statusRows(repository);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Estado</CardTitle>
+        <CardTitle>Estado y preparación</CardTitle>
+        <CardDescription>
+          Lo que necesita el repositorio para estar completo.
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <dl className="space-y-3">
-          {rows.map((row) => (
-            <div key={row.label} className="space-y-0.5">
-              <dt className="text-xs text-muted-foreground">{row.label}</dt>
-              <dd className="text-sm text-foreground">{row.value}</dd>
+        {total > 0 ? (
+          <div className="space-y-2">
+            <Progress value={percent}>
+              <ProgressLabel>
+                {done}/{total} completos
+              </ProgressLabel>
+              <ProgressValue />
+            </Progress>
+            <p className="text-xs text-muted-foreground">
+              {summaryCopy(readiness)}
+            </p>
+          </div>
+        ) : null}
+        <ReadinessChecklist items={readiness} onAction={onAction} />
+      </CardContent>
+      <CardFooter>
+        <dl className="grid w-full gap-2 text-xs">
+          {meta.map(([label, value]) => (
+            <div
+              key={label}
+              className="flex items-baseline justify-between gap-3"
+            >
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="text-right text-foreground tabular-nums">
+                {value}
+              </dd>
             </div>
           ))}
         </dl>
-        <ReadinessChecklist items={repository.readiness ?? []} />
-      </CardContent>
+      </CardFooter>
     </Card>
   );
 };

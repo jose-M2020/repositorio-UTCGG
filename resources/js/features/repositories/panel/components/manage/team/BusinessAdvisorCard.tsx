@@ -121,11 +121,19 @@ export const BusinessAdvisorCard = ({
               onOpenChange={panel.openChange}
             />
             <div className="flex flex-wrap gap-1">
-              {acceptance ? <Badge variant="secondary">{acceptance}</Badge> : null}
-              {companyStatus ? <Badge variant="outline">{`Empresa · ${companyStatus}`}</Badge> : null}
-              {catalogStatus ? <Badge variant="outline">{`Catálogo · ${catalogStatus}`}</Badge> : null}
+              {acceptance ? (
+                <Badge variant="secondary">{acceptance}</Badge>
+              ) : null}
+              {companyStatus ? (
+                <Badge variant="outline">{`Empresa · ${companyStatus}`}</Badge>
+              ) : null}
+              {catalogStatus ? (
+                <Badge variant="outline">{`Catálogo · ${catalogStatus}`}</Badge>
+              ) : null}
               {expiry ? <Badge variant="outline">{expiry}</Badge> : null}
-              {confirmedAt ? <Badge variant="outline">{`Confirmado ${confirmedAt}`}</Badge> : null}
+              {confirmedAt ? (
+                <Badge variant="outline">{`Confirmado ${confirmedAt}`}</Badge>
+              ) : null}
               {advisor.acceptance_status === 'confirmed' && confirmedVia ? (
                 <Badge variant="outline">{confirmedVia}</Badge>
               ) : null}
@@ -134,7 +142,12 @@ export const BusinessAdvisorCard = ({
               <div className="flex flex-wrap gap-2">
                 <Form {...resend.form([repository.slug, advisor.id])}>
                   {({ processing }) => (
-                    <Button type="submit" size="sm" variant="outline" disabled={processing}>
+                    <Button
+                      type="submit"
+                      size="sm"
+                      variant="outline"
+                      disabled={processing}
+                    >
                       Reenviar confirmación
                     </Button>
                   )}
@@ -176,13 +189,23 @@ export const BusinessAdvisorCard = ({
             {canAttach ? (
               <div className="flex flex-wrap gap-2">
                 {canSearch ? (
-                  <Button type="button" size="sm" variant="outline" onClick={panel.openSearch}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={panel.openSearch}
+                  >
                     <SearchIcon aria-hidden="true" />
                     Buscar
                   </Button>
                 ) : null}
                 {canCreate ? (
-                  <Button type="button" size="sm" className="min-h-11" onClick={panel.openCreate}>
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="min-h-11"
+                    onClick={panel.openCreate}
+                  >
                     <UserPlusIcon aria-hidden="true" />
                     Registrar
                   </Button>
@@ -195,7 +218,10 @@ export const BusinessAdvisorCard = ({
       <CardFooter>
         <p className="text-xs text-muted-foreground">
           Al registrar datos de contacto aplica el{' '}
-          <Link href={privacyNotice.url()} className="underline underline-offset-4">
+          <Link
+            href={privacyNotice.url()}
+            className="underline underline-offset-4"
+          >
             aviso de privacidad
           </Link>
           .
