@@ -354,19 +354,34 @@ class RepositoryController extends Controller implements HasMiddleware
             'business_advisor',
         ]);
 
-        $careerId = $this->careerIdByCode($request->string('career')->toString());
-        $projectTypeId = $this->projectTypeIdByCode($request->string('project_type')->toString());
-        $educationLevelId = $this->educationLevelIdByCode($request->string('academic_degree')->toString());
+        // Partial update: only the fields present in the request are saved.
+        $attributes = $validated;
 
-        $repository->update([
-            ...$validated,
-            'career_id' => $careerId,
-            'project_type_id' => $projectTypeId,
-            'education_level_id' => $educationLevelId,
-            'project_period_id' => $request->input('project_period_id'),
-            'slug' => $this->uniqueSlug($request->string('title')->toString(), $repository->id),
-            'is_public' => $request->string('visibility')->toString() === 'public',
-        ]);
+        if ($request->has('title')) {
+            $attributes['slug'] = $this->uniqueSlug($request->string('title')->toString(), $repository->id);
+        }
+
+        if ($request->has('career')) {
+            $attributes['career_id'] = $this->careerIdByCode($request->string('career')->toString());
+        }
+
+        if ($request->has('project_type')) {
+            $attributes['project_type_id'] = $this->projectTypeIdByCode($request->string('project_type')->toString());
+        }
+
+        if ($request->has('academic_degree')) {
+            $attributes['education_level_id'] = $this->educationLevelIdByCode($request->string('academic_degree')->toString());
+        }
+
+        if ($request->has('project_period_id')) {
+            $attributes['project_period_id'] = $request->input('project_period_id');
+        }
+
+        if ($request->has('visibility')) {
+            $attributes['is_public'] = $request->string('visibility')->toString() === 'public';
+        }
+
+        $repository->update($attributes);
 
         if ($request->has('company') || $request->has('business_advisor')) {
             $organizationService->sync(

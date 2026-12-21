@@ -432,7 +432,7 @@ update.patch = (args: { repository: string | { slug: string } } | [repository: s
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\RepositoryController::destroy
- * @see app/Http/Controllers/RepositoryController.php:392
+ * @see app/Http/Controllers/RepositoryController.php:407
  * @route '/repositories/{repository}'
  */
 export const destroy = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -447,7 +447,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\RepositoryController::destroy
- * @see app/Http/Controllers/RepositoryController.php:392
+ * @see app/Http/Controllers/RepositoryController.php:407
  * @route '/repositories/{repository}'
  */
 destroy.url = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions) => {
@@ -480,7 +480,7 @@ destroy.url = (args: { repository: string | { slug: string } } | [repository: st
 
 /**
 * @see \App\Http\Controllers\RepositoryController::destroy
- * @see app/Http/Controllers/RepositoryController.php:392
+ * @see app/Http/Controllers/RepositoryController.php:407
  * @route '/repositories/{repository}'
  */
 destroy.delete = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -490,7 +490,7 @@ destroy.delete = (args: { repository: string | { slug: string } } | [repository:
 
     /**
 * @see \App\Http\Controllers\RepositoryController::destroy
- * @see app/Http/Controllers/RepositoryController.php:392
+ * @see app/Http/Controllers/RepositoryController.php:407
  * @route '/repositories/{repository}'
  */
     const destroyForm = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -505,7 +505,7 @@ destroy.delete = (args: { repository: string | { slug: string } } | [repository:
 
             /**
 * @see \App\Http\Controllers\RepositoryController::destroy
- * @see app/Http/Controllers/RepositoryController.php:392
+ * @see app/Http/Controllers/RepositoryController.php:407
  * @route '/repositories/{repository}'
  */
         destroyForm.delete = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

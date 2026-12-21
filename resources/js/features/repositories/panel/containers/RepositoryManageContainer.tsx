@@ -21,12 +21,12 @@ import type {
 } from '../../shared/types';
 import { READINESS_ACTIONS, type ReadinessAction } from '../../shared/types';
 import { AttentionBanner } from '../components/manage/overview/AttentionBanner';
-import { EditRepositorySheet } from '../components/manage/settings/EditRepositorySheet';
 import { RepositoryHeader } from '../components/manage/RepositoryHeader';
 import { MANAGE_TABS, useManageTab } from '../hooks/useManageTab';
 import { FilesTab } from '../components/manage/files/FilesTab';
 import { OverviewTab } from '../components/manage/overview/OverviewTab';
 import { SettingsTab } from '../components/manage/settings/SettingsTab';
+import type { SettingsSectionId } from '../components/manage/settings/settingsSections';
 import { TeamTab } from '../components/manage/team/TeamTab';
 import {
   ASSIGN_ADVISOR_MODES,
@@ -76,8 +76,15 @@ export const RepositoryManageContainer = ({
     useState<AssignAdvisorMode | null>(null);
   const [businessSearchRequest, setBusinessSearchRequest] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
+  const [focusSection, setFocusSection] = useState<SettingsSectionId | null>(
+    null,
+  );
   const fileCount = repository.files_count ?? repository.files.length;
+
+  const handleEditData = () => {
+    handleTabChange(MANAGE_TABS.SETTINGS);
+    setFocusSection('general');
+  };
 
   const handleAttention = (action: ReadinessAction) => {
     if (action === READINESS_ACTIONS.UPLOAD_FILE) {
@@ -104,7 +111,7 @@ export const RepositoryManageContainer = ({
           <RepositoryHeader
             repository={repository}
             readiness={readiness}
-            onEdit={() => setEditOpen(true)}
+            onEdit={handleEditData}
           />
           <OverflowTabs
             value={tab}
@@ -180,7 +187,6 @@ export const RepositoryManageContainer = ({
           <TeamTab
             repository={repository}
             eligibleAdvisors={eligibleAdvisors}
-            careerOptions={careerOptions}
             advisorSheetMode={advisorSheetMode}
             onAdvisorSheetModeChange={setAdvisorSheetMode}
             businessSearchRequest={businessSearchRequest}
@@ -207,18 +213,14 @@ export const RepositoryManageContainer = ({
         >
           <SettingsTab
             repository={repository}
-            onEdit={() => setEditOpen(true)}
+            lookups={lookups}
+            careerOptions={careerOptions}
+            active={tab === MANAGE_TABS.SETTINGS}
+            focusSection={focusSection}
+            onFocusHandled={() => setFocusSection(null)}
           />
         </div>
       </div>
-
-      <EditRepositorySheet
-        repository={repository}
-        lookups={lookups}
-        returnTab={tab}
-        open={editOpen}
-        onOpenChange={setEditOpen}
-      />
     </main>
   );
 };

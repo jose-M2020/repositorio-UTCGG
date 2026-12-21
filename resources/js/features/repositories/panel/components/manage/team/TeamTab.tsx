@@ -1,20 +1,17 @@
 import type {
   EligibleAdvisorOption,
   Repository,
-  RepositoryCareerOption,
 } from '../../../../shared/types';
 import { AcademicAdvisorCard } from './AcademicAdvisorCard';
 import type { AssignAdvisorMode } from './AssignAdvisorSheet';
 import { BusinessAdvisorCard } from './BusinessAdvisorCard';
 import { CompanyCard } from './CompanyCard';
-import { ExtraCareersCard } from './ExtraCareersCard';
 import { MembersCard } from './MembersCard';
 import { TeamSummary } from './TeamSummary';
 
 type TeamTabProps = {
   repository: Repository;
   eligibleAdvisors: EligibleAdvisorOption[];
-  careerOptions: RepositoryCareerOption[];
   advisorSheetMode: AssignAdvisorMode | null;
   onAdvisorSheetModeChange: (mode: AssignAdvisorMode | null) => void;
   businessSearchRequest: boolean;
@@ -24,7 +21,6 @@ type TeamTabProps = {
 export const TeamTab = ({
   repository,
   eligibleAdvisors,
-  careerOptions,
   advisorSheetMode,
   onAdvisorSheetModeChange,
   businessSearchRequest,
@@ -50,7 +46,6 @@ export const TeamTab = ({
         </div>
       </div>
       <MembersCard repository={repository} />
-      <ExtraCareersCard repository={repository} careerOptions={careerOptions} />
     </div>
   );
 };

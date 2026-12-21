@@ -284,4 +284,66 @@ class RepositoryManagementTest extends TestCase
                 ->missing('repository.company.address')
                 ->missing('repository.active_advisor.email'));
     }
+
+    public function test_partial_update_keeps_fields_that_were_not_sent(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $repo = Repository::factory()->private()->create([
+            'career_id' => $this->careerId('TIC'),
+            'project_type_id' => ProjectType::query()->where('code', 'internship')->value('id'),
+            'generation' => '2024',
+        ]);
+        $original = $repo->only(['career_id', 'project_type_id', 'education_level_id', 'project_period_id', 'generation']);
+
+        $this->actingAs($admin)
+            ->put(route('repositories.update', $repo), [
+                'title' => 'Titulo actualizado',
+                'description' => 'Descripcion actualizada',
+                'keywords' => 'uno, dos',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $repo->refresh();
+
+        $this->assertSame('Titulo actualizado', $repo->title);
+        $this->assertSame('Descripcion actualizada', $repo->description);
+        $this->assertSame('uno, dos', $repo->keywords);
+        $this->assertFalse($repo->is_public);
+        $this->assertSame($original, $repo->only(array_keys($original)));
+    }
+
+    public function test_general_only_update_ignores_invalid_fields_it_does_not_send(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        $period = $this->openPeriodFor('integrative');
+        // Legacy data the General section does not edit: a deactivated level
+        // and a period that belongs to another project type.
+        $repo = Repository::factory()->private()->create([
+            'career_id' => $this->careerId('TIC'),
+            'project_type_id' => ProjectType::query()->where('code', 'internship')->value('id'),
+            'project_period_id' => $period->id,
+        ]);
+        $repo->educationLevel()->update(['is_active' => false]);
+        $original = $repo->only(['education_level_id', 'project_period_id', 'project_type_id']);
+
+        $this->actingAs($admin)
+            ->put(route('repositories.update', $repo), [
+                'title' => 'Solo general',
+                'description' => 'Descripcion',
+                'keywords' => 'uno',
+                'return_tab' => 'settings',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $repo->refresh();
+
+        $this->assertSame('Solo general', $repo->title);
+        $this->assertSame($original, $repo->only(array_keys($original)));
+    }
 }
