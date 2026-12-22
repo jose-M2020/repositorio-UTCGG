@@ -5,9 +5,11 @@ namespace App\Http\Requests;
 use App\Enums\ProjectPeriodStatus;
 use App\Http\Requests\Concerns\RequiresCoverToPublish;
 use App\Http\Requests\Concerns\ValidatesRepositoryOrganization;
+use App\Models\Career;
 use App\Models\ProjectPeriod;
 use App\Models\ProjectType;
 use App\Models\Repository;
+use App\Services\Repositories\RepositoryMemberCareerGuard;
 use App\Support\Permissions;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -68,6 +70,7 @@ class UpdateRepositoryRequest extends FormRequest
     {
         $this->afterOrganizationValidation($validator, enforceRequiredAdvisor: false);
         $this->ensureCoverBeforePublishing($validator);
+        $this->ensureMainCareerKeepsTeam($validator);
 
         $validator->after(function (Validator $validator): void {
             // The period/type rules only apply when one of the two is sent.
@@ -132,6 +135,54 @@ class UpdateRepositoryRequest extends FormRequest
                     'project_period_id',
                     'El periodo debe corresponder al tipo de proyecto y estar abierto (o ser el actual).',
                 );
+            }
+        });
+    }
+
+    /**
+     * REP-R21: the new main career can't be one of the additional careers,
+     * and every student member must still belong to an allowed career.
+     */
+    private function ensureMainCareerKeepsTeam(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if (! $this->has('career') || $validator->errors()->has('career')) {
+                return;
+            }
+
+            /** @var Repository $repository */
+            $repository = $this->route('repository');
+            $careerId = Career::query()
+                ->where('code', $this->string('career')->toString())
+                ->value('id');
+
+            if ($careerId === null || (int) $careerId === (int) $repository->career_id) {
+                return;
+            }
+
+            $repository->loadMissing('additionalCareers:id');
+            $additionalIds = $repository->additionalCareers
+                ->pluck('id')
+                ->map(fn ($id): int => (int) $id)
+                ->all();
+
+            if (in_array((int) $careerId, $additionalIds, true)) {
+                $validator->errors()->add(
+                    'career',
+                    'Esa carrera ya es adicional. Quítala de Carreras adicionales antes de hacerla principal.',
+                );
+
+                return;
+            }
+
+            $outside = app(RepositoryMemberCareerGuard::class)
+                ->membersOutside($repository, [(int) $careerId, ...$additionalIds]);
+
+            if ($outside !== []) {
+                $validator->errors()->add('career', sprintf(
+                    'Con esta carrera quedarían fuera del equipo: %s. Agrega su carrera como adicional o quítalos del equipo primero.',
+                    implode(', ', $outside),
+                ));
             }
         });
     }

@@ -41,6 +41,7 @@ No cubre detalle de organización BA: ver [08-business-advisors-and-companies.md
 | REP-R18 | `repository_careers` no puede repetir `repositories.career_id`. Colaboradores de otra carrera requieren esa carrera en `repository_careers`. Las carreras adicionales solo amplían a los **alumnos** colaboradores; los asesores académicos siguen limitados a la carrera principal (ADV-R6). |
 | REP-R19 | El update acepta payload **parcial** (guardado por sección en Configuración): solo se validan y guardan los campos enviados; los no enviados conservan su valor actual. La regla de periodo/tipo (incl. REP-R10) solo se evalúa si se envía `project_type` o `project_period_id` (el que falte se toma del repositorio). Enviar `project_period_id` vacío/null sí lo limpia. |
 | REP-R20 | Buscador de alumnos del equipo (`users.search` con `{repository}`): solo devuelve alumnos cuya carrera (`student_profiles.career_id`) es la principal o una de `repository_careers`, y que aún no son miembros. Al agregar, `RepositoryMemberCareerGuard` aplica la misma regla. |
+| REP-R21 | Cambiar la carrera principal (`career` en update): no puede ser una de `repository_careers` (primero se quita de adicionales), y todos los alumnos miembros deben seguir en una carrera permitida (nueva principal o adicionales). Si alguno quedaría fuera, el cambio se rechaza y se listan sus nombres. |
 
 ## Flujos
 
@@ -84,6 +85,9 @@ Asesores académicos y empresariales: sección en **gestionar repositorio**, no 
 | REP-13 | Alumno | Crea repo ligado a periodo tras inscribirse según plan | `academic_period_id` y snapshots de plan alineados al periodo/participante | REP-R14 REP-R15 |
 | REP-14 | Miembro | En Configuración guarda solo la sección General (título, descripción, keywords) | Se actualizan esos campos; carrera, tipo, nivel, periodo, generación y visibilidad no cambian | REP-R19 |
 | REP-15 | Miembro | Repo TIC con ER en `repository_careers`; busca alumnos para el equipo | Ve alumnos TIC y ER que no son miembros; no ve alumnos de MM, docentes ni miembros actuales. Agregar un alumno de MM se rechaza | REP-R18 REP-R20 |
+| REP-16 | Miembro | Repo TIC con ER adicional; cambia la carrera principal a ER | Rechazado: primero debe quitar ER de adicionales | REP-R21 |
+| REP-17 | Miembro | Repo TIC con un alumno TIC en el equipo; cambia la principal a MM | Rechazado, con el nombre del alumno que quedaría fuera | REP-R21 |
+| REP-18 | Miembro | Repo TIC con ER adicional y solo alumnos ER; cambia la principal a MM | Se guarda: todos siguen en una carrera permitida | REP-R21 |
 
 ## Referencias
 

@@ -121,7 +121,7 @@ export const UploadFilesDialog = ({
           <DialogDescription>{config.description}</DialogDescription>
         </DialogHeader>
 
-        <form id={formId} onSubmit={handleSubmit} className="space-y-4">
+        <form id={formId} onSubmit={handleSubmit} className="min-w-0 space-y-4">
           <FileUploadField
             label={config.label}
             accept={config.accept}

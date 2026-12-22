@@ -59,7 +59,7 @@ export const AcademicSection = ({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const original = valuesFrom(repository);
   const periodLocked = Boolean(repository.active_advisor) && repository.project_period_id != null;
-  const typeMeta = lookups.project_types_meta?.find( (meta) => meta.code === form.data.project_type);
+  const typeMeta = lookups.project_types_meta?.find((meta) => meta.code === form.data.project_type);
   const requiresPeriod = Boolean(typeMeta?.requires_academic_advisor);
 
   useEffect(() => {
@@ -71,6 +71,12 @@ export const AcademicSection = ({
     repository.generation,
     repository.project_period_id,
   ]);
+
+  // REP-R21: an additional career can't become the main one.
+  const additionalCodes = new Set((repository.additional_careers ?? []).map((career) => career.code));
+  const careerOptions = mapOptions(lookups.careers, true).filter(
+    (option) => !additionalCodes.has(option.value),
+  );
 
   const periodOptions = (lookups.open_periods ?? [])
     .filter((period) => period.project_type_code === form.data.project_type)
@@ -100,7 +106,7 @@ export const AcademicSection = ({
 
   if (form.data.career !== original.career) {
     consequences.push(
-      'Cambiar la carrera principal afecta qué alumnos pueden colaborar. No puede coincidir con una carrera adicional.',
+      'Cambiar la carrera principal afecta qué alumnos pueden colaborar. Si algún integrante queda fuera de las carreras permitidas, no se guardará.',
     );
   }
 
@@ -196,7 +202,12 @@ export const AcademicSection = ({
             onValueChange={(value) => form.setData('career', value ?? '')}
             error={form.errors.career}
             placeholder="Selecciona"
-            options={mapOptions(lookups.careers, true)}
+            options={careerOptions}
+            hint={
+              additionalCodes.size > 0
+                ? 'Las carreras adicionales no aparecen aquí.'
+                : undefined
+            }
           />
           <InputField
             id="settings-generation"

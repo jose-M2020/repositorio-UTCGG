@@ -42,4 +42,23 @@ class RepositoryMemberCareerGuard
             }
         }
     }
+
+    /**
+     * Names of current student members whose career would fall outside
+     * $allowedCareerIds, e.g. before changing the main career (REP-R21).
+     *
+     * @param  list<int>  $allowedCareerIds
+     * @return list<string>
+     */
+    public function membersOutside(Repository $repository, array $allowedCareerIds): array
+    {
+        return $repository->users()
+            ->whereHas('studentProfile', fn ($query) => $query
+                ->whereNotNull('career_id')
+                ->whereNotIn('career_id', $allowedCareerIds))
+            ->get()
+            ->map(fn (User $user): string => $user->fullName())
+            ->values()
+            ->all();
+    }
 }
