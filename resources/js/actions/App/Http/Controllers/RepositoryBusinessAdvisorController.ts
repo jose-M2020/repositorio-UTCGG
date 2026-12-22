@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RepositoryBusinessAdvisorController::store
- * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:15
+ * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:16
  * @route '/repositories/{repository}/business-advisors'
  */
 export const store = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\RepositoryBusinessAdvisorController::store
- * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:15
+ * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:16
  * @route '/repositories/{repository}/business-advisors'
  */
 store.url = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ store.url = (args: { repository: string | { slug: string } } | [repository: stri
 
 /**
 * @see \App\Http\Controllers\RepositoryBusinessAdvisorController::store
- * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:15
+ * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:16
  * @route '/repositories/{repository}/business-advisors'
  */
 store.post = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -59,7 +59,7 @@ store.post = (args: { repository: string | { slug: string } } | [repository: str
 
     /**
 * @see \App\Http\Controllers\RepositoryBusinessAdvisorController::store
- * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:15
+ * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:16
  * @route '/repositories/{repository}/business-advisors'
  */
     const storeForm = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -69,7 +69,7 @@ store.post = (args: { repository: string | { slug: string } } | [repository: str
 
             /**
 * @see \App\Http\Controllers\RepositoryBusinessAdvisorController::store
- * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:15
+ * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:16
  * @route '/repositories/{repository}/business-advisors'
  */
         storeForm.post = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -80,7 +80,7 @@ store.post = (args: { repository: string | { slug: string } } | [repository: str
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\RepositoryBusinessAdvisorController::destroy
- * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:54
+ * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:28
  * @route '/repositories/{repository}/business-advisors/{assignment}'
  */
 export const destroy = (args: { repository: string | { slug: string }, assignment: number | { id: number } } | [repository: string | { slug: string }, assignment: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -95,7 +95,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\RepositoryBusinessAdvisorController::destroy
- * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:54
+ * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:28
  * @route '/repositories/{repository}/business-advisors/{assignment}'
  */
 destroy.url = (args: { repository: string | { slug: string }, assignment: number | { id: number } } | [repository: string | { slug: string }, assignment: number | { id: number } ], options?: RouteQueryOptions) => {
@@ -125,7 +125,7 @@ destroy.url = (args: { repository: string | { slug: string }, assignment: number
 
 /**
 * @see \App\Http\Controllers\RepositoryBusinessAdvisorController::destroy
- * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:54
+ * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:28
  * @route '/repositories/{repository}/business-advisors/{assignment}'
  */
 destroy.delete = (args: { repository: string | { slug: string }, assignment: number | { id: number } } | [repository: string | { slug: string }, assignment: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -135,7 +135,7 @@ destroy.delete = (args: { repository: string | { slug: string }, assignment: num
 
     /**
 * @see \App\Http\Controllers\RepositoryBusinessAdvisorController::destroy
- * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:54
+ * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:28
  * @route '/repositories/{repository}/business-advisors/{assignment}'
  */
     const destroyForm = (args: { repository: string | { slug: string }, assignment: number | { id: number } } | [repository: string | { slug: string }, assignment: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -150,7 +150,7 @@ destroy.delete = (args: { repository: string | { slug: string }, assignment: num
 
             /**
 * @see \App\Http\Controllers\RepositoryBusinessAdvisorController::destroy
- * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:54
+ * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:28
  * @route '/repositories/{repository}/business-advisors/{assignment}'
  */
         destroyForm.delete = (args: { repository: string | { slug: string }, assignment: number | { id: number } } | [repository: string | { slug: string }, assignment: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -166,7 +166,7 @@ destroy.delete = (args: { repository: string | { slug: string }, assignment: num
     destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\RepositoryBusinessAdvisorController::resend
- * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:70
+ * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:44
  * @route '/repositories/{repository}/business-advisors/{assignment}/resend'
  */
 export const resend = (args: { repository: string | { slug: string }, assignment: number | { id: number } } | [repository: string | { slug: string }, assignment: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -181,7 +181,7 @@ resend.definition = {
 
 /**
 * @see \App\Http\Controllers\RepositoryBusinessAdvisorController::resend
- * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:70
+ * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:44
  * @route '/repositories/{repository}/business-advisors/{assignment}/resend'
  */
 resend.url = (args: { repository: string | { slug: string }, assignment: number | { id: number } } | [repository: string | { slug: string }, assignment: number | { id: number } ], options?: RouteQueryOptions) => {
@@ -211,7 +211,7 @@ resend.url = (args: { repository: string | { slug: string }, assignment: number 
 
 /**
 * @see \App\Http\Controllers\RepositoryBusinessAdvisorController::resend
- * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:70
+ * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:44
  * @route '/repositories/{repository}/business-advisors/{assignment}/resend'
  */
 resend.post = (args: { repository: string | { slug: string }, assignment: number | { id: number } } | [repository: string | { slug: string }, assignment: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -221,7 +221,7 @@ resend.post = (args: { repository: string | { slug: string }, assignment: number
 
     /**
 * @see \App\Http\Controllers\RepositoryBusinessAdvisorController::resend
- * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:70
+ * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:44
  * @route '/repositories/{repository}/business-advisors/{assignment}/resend'
  */
     const resendForm = (args: { repository: string | { slug: string }, assignment: number | { id: number } } | [repository: string | { slug: string }, assignment: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -231,7 +231,7 @@ resend.post = (args: { repository: string | { slug: string }, assignment: number
 
             /**
 * @see \App\Http\Controllers\RepositoryBusinessAdvisorController::resend
- * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:70
+ * @see app/Http/Controllers/RepositoryBusinessAdvisorController.php:44
  * @route '/repositories/{repository}/business-advisors/{assignment}/resend'
  */
         resendForm.post = (args: { repository: string | { slug: string }, assignment: number | { id: number } } | [repository: string | { slug: string }, assignment: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

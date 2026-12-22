@@ -12,7 +12,11 @@ import {
 } from '@/shared/components/ui';
 import type { Repository } from '../../../../shared/types';
 import { presentText } from '../format';
-import { teamDrawerClassName } from './drawer';
+import {
+  teamDrawerBodyClassName,
+  teamDrawerClassName,
+  teamDrawerFooterClassName,
+} from './drawer';
 import { MAX_MEMBERS_PER_BATCH, StudentPicker } from './members/StudentPicker';
 
 type AddMembersSheetProps = {
@@ -63,7 +67,7 @@ export const AddMembersSheet = ({
                 </p>
               </SheetHeader>
 
-              <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-2">
+              <div className={teamDrawerBodyClassName}>
                 {open ? (
                   <StudentPicker
                     repositorySlug={repository.slug}
@@ -78,7 +82,7 @@ export const AddMembersSheet = ({
                 ) : null}
               </div>
 
-              <SheetFooter className="flex-row justify-end gap-2 px-6">
+              <SheetFooter className={teamDrawerFooterClassName}>
                 <Button type="button" variant="outline" onClick={close}>
                   Cancelar
                 </Button>

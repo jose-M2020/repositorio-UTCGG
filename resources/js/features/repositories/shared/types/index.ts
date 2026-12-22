@@ -11,6 +11,16 @@ export type RepositoryCareerOption = {
   name: string;
 };
 
+export type RepositoryBusinessAdvisorHistoryItem = {
+  id: number;
+  full_name: string;
+  job_title: string | null;
+  company_name: string | null;
+  acceptance_status_label: string;
+  assigned_at: string | null;
+  released_at: string | null;
+};
+
 export type RepositoryMember = {
   id: number;
   first_name: string;
@@ -176,6 +186,7 @@ export type Repository = {
   advisor_history?: RepositoryAdvisorSummary[];
   company: RepositoryCompany | null;
   business_advisor?: RepositoryBusinessAdvisor | null;
+  business_advisor_history?: RepositoryBusinessAdvisorHistoryItem[];
   generation: string;
   created_by: string;
   users: RepositoryMember[];

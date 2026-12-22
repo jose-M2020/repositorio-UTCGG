@@ -1,17 +1,25 @@
-import { Link } from '@inertiajs/react';
+import { useState } from 'react';
 import {
+  Button,
   Sheet,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from '@/shared/components/ui';
-import { show as privacyNotice } from '@/routes/privacy-notice';
 import type { Repository } from '../../../../shared/types';
+import type { PanelMode } from '../../../types/businessAdvisor';
 import { useBusinessAdvisorPanel } from '../../../hooks/useBusinessAdvisorPanel';
 import { BusinessAdvisorCreateForm } from './business-advisor/BusinessAdvisorCreateForm';
 import { BusinessAdvisorModeToolbar } from './business-advisor/BusinessAdvisorModeToolbar';
 import { BusinessAdvisorSearchPanel } from './business-advisor/BusinessAdvisorSearchPanel';
+import { PrivacyNote } from './business-advisor/PrivacyNote';
+import {
+  teamDrawerBodyClassName,
+  teamDrawerClassName,
+  teamDrawerFooterClassName,
+} from './drawer';
 
 type BusinessAdvisorPanel = ReturnType<typeof useBusinessAdvisorPanel>;
 
@@ -22,8 +30,20 @@ type BusinessAdvisorSheetProps = {
   canCreate: boolean;
 };
 
-const sheetClassName =
-  'w-full max-w-none gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg';
+const COPY: Record<Exclude<PanelMode, 'idle'>, [string, string]> = {
+  search: [
+    'Agregar asesor empresarial',
+    'Busca en el catálogo antes de registrar una persona nueva.',
+  ],
+  create: [
+    'Registrar asesor empresarial',
+    'Registra a la persona, la empresa donde trabaja y su contacto.',
+  ],
+  change: [
+    'Actualizar datos',
+    'Registra la empresa y el contacto actuales de esta persona.',
+  ],
+};
 
 export const BusinessAdvisorSheet = ({
   repository,
@@ -31,91 +51,104 @@ export const BusinessAdvisorSheet = ({
   canSearch,
   canCreate,
 }: BusinessAdvisorSheetProps) => {
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const selectedHit =
+    panel.advisorHits.find((hit) => hit.id === selectedId) ?? null;
+  const [title, description] =
+    panel.mode === 'idle' ? ['', ''] : COPY[panel.mode];
+
+  const close = () => {
+    setSelectedId(null);
+    panel.setAdvisorQuery('');
+    panel.closePanel();
+  };
+
+  const assignSelected = () => {
+    if (selectedHit) {
+      panel.handleSelectExisting(selectedHit);
+      setSelectedId(null);
+    }
+  };
+
   return (
     <Sheet
       open={panel.mode !== 'idle'}
-      onOpenChange={(open) => {
-        if (!open) {
-          panel.closePanel();
-        }
-      }}
+      onOpenChange={(open) => (open ? undefined : close())}
     >
-      <SheetContent className={sheetClassName}>
+      <SheetContent className={teamDrawerClassName}>
         <SheetHeader className="px-6 pr-14">
-          <SheetTitle>
-            {panel.mode === 'change'
-              ? 'Actualizar datos'
-              : panel.mode === 'create'
-                ? 'Registrar asesor empresarial'
-                : 'Buscar asesor empresarial'}
-          </SheetTitle>
-          <SheetDescription>
-            Busca en el catálogo antes de registrar una persona nueva.
-          </SheetDescription>
-        </SheetHeader>
-
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pt-2 pb-6">
+          <SheetTitle>{title}</SheetTitle>
+          <SheetDescription>{description}</SheetDescription>
           <BusinessAdvisorModeToolbar
             mode={panel.mode}
             canSearch={canSearch}
             canCreate={canCreate}
             hasSelectedAdvisor={Boolean(panel.selectedAdvisor)}
             onModeChange={panel.setMode}
-            onClose={panel.closePanel}
           />
+        </SheetHeader>
 
-          {panel.searchError ? (
-            <p className="text-sm text-destructive">{panel.searchError}</p>
-          ) : null}
+        {panel.mode === 'search' ? (
+          <>
+            <div className={teamDrawerBodyClassName}>
+              {panel.searchError ? (
+                <p role="alert" className="text-sm text-destructive">
+                  {panel.searchError}
+                </p>
+              ) : null}
+              <BusinessAdvisorSearchPanel
+                advisorQuery={panel.advisorQuery}
+                onAdvisorQueryChange={panel.setAdvisorQuery}
+                advisorHits={panel.advisorHits}
+                selectedId={selectedId}
+                onSelectedChange={setSelectedId}
+                canCreate={canCreate}
+                onOpenCreate={panel.openCreate}
+              />
+              <PrivacyNote />
+            </div>
+            <SheetFooter className={teamDrawerFooterClassName}>
+              <Button type="button" variant="outline" onClick={close}>
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                disabled={!selectedHit}
+                onClick={assignSelected}
+              >
+                Asignar
+              </Button>
+            </SheetFooter>
+          </>
+        ) : null}
 
-          {panel.mode === 'search' ? (
-            <BusinessAdvisorSearchPanel
-              advisorQuery={panel.advisorQuery}
-              onAdvisorQueryChange={panel.setAdvisorQuery}
-              advisorHits={panel.advisorHits}
-              onSelectExisting={panel.handleSelectExisting}
-              onOpenCreate={panel.openCreate}
-            />
-          ) : null}
-
-          {panel.mode === 'create' || panel.mode === 'change' ? (
-            <BusinessAdvisorCreateForm
-              repositorySlug={repository.slug}
-              mode={panel.mode}
-              selectedAdvisor={panel.selectedAdvisor}
-              selectedCompany={panel.selectedCompany}
-              companyQuery={panel.companyQuery}
-              onCompanyQueryChange={panel.setCompanyQuery}
-              companyHits={panel.companyHits}
-              draftAdvisor={panel.draftAdvisor}
-              onDraftAdvisorChange={panel.updateDraftAdvisor}
-              draftCompanyName={panel.draftCompanyName}
-              onDraftCompanyNameChange={panel.setDraftCompanyName}
-              draftCompanyRfc={panel.draftCompanyRfc}
-              onDraftCompanyRfcChange={panel.setDraftCompanyRfc}
-              personDuplicates={panel.personDuplicates}
-              companyDuplicateHits={panel.companyDuplicateHits}
-              dismissedDuplicates={panel.dismissedDuplicates}
-              onDismissDuplicates={() => panel.setDismissedDuplicates(true)}
-              onReusePersonDuplicate={panel.reusePersonDuplicate}
-              onSelectCompany={panel.selectCompany}
-              onClearSelectedCompany={panel.clearSelectedCompany}
-              onCancel={panel.closePanel}
-              onSuccess={panel.closePanel}
-            />
-          ) : null}
-
-          <p className="text-xs text-muted-foreground">
-            Al registrar datos de contacto aplica el{' '}
-            <Link
-              href={privacyNotice.url()}
-              className="underline underline-offset-4"
-            >
-              aviso de privacidad
-            </Link>
-            .
-          </p>
-        </div>
+        {panel.mode === 'create' || panel.mode === 'change' ? (
+          <BusinessAdvisorCreateForm
+            repositorySlug={repository.slug}
+            mode={panel.mode}
+            selectedAdvisor={panel.selectedAdvisor}
+            selectedCompany={panel.selectedCompany}
+            companyQuery={panel.companyQuery}
+            onCompanyQueryChange={panel.setCompanyQuery}
+            companyHits={panel.companyHits}
+            draftAdvisor={panel.draftAdvisor}
+            onDraftAdvisorChange={panel.updateDraftAdvisor}
+            draftCompanyName={panel.draftCompanyName}
+            onDraftCompanyNameChange={panel.setDraftCompanyName}
+            draftCompanyRfc={panel.draftCompanyRfc}
+            onDraftCompanyRfcChange={panel.setDraftCompanyRfc}
+            personDuplicates={panel.personDuplicates}
+            companyDuplicateHits={panel.companyDuplicateHits}
+            dismissedDuplicates={panel.dismissedDuplicates}
+            onDismissDuplicates={() => panel.setDismissedDuplicates(true)}
+            onReusePersonDuplicate={panel.reusePersonDuplicate}
+            onSelectCompany={panel.selectCompany}
+            onClearSelectedCompany={panel.clearSelectedCompany}
+            searchError={panel.searchError}
+            onCancel={close}
+            onSuccess={close}
+          />
+        ) : null}
       </SheetContent>
     </Sheet>
   );

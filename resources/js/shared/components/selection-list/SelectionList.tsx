@@ -38,6 +38,8 @@ export type SelectionListProps<T> = {
   emptyText?: string;
   /** Renders one hidden input per selected id (e.g. `user_ids[]`). */
   name?: string;
+  /** Keep the search visible while the container scrolls. Default true. */
+  stickySearch?: boolean;
 };
 
 const normalize = (value: string) =>
@@ -74,6 +76,7 @@ export const SelectionList = <T,>({
   onLoadMore,
   emptyText = 'Sin resultados.',
   name,
+  stickySearch = true,
 }: SelectionListProps<T>) => {
   const [query, setQuery] = useState('');
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -166,18 +169,20 @@ export const SelectionList = <T,>({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <InputGroup>
-        <InputGroupAddon>
-          <Search aria-hidden="true" />
-        </InputGroupAddon>
-        <InputGroupInput
-          type="search"
-          value={query}
-          onChange={(event) => handleSearch(event.target.value)}
-          placeholder={searchPlaceholder}
-          aria-label={searchPlaceholder}
-        />
-      </InputGroup>
+      <div className={cn(stickySearch && 'sticky top-0 z-10 bg-popover py-1')}>
+        <InputGroup>
+          <InputGroupAddon>
+            <Search aria-hidden="true" />
+          </InputGroupAddon>
+          <InputGroupInput
+            type="search"
+            value={query}
+            onChange={(event) => handleSearch(event.target.value)}
+            placeholder={searchPlaceholder}
+            aria-label={searchPlaceholder}
+          />
+        </InputGroup>
+      </div>
 
       {list}
 

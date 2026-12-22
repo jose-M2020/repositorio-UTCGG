@@ -1,11 +1,17 @@
-import { Input } from '@/shared/components/ui';
-import type { CatalogAdvisorHit } from '../../../../types/businessAdvisor';
+import { SelectionList } from '@/shared/components';
+import { Button } from '@/shared/components/ui';
+import {
+  MIN_CATALOG_QUERY,
+  type CatalogAdvisorHit,
+} from '../../../../types/businessAdvisor';
 
 type BusinessAdvisorSearchPanelProps = {
   advisorQuery: string;
   onAdvisorQueryChange: (value: string) => void;
   advisorHits: CatalogAdvisorHit[];
-  onSelectExisting: (hit: CatalogAdvisorHit) => void;
+  selectedId: number | null;
+  onSelectedChange: (id: number | null) => void;
+  canCreate: boolean;
   onOpenCreate: () => void;
 };
 
@@ -13,50 +19,52 @@ export const BusinessAdvisorSearchPanel = ({
   advisorQuery,
   onAdvisorQueryChange,
   advisorHits,
-  onSelectExisting,
+  selectedId,
+  onSelectedChange,
+  canCreate,
   onOpenCreate,
 }: BusinessAdvisorSearchPanelProps) => {
+  const hasQuery = advisorQuery.trim().length >= MIN_CATALOG_QUERY;
+
   return (
-    <div className="space-y-3">
-      <label className="block space-y-1">
-        <span className="text-sm font-medium">Buscar asesor</span>
-        <Input
-          value={advisorQuery}
-          onChange={(event) => onAdvisorQueryChange(event.target.value)}
-          placeholder="Minimo 3 caracteres"
-          aria-label="Buscar asesor empresarial"
-        />
-      </label>
-      <ul className="max-h-56 space-y-1 overflow-y-auto">
-        {advisorHits.map((hit) => (
-          <li key={hit.id}>
-            <button
-              type="button"
-              className="flex w-full flex-col rounded-md border border-border px-3 py-2 text-left text-sm hover:bg-muted"
-              onClick={() => onSelectExisting(hit)}
-            >
-              <span className="font-medium">{hit.full_name}</span>
-              <span className="text-muted-foreground">
-                {[hit.job_title, hit.company_name, hit.email_masked]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {advisorQuery.trim().length >= 3 && advisorHits.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Sin coincidencias.{' '}
-          <button
-            type="button"
-            className="underline"
-            onClick={onOpenCreate}
-          >
-            Registrar nuevo
-          </button>
-        </p>
+    <>
+      <SelectionList
+        label="Asesores del catálogo"
+        items={advisorHits}
+        getId={(hit) => hit.id}
+        renderItem={(hit) => (
+          <span className="block min-w-0">
+            <span className="block truncate text-sm font-medium text-foreground">
+              {hit.full_name}
+            </span>
+            <span className="block truncate text-xs text-muted-foreground">
+              {[hit.job_title, hit.company_name, hit.email_masked]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          </span>
+        )}
+        searchPlaceholder="Buscar por nombre (mín. 3 caracteres)"
+        onSearchChange={onAdvisorQueryChange}
+        emptyText={
+          hasQuery
+            ? 'Sin coincidencias en el catálogo.'
+            : `Escribe al menos ${MIN_CATALOG_QUERY} caracteres para buscar.`
+        }
+        selectedIds={selectedId === null ? [] : [selectedId]}
+        onSelectedChange={(ids) => onSelectedChange(ids[0] ?? null)}
+      />
+      {hasQuery && advisorHits.length === 0 && canCreate ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="self-start"
+          onClick={onOpenCreate}
+        >
+          Registrar nuevo
+        </Button>
       ) : null}
-    </div>
+    </>
   );
 };

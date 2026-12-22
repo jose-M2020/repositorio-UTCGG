@@ -48,13 +48,14 @@ No cubre asesores académicos (docentes): ver [07-academic-advisors.md](07-acade
 | BA-R18 | Contacto completo: miembros del proyecto, asesor académico activo, director de esa carrera, director/admin. Vista pública no muestra BA. |
 | BA-R19 | Fusión reasigna vínculos; snapshots de proyectos no se reescriben. |
 | BA-R20 | Liberar marca `released_at`; si era primario, promueve otro activo o limpia empresa del proyecto. |
-| BA-R21 | `ChangeAffiliation` (“sus datos cambiaron”): nueva afiliación + snapshot del repo; al verificar misma empresa, cierra la anterior (`ends_at`). |
+| BA-R21 | `ChangeAffiliation` (“sus datos cambiaron”): si la empresa es distinta, crea una afiliación nueva + snapshot del repo. Si la persona y la empresa son las mismas, actualiza la afiliación vigente (correo, teléfono, puesto, área) y toma un snapshot nuevo del repo. Los snapshots de otros proyectos no se reescriben. |
 | BA-R22 | Crear repo **no** adjunta BA; el attach ocurre en gestión (`repositories.business-advisors.*`) y puede enviar correo. Sync opcional en update del repo (si vienen claves `company`/`business_advisor`) usa `send_confirmation = false`. |
 | BA-R23 | Al registrar, el FE consulta `DuplicateDetector` y muestra “¿Es alguien de estos?” / empresas similares; no auto-fusiona ni bloquea el alta. |
 | BA-R24 | Bandeja `business-advisors.pending` exige `business_advisors.verify`; merge desde la misma UI con `business_advisors.merge`. |
 | BA-R25 | Export CSV de contactos (`business_advisors.export`) solo roles con ese permiso (director por defecto). |
 | BA-R26 | Solicitudes ARCO en `business_advisor_privacy_requests`: alta/resolver/rechazar con `business_advisors.privacy_requests`. |
 | BA-R27 | Aviso público en `/aviso-de-privacidad`; enlazado desde confirmación firmada y UI de attach. |
+| BA-R28 | Alta desde gestión del repositorio (attach): persona nueva exige nombre y apellido paterno; afiliación nueva exige **puesto** y correo o teléfono; empresa nueva exige nombre, sector, teléfono o correo, y dirección (calle y número, ciudad, estado, C.P.). RFC, colonia, área y notas son opcionales. Una empresa del catálogo (`existing_company_id`) no pide estos datos, y la dirección solo se guarda al crear la empresa (no sobrescribe la de una empresa reutilizada). |
 
 ## Ciclo de vida
 
@@ -165,6 +166,8 @@ La migración de fase C aborta si quedan filas sin `business_advisor_id`. Tras e
 | BA-29 | Director | Descarga export de contactos | Recibe CSV con afiliaciones (correo/teléfono); usuario sin permiso → 403 | BA-R25 |
 | BA-30 | Director | Registra solicitud ARCO de acceso y luego la resuelve | Fila `open` → `resolved` con `handled_by`/`handled_at` | BA-R26 |
 | BA-31 | Visitante / asesor externo | Abre `/aviso-de-privacidad` o el enlace desde confirmación | Página pública del aviso; sin auth | BA-R27 |
+| BA-32 | Alumno miembro | Registra persona y empresa nuevas sin puesto, sin sector o sin dirección completa | Attach rechazado con error por campo; no se crea nada | BA-R28 |
+| BA-33 | Alumno miembro | Registra persona nueva y elige una empresa del catálogo | Solo se piden datos de la persona y su contacto; la empresa no se modifica | BA-R28 |
 | BA-12 | Destinatario | Ya recibió 3 correos de confirmación el mismo día; se solicita otro envío | Rechazado por límite 3/destinatario/día | BA-R16 |
 | BA-13 | Asesor académico activo del repo | Marca confirmación en papel (sin enlace) | `acceptance_status = confirmed`, `confirmed_via = academic_advisor` | BA-R17 |
 | BA-14 | Gestor con merge | Fusiona persona duplicada B → canónica A | Vínculos de B pasan a A; status de B = `merged`; snapshots históricos de repos **no** se reescriben | BA-R19 |
@@ -175,7 +178,7 @@ La migración de fase C aborta si quedan filas sin `business_advisor_id`. Tras e
 | BA-19 | Alumno miembro | Alta nueva: nombre + empresa nueva + email/teléfono + adjuntar al repo | Se crean `business_advisors`, `companies` (si no reusa) y `business_advisor_affiliations` en `pending_review`; asignación + snapshot en el repo; persona reusable en búsquedas solo para el creador hasta verificar | BA-R5 |
 | BA-20 | Alumno miembro | Busca y encuentra a Juan `verified` con afiliación vigente en Empresa B (datos correctos para su proyecto) | Elige `existing_affiliation_id` de Empresa B; se crea solo la asignación + snapshot; **no** crea otra persona ni otra afiliación | BA-R10 |
 | BA-21 | Alumno miembro | Encuentra a Juan en catálogo, pero su afiliación vigente es Empresa B y el proyecto es con Empresa D | Usa `ChangeAffiliation` / attach con `existing_advisor_id` + Empresa D (existente o nueva) + contacto/puesto; se crea **nueva** afiliación `pending_review` Juan↔D; se adjunta al repo con snapshot de D; la afiliación vigente en B **sigue** (empresas distintas) | BA-R3 |
-| BA-22 | Alumno miembro | Encuentra a Juan en Empresa B, pero “sus datos cambiaron” (mismo empleo, otro correo/puesto) | Nueva afiliación `pending_review` Juan↔B con los datos nuevos + snapshot del repo actual; al **verificar**, la afiliación anterior de B recibe `ends_at` | BA-R21 |
+| BA-22 | Alumno miembro | Encuentra a Juan en Empresa B, pero “sus datos cambiaron” (mismo empleo, otro correo/puesto) | Se actualiza la afiliación vigente Juan↔B con los datos nuevos + snapshot del repo actual; los snapshots de otros repos no cambian | BA-R21 |
 | BA-23 | Alumno miembro | Persona no está en catálogo, pero la **empresa** sí (busca empresa por nombre/RFC y la reutiliza) | Alta de persona + afiliación nueva contra `existing_company_id`; no se duplica la empresa | BA-R12 |
 | BA-24 | Alumno miembro | Quiere registrar a Ana; el detector de duplicados sugiere coincidencias (mismo correo o nombre+empresa) | Backend puede devolver sugerencias; **no** auto-fusiona ni bloquea el alta; un humano decide fusionar después si aplica | BA-R19 |
 | BA-25 | Alumno A | Otro alumno ya dio de alta a “Pedro Ruiz” en `pending_review` | A **no** ve a Pedro en búsqueda; si A captura el mismo nombre, puede crear otro pending (duplicado potencial hasta merge) | BA-R6 |

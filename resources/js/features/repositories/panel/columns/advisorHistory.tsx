@@ -1,7 +1,7 @@
 import { createDataTableColumnHelper } from '@/shared/components/dataTable';
-import { Badge } from '@/shared/components/ui';
 import type { RepositoryAdvisorSummary } from '../../shared/types';
 import { formatDate, presentText } from '../components/manage/format';
+import { ReleasedAtCell } from './ReleasedAtCell';
 
 const columnHelper = createDataTableColumnHelper<RepositoryAdvisorSummary>();
 
@@ -26,20 +26,7 @@ export const createAdvisorHistoryColumns = () => [
   columnHelper.accessor('released_at', {
     header: 'Liberado',
     size: 120,
-    cell: ({ getValue }) => {
-      const released = formatDate(getValue());
-
-      return released ? (
-        <span className="text-muted-foreground">{released}</span>
-      ) : (
-        <Badge
-          variant="outline"
-          className="border-accent bg-accent/30 text-accent-foreground"
-        >
-          Activo
-        </Badge>
-      );
-    },
+    cell: ({ getValue }) => <ReleasedAtCell value={getValue()} />,
   }),
   columnHelper.accessor('override_reason', {
     header: 'Excepción',

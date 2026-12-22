@@ -12,6 +12,7 @@ import {
 import { postJson } from '@/shared/lib/csrf';
 import {
   EMPTY_DRAFT_ADVISOR,
+  MIN_CATALOG_QUERY,
   type CatalogAdvisorHit,
   type CatalogCompanyHit,
   type CompanyDuplicateHit,
@@ -20,7 +21,7 @@ import {
   type PersonDuplicateHit,
 } from '../types/businessAdvisor';
 
-const fetchJson = async <T,>(url: string): Promise<T> => {
+const fetchJson = async <T>(url: string): Promise<T> => {
   const response = await fetch(url, {
     headers: {
       Accept: 'application/json',
@@ -70,7 +71,7 @@ export const useBusinessAdvisorPanel = ({
   const [dismissedDuplicates, setDismissedDuplicates] = useState(false);
 
   useEffect(() => {
-    if (!canSearch || advisorQuery.trim().length < 3) {
+    if (!canSearch || advisorQuery.trim().length < MIN_CATALOG_QUERY) {
       setAdvisorHits([]);
       return;
     }
@@ -93,7 +94,7 @@ export const useBusinessAdvisorPanel = ({
   }, [advisorQuery, canSearch]);
 
   useEffect(() => {
-    if (!canSearch || companyQuery.trim().length < 3) {
+    if (!canSearch || companyQuery.trim().length < MIN_CATALOG_QUERY) {
       setCompanyHits([]);
       return;
     }

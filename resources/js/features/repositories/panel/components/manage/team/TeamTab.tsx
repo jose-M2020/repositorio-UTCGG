@@ -42,7 +42,9 @@ export const TeamTab = ({
             searchOpenRequest={businessSearchRequest}
             onSearchOpenRequestHandled={onBusinessSearchRequestHandled}
           />
-          <CompanyCard repository={repository} />
+          {repository.business_advisor ? null : (
+            <CompanyCard repository={repository} />
+          )}
         </div>
       </div>
       <MembersCard repository={repository} />

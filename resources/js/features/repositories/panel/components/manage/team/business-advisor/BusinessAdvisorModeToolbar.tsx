@@ -1,5 +1,4 @@
-import { Button } from '@/shared/components/ui';
-import { cn } from '@/shared/lib/cn';
+import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui';
 import type { PanelMode } from '../../../../types/businessAdvisor';
 
 type BusinessAdvisorModeToolbarProps = {
@@ -8,7 +7,6 @@ type BusinessAdvisorModeToolbarProps = {
   canCreate: boolean;
   hasSelectedAdvisor: boolean;
   onModeChange: (mode: PanelMode) => void;
-  onClose: () => void;
 };
 
 export const BusinessAdvisorModeToolbar = ({
@@ -17,7 +15,6 @@ export const BusinessAdvisorModeToolbar = ({
   canCreate,
   hasSelectedAdvisor,
   onModeChange,
-  onClose,
 }: BusinessAdvisorModeToolbarProps) => {
   const tabs = (
     [
@@ -27,32 +24,22 @@ export const BusinessAdvisorModeToolbar = ({
     ] as const
   ).filter(([, , visible]) => visible);
 
+  if (tabs.length < 2) {
+    return null;
+  }
+
   return (
-    <div className="flex flex-wrap gap-2">
-      {tabs.map(([value, label]) => (
-        <button
-          key={value}
-          type="button"
-          onClick={() => onModeChange(value)}
-          className={cn(
-            'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-            mode === value
-              ? 'bg-primary text-primary-foreground'
-              : 'bg-muted text-muted-foreground hover:text-foreground',
-          )}
-        >
-          {label}
-        </button>
-      ))}
-      <Button
-        type="button"
-        size="sm"
-        variant="ghost"
-        className="ml-auto"
-        onClick={onClose}
-      >
-        Cerrar
-      </Button>
-    </div>
+    <Tabs
+      value={mode}
+      onValueChange={(value) => onModeChange(value as PanelMode)}
+    >
+      <TabsList variant="line">
+        {tabs.map(([value, label]) => (
+          <TabsTrigger key={value} value={value}>
+            {label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 };

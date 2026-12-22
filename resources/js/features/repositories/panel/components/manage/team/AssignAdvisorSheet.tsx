@@ -21,7 +21,11 @@ import type {
   Repository,
 } from '../../../../shared/types';
 import { AdvisorOption, isAdvisorFull } from './advisors/AdvisorOption';
-import { teamDrawerClassName } from './drawer';
+import {
+  teamDrawerBodyClassName,
+  teamDrawerClassName,
+  teamDrawerFooterClassName,
+} from './drawer';
 
 export const ASSIGN_ADVISOR_MODES = {
   ASSIGN: 'assign',
@@ -110,7 +114,7 @@ export const AssignAdvisorSheet = ({
                   ) : null}
                 </SheetHeader>
 
-                <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-2">
+                <div className={teamDrawerBodyClassName}>
                   {isCoAdvisor ? null : (
                     <input type="hidden" name="role" value="primary" />
                   )}
@@ -173,7 +177,7 @@ export const AssignAdvisorSheet = ({
                   ) : null}
                 </div>
 
-                <SheetFooter className="flex-row justify-end gap-2 px-6">
+                <SheetFooter className={teamDrawerFooterClassName}>
                   <Button type="button" variant="outline" onClick={close}>
                     Cancelar
                   </Button>

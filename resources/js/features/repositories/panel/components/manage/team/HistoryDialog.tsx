@@ -1,5 +1,5 @@
 import { History } from 'lucide-react';
-import { DataTable } from '@/shared/components/dataTable';
+import { DataTable, type DataTableProps } from '@/shared/components/dataTable';
 import {
   Button,
   Dialog,
@@ -9,21 +9,24 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/shared/components/ui';
-import type { RepositoryAdvisorSummary } from '../../../../../shared/types';
-import { createAdvisorHistoryColumns } from '../../../../columns/advisorHistory';
 
-type AdvisorHistoryDialogProps = {
-  history: RepositoryAdvisorSummary[];
+type HistoryDialogProps<T extends { id: number }> = {
+  title: string;
+  description: string;
+  data: T[];
+  columns: DataTableProps<T>['columns'];
 };
 
-export const AdvisorHistoryDialog = ({
-  history,
-}: AdvisorHistoryDialogProps) => {
-  if (history.length === 0) {
+/** "Historial (n)" button that opens the assignment history in a DataTable. */
+export const HistoryDialog = <T extends { id: number }>({
+  title,
+  description,
+  data,
+  columns,
+}: HistoryDialogProps<T>) => {
+  if (data.length === 0) {
     return null;
   }
-
-  const columns = createAdvisorHistoryColumns();
 
   return (
     <Dialog>
@@ -31,19 +34,17 @@ export const AdvisorHistoryDialog = ({
         render={<Button type="button" size="sm" variant="ghost" />}
       >
         <History aria-hidden="true" />
-        Historial ({history.length})
+        Historial ({data.length})
       </DialogTrigger>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Historial de asesores académicos</DialogTitle>
-          <DialogDescription>
-            Asignaciones del repositorio, incluidas las liberadas.
-          </DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <div className="max-h-[60vh] overflow-auto">
-          <DataTable<RepositoryAdvisorSummary>
+          <DataTable<T>
             columns={columns}
-            data={history}
+            data={data}
             emptyText="Sin asignaciones registradas."
             tableOptions={{ getRowId: (row) => String(row.id) }}
           />

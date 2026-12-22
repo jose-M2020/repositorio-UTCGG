@@ -1,8 +1,12 @@
 import { Form } from '@inertiajs/react';
-import { Building2Icon } from 'lucide-react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { store as storeAssignment } from '@/actions/App/Http/Controllers/RepositoryBusinessAdvisorController';
-import { InputField } from '@/shared/components/form';
-import { Button, Input } from '@/shared/components/ui';
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  SheetFooter,
+} from '@/shared/components/ui';
 import type {
   CatalogAdvisorHit,
   CatalogCompanyHit,
@@ -11,6 +15,10 @@ import type {
   PanelMode,
   PersonDuplicateHit,
 } from '../../../../types/businessAdvisor';
+import { teamDrawerBodyClassName, teamDrawerFooterClassName } from '../drawer';
+import { AdvisorStepFields } from './AdvisorStepFields';
+import { BusinessAdvisorCompanySection } from './BusinessAdvisorCompanySection';
+import { PrivacyNote } from './PrivacyNote';
 
 type BusinessAdvisorCreateFormProps = {
   repositorySlug: string;
@@ -36,277 +44,194 @@ type BusinessAdvisorCreateFormProps = {
   onReusePersonDuplicate: (hit: PersonDuplicateHit) => void;
   onSelectCompany: (company: CatalogCompanyHit) => void;
   onClearSelectedCompany: () => void;
+  searchError: string | null;
   onCancel: () => void;
   onSuccess: () => void;
 };
+
+type Step = 1 | 2;
+
+const STEP_LABELS: Record<Step, string> = { 1: 'Asesor', 2: 'Empresa' };
+
+/** Server errors that belong to step 1 (person, affiliation, notes). */
+const isAdvisorError = (key: string) =>
+  key.startsWith('advisor.') ||
+  key.startsWith('affiliation.') ||
+  key === 'notes' ||
+  key === 'existing_advisor_id';
 
 export const BusinessAdvisorCreateForm = ({
   repositorySlug,
   mode,
   selectedAdvisor,
-  selectedCompany,
-  companyQuery,
-  onCompanyQueryChange,
-  companyHits,
   draftAdvisor,
   onDraftAdvisorChange,
-  draftCompanyName,
-  onDraftCompanyNameChange,
-  draftCompanyRfc,
-  onDraftCompanyRfcChange,
   personDuplicates,
-  companyDuplicateHits,
   dismissedDuplicates,
   onDismissDuplicates,
   onReusePersonDuplicate,
-  onSelectCompany,
-  onClearSelectedCompany,
+  searchError,
   onCancel,
   onSuccess,
+  ...company
 }: BusinessAdvisorCreateFormProps) => {
+  const [step, setStep] = useState<Step>(1);
+  const [contactError, setContactError] = useState<string | null>(null);
+  const advisorStepRef = useRef<HTMLDivElement>(null);
+  const fixedAdvisor = mode === 'change' ? selectedAdvisor : null;
+  const advisorName =
+    fixedAdvisor?.full_name ??
+    [
+      draftAdvisor.first_name,
+      draftAdvisor.last_name,
+      draftAdvisor.second_last_name,
+    ]
+      .map((part) => part.trim())
+      .filter(Boolean)
+      .join(' ');
+  const advisorContact = [draftAdvisor.email, draftAdvisor.phone]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(' · ');
+
+  // Native checks on the visible step, plus the email-or-phone rule.
+  const goToCompany = () => {
+    const fields =
+      advisorStepRef.current?.querySelectorAll<
+        HTMLInputElement | HTMLTextAreaElement
+      >('input, textarea') ?? [];
+    const invalid = Array.from(fields).find((field) => !field.checkValidity());
+
+    if (invalid) {
+      invalid.reportValidity();
+      return;
+    }
+
+    if (!draftAdvisor.email.trim() && !draftAdvisor.phone.trim()) {
+      setContactError('Indica el correo o el teléfono del asesor.');
+      return;
+    }
+
+    setContactError(null);
+    setStep(2);
+  };
+
+  // Enter on step 1 moves forward instead of submitting the whole form.
+  const handleAdvisorKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
+      event.preventDefault();
+      goToCompany();
+    }
+  };
+
   return (
     <Form
       {...storeAssignment.form(repositorySlug)}
-      className="space-y-4"
+      className="flex min-h-0 flex-1 flex-col"
       options={{ preserveScroll: true }}
       onSuccess={onSuccess}
     >
-      {({ errors, processing }) => (
-        <>
-          {mode === 'change' && selectedAdvisor ? (
-            <>
-              <input
-                type="hidden"
-                name="existing_advisor_id"
-                value={selectedAdvisor.id}
-              />
-              <p className="rounded-md bg-muted/50 px-3 py-2 text-sm">
-                Actualizando afiliacion de{' '}
-                <strong>{selectedAdvisor.full_name}</strong>. El proyecto usara
-                los nuevos datos; los anteriores no se reescriben.
+      {({ errors, processing }) => {
+        const advisorHasErrors = Object.keys(errors).some(isAdvisorError);
+
+        return (
+          <>
+            <div className={teamDrawerBodyClassName}>
+              <p className="text-xs font-medium text-muted-foreground">
+                Paso {step} de 2 · {STEP_LABELS[step]}
               </p>
-            </>
-          ) : null}
 
-          {mode === 'create' ? (
-            <div className="space-y-3">
-              <div className="grid gap-3 sm:grid-cols-3">
-                <InputField
-                  id="advisor_first_name"
-                  name="advisor[first_name]"
-                  label="Nombre"
-                  required
-                  value={draftAdvisor.first_name}
-                  onChange={(event) =>
-                    onDraftAdvisorChange('first_name', event.target.value)
-                  }
-                  error={errors['advisor.first_name']}
-                />
-                <InputField
-                  id="advisor_last_name"
-                  name="advisor[last_name]"
-                  label="Apellido paterno"
-                  required
-                  value={draftAdvisor.last_name}
-                  onChange={(event) =>
-                    onDraftAdvisorChange('last_name', event.target.value)
-                  }
-                  error={errors['advisor.last_name']}
-                />
-                <InputField
-                  id="advisor_second_last_name"
-                  name="advisor[second_last_name]"
-                  label="Apellido materno"
-                  value={draftAdvisor.second_last_name}
-                  onChange={(event) =>
-                    onDraftAdvisorChange('second_last_name', event.target.value)
-                  }
-                  error={errors['advisor.second_last_name']}
-                />
-              </div>
-
-              {!dismissedDuplicates && personDuplicates.length > 0 ? (
-                <div className="space-y-2 rounded-md border border-amber-500/40 bg-amber-500/5 p-3">
-                  <p className="text-sm font-medium">¿Es alguien de estos?</p>
-                  <p className="text-xs text-muted-foreground">
-                    Coincidencias posibles. Puedes reutilizar o continuar con el
-                    alta nueva.
-                  </p>
-                  <ul className="space-y-1">
-                    {personDuplicates.map((hit) => (
-                      <li key={hit.id}>
-                        <button
-                          type="button"
-                          className="w-full rounded-md border px-3 py-2 text-left text-sm hover:bg-muted"
-                          onClick={() => onReusePersonDuplicate(hit)}
-                        >
-                          <span className="font-medium">{hit.full_name}</span>
-                          <span className="block text-muted-foreground">
-                            {[hit.company_name, hit.reason, hit.strength]
-                              .filter(Boolean)
-                              .join(' · ')}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                  <button
-                    type="button"
-                    className="text-xs text-muted-foreground underline"
-                    onClick={onDismissDuplicates}
-                  >
-                    No es ninguna; continuar con alta nueva
-                  </button>
-                </div>
+              {errors.business_advisor || searchError ? (
+                <Alert variant="destructive">
+                  <AlertDescription>
+                    {errors.business_advisor ?? searchError}
+                  </AlertDescription>
+                </Alert>
               ) : null}
-            </div>
-          ) : null}
 
-          <div className="space-y-2">
-            <p className="flex items-center gap-1.5 text-sm font-medium">
-              <Building2Icon className="size-3.5" />
-              Empresa
-            </p>
-            {selectedCompany ? (
-              <div className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
-                <span>
-                  {selectedCompany.name}
-                  {selectedCompany.rfc ? ` · ${selectedCompany.rfc}` : ''}
-                </span>
-                <button
-                  type="button"
-                  className="text-muted-foreground underline"
-                  onClick={onClearSelectedCompany}
-                >
-                  Cambiar
-                </button>
-                <input
-                  type="hidden"
-                  name="existing_company_id"
-                  value={selectedCompany.id}
+              <div
+                ref={advisorStepRef}
+                hidden={step !== 1}
+                className="flex flex-col gap-4"
+                onKeyDown={handleAdvisorKeyDown}
+              >
+                <AdvisorStepFields
+                  fixedAdvisor={fixedAdvisor}
+                  draftAdvisor={draftAdvisor}
+                  onDraftAdvisorChange={onDraftAdvisorChange}
+                  personDuplicates={personDuplicates}
+                  dismissedDuplicates={dismissedDuplicates}
+                  onDismissDuplicates={onDismissDuplicates}
+                  onReusePersonDuplicate={onReusePersonDuplicate}
+                  contactError={contactError}
+                  errors={errors}
                 />
               </div>
-            ) : (
-              <>
-                <Input
-                  value={companyQuery}
-                  onChange={(event) => onCompanyQueryChange(event.target.value)}
-                  placeholder="Buscar empresa (min. 3 caracteres) o escribe una nueva abajo"
-                  aria-label="Buscar empresa"
-                />
-                {companyHits.length > 0 ? (
-                  <ul className="max-h-40 overflow-y-auto rounded-md border">
-                    {companyHits.map((hit) => (
-                      <li key={hit.id}>
-                        <button
-                          type="button"
-                          className="w-full px-3 py-2 text-left text-sm hover:bg-muted"
-                          onClick={() => onSelectCompany(hit)}
-                        >
-                          {hit.name}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <InputField
-                    id="company_name"
-                    name="company[name]"
-                    label="Nombre de empresa nueva"
-                    value={draftCompanyName}
-                    onChange={(event) =>
-                      onDraftCompanyNameChange(event.target.value)
-                    }
-                    error={errors['company.name']}
-                  />
-                  <InputField
-                    id="company_rfc"
-                    name="company[rfc]"
-                    label="RFC (opcional)"
-                    value={draftCompanyRfc}
-                    onChange={(event) =>
-                      onDraftCompanyRfcChange(event.target.value)
-                    }
-                    error={errors['company.rfc']}
-                  />
-                </div>
-                {companyDuplicateHits.length > 0 ? (
-                  <div className="space-y-1 rounded-md border p-2 text-sm">
-                    <p className="font-medium">Empresas similares</p>
-                    {companyDuplicateHits.map((hit) => (
-                      <button
-                        key={hit.id}
-                        type="button"
-                        className="block w-full rounded px-2 py-1 text-left hover:bg-muted"
-                        onClick={() =>
-                          onSelectCompany({
-                            id: hit.id,
-                            name: hit.name,
-                            rfc: hit.rfc,
-                            sector: null,
-                          })
-                        }
-                      >
-                        {hit.name}
-                        {hit.rfc ? ` · ${hit.rfc}` : ''}
-                      </button>
-                    ))}
+
+              <div hidden={step !== 2} className="flex flex-col gap-4">
+                <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/50 px-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-foreground">
+                      {advisorName || 'Asesor'}
+                    </p>
+                    {advisorHasErrors ? (
+                      <p role="alert" className="text-xs text-destructive">
+                        Revisa los datos del asesor.
+                      </p>
+                    ) : advisorContact ? (
+                      <p className="truncate text-xs text-muted-foreground">
+                        {advisorContact}
+                      </p>
+                    ) : null}
                   </div>
-                ) : null}
-              </>
-            )}
-          </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    aria-label="Editar datos del asesor"
+                    onClick={() => setStep(1)}
+                  >
+                    Editar
+                  </Button>
+                </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <InputField
-              id="affiliation_email"
-              name="affiliation[email]"
-              label="Correo de contacto"
-              type="email"
-              value={draftAdvisor.email}
-              onChange={(event) =>
-                onDraftAdvisorChange('email', event.target.value)
-              }
-              error={errors['affiliation.email']}
-            />
-            <InputField
-              id="affiliation_phone"
-              name="affiliation[phone]"
-              label="Telefono"
-              value={draftAdvisor.phone}
-              onChange={(event) =>
-                onDraftAdvisorChange('phone', event.target.value)
-              }
-              error={errors['affiliation.phone']}
-            />
-            <InputField
-              id="affiliation_job_title"
-              name="affiliation[job_title]"
-              label="Puesto"
-              error={errors['affiliation.job_title']}
-            />
-            <InputField
-              id="affiliation_department"
-              name="affiliation[department]"
-              label="Area / departamento"
-              error={errors['affiliation.department']}
-            />
-          </div>
+                <BusinessAdvisorCompanySection {...company} errors={errors} />
 
-          <input type="hidden" name="is_primary" value="1" />
-          <input type="hidden" name="send_confirmation" value="1" />
+                <PrivacyNote />
+              </div>
 
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onCancel}>
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={processing}>
-              {processing ? 'Guardando...' : 'Adjuntar al proyecto'}
-            </Button>
-          </div>
-        </>
-      )}
+              <input type="hidden" name="is_primary" value="1" />
+              <input type="hidden" name="send_confirmation" value="1" />
+            </div>
+
+            <SheetFooter className={teamDrawerFooterClassName}>
+              {step === 1 ? (
+                <>
+                  <Button type="button" variant="outline" onClick={onCancel}>
+                    Cancelar
+                  </Button>
+                  <Button type="button" onClick={goToCompany}>
+                    Siguiente
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setStep(1)}
+                  >
+                    Atrás
+                  </Button>
+                  <Button type="submit" disabled={processing}>
+                    {processing ? 'Guardando…' : 'Guardar'}
+                  </Button>
+                </>
+              )}
+            </SheetFooter>
+          </>
+        );
+      }}
     </Form>
   );
 };

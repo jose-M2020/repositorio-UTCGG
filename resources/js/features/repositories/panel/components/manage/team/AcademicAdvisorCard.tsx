@@ -29,7 +29,8 @@ import type {
 } from '../../../../shared/types';
 import { ConfirmSubmitDialog } from '../ConfirmSubmitButton';
 import { formatDate, initialsFromName, presentText } from '../format';
-import { AdvisorHistoryDialog } from './advisors/AdvisorHistoryDialog';
+import { createAdvisorHistoryColumns } from '../../../columns/advisorHistory';
+import { HistoryDialog } from './HistoryDialog';
 import {
   ASSIGN_ADVISOR_MODES,
   AssignAdvisorSheet,
@@ -219,7 +220,12 @@ export const AcademicAdvisorCard = ({
         <CardTitle>Asesores académicos</CardTitle>
         <CardDescription>{summary}</CardDescription>
         <CardAction className="flex flex-wrap items-center justify-end gap-1">
-          <AdvisorHistoryDialog history={history} />
+          <HistoryDialog
+            title="Historial de asesores académicos"
+            description="Asignaciones del repositorio, incluidas las liberadas."
+            data={history}
+            columns={createAdvisorHistoryColumns()}
+          />
           {addButton}
         </CardAction>
       </CardHeader>

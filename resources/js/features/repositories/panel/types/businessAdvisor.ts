@@ -38,6 +38,9 @@ export type DraftAdvisor = {
   phone: string;
 };
 
+/** Catalog searches need 3+ characters (BA-R6: the catalog isn't browsable). */
+export const MIN_CATALOG_QUERY = 3;
+
 export type PanelMode = 'idle' | 'search' | 'create' | 'change';
 
 export const EMPTY_DRAFT_ADVISOR: DraftAdvisor = {

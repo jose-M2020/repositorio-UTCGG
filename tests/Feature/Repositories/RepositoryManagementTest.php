@@ -12,6 +12,7 @@ use App\Models\ProjectPeriod;
 use App\Models\ProjectType;
 use App\Models\Repository;
 use App\Models\RepositoryAdvisor;
+use App\Models\RepositoryBusinessAdvisor;
 use App\Models\User;
 use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -200,6 +201,32 @@ class RepositoryManagementTest extends TestCase
         $this->actingAs($admin)
             ->get(route('repositories.account.show', $repo))
             ->assertOk();
+    }
+
+    public function test_manage_page_includes_business_advisor_history_with_released_ones(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $repo = Repository::factory()->private()->create();
+
+        RepositoryBusinessAdvisor::factory()->create([
+            'repository_id' => $repo->id,
+            'assigned_at' => now()->subMonth(),
+            'released_at' => now()->subWeek(),
+        ]);
+        $active = RepositoryBusinessAdvisor::factory()->create([
+            'repository_id' => $repo->id,
+            'assigned_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('repositories.account.show', $repo))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('repository.business_advisor_history', 2)
+                ->where('repository.business_advisor_history.0.id', $active->id)
+                ->where('repository.business_advisor_history.0.released_at', null)
+                ->whereNot('repository.business_advisor_history.1.released_at', null));
     }
 
     public function test_manage_page_includes_account_details_hidden_on_the_public_page(): void

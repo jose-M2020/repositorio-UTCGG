@@ -5,6 +5,8 @@ namespace Tests\Feature\BusinessAdvisors;
 use App\Enums\CatalogReviewStatus;
 use App\Enums\PrivacyRequestStatus;
 use App\Enums\PrivacyRequestType;
+use App\Http\Controllers\RepositoryBusinessAdvisorController;
+use App\Models\Address;
 use App\Models\BusinessAdvisor;
 use App\Models\BusinessAdvisorAffiliation;
 use App\Models\BusinessAdvisorPrivacyRequest;
@@ -16,6 +18,7 @@ use App\Services\BusinessAdvisors\AttachBusinessAdvisor;
 use App\Services\BusinessAdvisors\MergeEntities;
 use App\Services\BusinessAdvisors\NameNormalizer;
 use App\Services\BusinessAdvisors\VerifyEntity;
+use App\Support\Permissions;
 use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -81,6 +84,126 @@ class BusinessAdvisorCatalogTest extends TestCase
         $assignment->refresh();
         $this->assertSame('Gerente de TI', $assignment->snapshot['job_title']);
         $this->assertSame($advisor->id, $assignment->business_advisor_id);
+    }
+
+    public function test_attach_endpoint_saves_new_company_details_and_address(): void
+    {
+        $user = User::factory()->create();
+        $user->givePermissionTo(Permissions::BUSINESS_ADVISORS_ATTACH);
+        $repo = Repository::factory()->create();
+        $repo->users()->attach($user->id);
+
+        $this->actingAs($user)
+            ->post(action([RepositoryBusinessAdvisorController::class, 'store'], $repo), [
+                'advisor' => ['first_name' => 'Ana', 'last_name' => 'Ruiz'],
+                'company' => [
+                    'name' => 'Empresa Nueva',
+                    'sector' => 'Tecnologia',
+                    'phone' => '9611234567',
+                    'email' => 'contacto@empresanueva.com',
+                    'notes' => 'Planta norte',
+                    'address' => [
+                        'street_line' => 'Av. Central 100',
+                        'neighborhood' => 'Centro',
+                        'city' => 'Tuxtla',
+                        'state' => 'Chiapas',
+                        'postal_code' => '29000',
+                    ],
+                ],
+                'affiliation' => ['email' => 'ana@empresanueva.com', 'job_title' => 'Gerente'],
+                'notes' => 'Disponible por las tardes',
+                'send_confirmation' => false,
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $company = Company::query()->firstOrFail();
+        $this->assertSame('Tecnologia', $company->sector);
+        $this->assertSame('Planta norte', $company->notes);
+        $this->assertNotNull($company->address);
+        $this->assertSame('Av. Central 100', $company->address->street_line);
+        $this->assertSame('29000', $company->address->postal_code);
+        $this->assertSame(
+            'Disponible por las tardes',
+            RepositoryBusinessAdvisor::query()->firstOrFail()->notes,
+        );
+    }
+
+    public function test_attach_endpoint_requires_complete_data_for_new_advisor_and_company(): void
+    {
+        $user = User::factory()->create();
+        $user->givePermissionTo(Permissions::BUSINESS_ADVISORS_ATTACH);
+        $repo = Repository::factory()->create();
+        $repo->users()->attach($user->id);
+
+        $this->actingAs($user)
+            ->post(action([RepositoryBusinessAdvisorController::class, 'store'], $repo), [
+                'advisor' => ['first_name' => 'Ana', 'last_name' => 'Ruiz'],
+                'company' => ['name' => 'Empresa Nueva'],
+                'affiliation' => [],
+                'send_confirmation' => false,
+            ])
+            ->assertSessionHasErrors([
+                'affiliation.job_title',
+                'affiliation.email',
+                'company.sector',
+                'company.phone',
+                'company.address.street_line',
+                'company.address.city',
+                'company.address.state',
+                'company.address.postal_code',
+            ]);
+
+        $this->assertDatabaseCount('repository_business_advisors', 0);
+    }
+
+    public function test_attach_endpoint_with_catalog_company_skips_company_fields(): void
+    {
+        $user = User::factory()->create();
+        $user->givePermissionTo(Permissions::BUSINESS_ADVISORS_ATTACH);
+        $repo = Repository::factory()->create();
+        $repo->users()->attach($user->id);
+        $company = Company::factory()->create();
+
+        $this->actingAs($user)
+            ->post(action([RepositoryBusinessAdvisorController::class, 'store'], $repo), [
+                'advisor' => ['first_name' => 'Ana', 'last_name' => 'Ruiz'],
+                'existing_company_id' => $company->id,
+                'affiliation' => ['phone' => '9611234567', 'job_title' => 'Gerente'],
+                'send_confirmation' => false,
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect();
+
+        $this->assertDatabaseCount('repository_business_advisors', 1);
+    }
+
+    public function test_attach_with_matching_company_name_keeps_its_address(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole('teacher');
+        $repo = Repository::factory()->create();
+        $repo->users()->attach($user->id);
+        $address = Address::query()->create(['street_line' => 'Calle Original 1', 'country' => 'MX']);
+        Company::factory()->create([
+            'name' => 'Empresa B',
+            'name_normalized' => NameNormalizer::normalizeCompanyName('Empresa B'),
+            'address_id' => $address->id,
+        ]);
+
+        app(AttachBusinessAdvisor::class)->handle($repo, $user, [
+            'advisor' => ['first_name' => 'Juan', 'last_name' => 'Perez'],
+            'company' => [
+                'name' => 'Empresa B',
+                'address' => ['street_line' => 'Otra Calle 2'],
+            ],
+            'affiliation' => ['email' => 'juan@empresab.com'],
+            'send_confirmation' => false,
+        ]);
+
+        $this->assertDatabaseCount('companies', 1);
+        $this->assertDatabaseCount('addresses', 1);
+        $this->assertSame('Calle Original 1', $address->fresh()->street_line);
     }
 
     public function test_search_excludes_foreign_pending_and_requires_min_chars(): void
