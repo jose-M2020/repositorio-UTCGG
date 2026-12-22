@@ -1,16 +1,17 @@
 import type { Repository } from '../../../../shared/types';
 import { RepositoryFilesPanel } from './RepositoryFilesPanel';
+import type { UploadKind } from './UploadFilesDialog';
 
 type FilesTabProps = {
   repository: Repository;
-  uploadOpen: boolean;
-  onUploadOpenChange: (open: boolean) => void;
+  uploadKind: UploadKind | null;
+  onUploadKindChange: (kind: UploadKind | null) => void;
 };
 
 export const FilesTab = ({
   repository,
-  uploadOpen,
-  onUploadOpenChange,
+  uploadKind,
+  onUploadKindChange,
 }: FilesTabProps) => {
   return (
     <RepositoryFilesPanel
@@ -18,8 +19,9 @@ export const FilesTab = ({
       files={repository.files}
       images={repository.images}
       imageUrls={repository.image_urls}
-      uploadOpen={uploadOpen}
-      onUploadOpenChange={onUploadOpenChange}
+      isPublic={repository.is_public}
+      uploadKind={uploadKind}
+      onUploadKindChange={onUploadKindChange}
     />
   );
 };

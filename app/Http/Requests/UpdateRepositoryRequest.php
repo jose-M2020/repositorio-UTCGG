@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\ProjectPeriodStatus;
+use App\Http\Requests\Concerns\RequiresCoverToPublish;
 use App\Http\Requests\Concerns\ValidatesRepositoryOrganization;
 use App\Models\ProjectPeriod;
 use App\Models\ProjectType;
@@ -14,6 +15,7 @@ use Illuminate\Validation\Validator;
 
 class UpdateRepositoryRequest extends FormRequest
 {
+    use RequiresCoverToPublish;
     use ValidatesRepositoryOrganization;
 
     public function authorize(): bool
@@ -65,6 +67,7 @@ class UpdateRepositoryRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $this->afterOrganizationValidation($validator, enforceRequiredAdvisor: false);
+        $this->ensureCoverBeforePublishing($validator);
 
         $validator->after(function (Validator $validator): void {
             // The period/type rules only apply when one of the two is sent.

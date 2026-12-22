@@ -24,6 +24,8 @@ No cubre metadatos del repositorio ni visibilidad del proyecto: ver [05-reposito
 | FILE-R4 | Descarga de archivo privado: admin o miembro. |
 | FILE-R5 | `document_path` de cartas/aceptación de asesores empresariales se trata como privado (URL firmada temporal cuando se exponga). |
 | FILE-R6 | Imágenes viven en JSON `repositories.images` (paths); eliminar por índice actualiza ese JSON. |
+| FILE-R7 | Una carga exige al menos un documento **o** una imagen; las imágenes de portada se pueden subir solas. Portadas: **mínimo 1 y máximo 5 por repositorio** (cuentan las que ya tiene); PNG, JPG o WebP (sin SVG); hasta 5 MB c/u; entre 800×450 y 6000×6000 px. La primera es la portada. |
+| FILE-R8 | El mínimo de 1 portada se exige al pasar el repositorio de privado a público (no al crearlo). Un repositorio público no puede quitar su última imagen. Mientras falte, el checklist del resumen muestra “Al menos una imagen de portada” como requerido. |
 
 ## Escenarios
 
@@ -35,6 +37,12 @@ No cubre metadatos del repositorio ni visibilidad del proyecto: ver [05-reposito
 | FILE-04 | Miembro | Marca ese documento como `is_public = true` | El archivo pasa a listarse también en el show público | FILE-R2 |
 | FILE-05 | Miembro | Elimina la imagen en el índice 1 de `repositories.images` (había 3 paths) | El JSON `images` queda con 2 paths; no hay tabla hija que borrar | FILE-R6 |
 | FILE-06 | Usuario autenticado no miembro (ni admin) | Intenta subir o borrar un archivo del repo | **403** / denegado | FILE-R1 |
+| FILE-07 | Miembro | Sube solo una imagen de portada, sin documentos | Se agrega el path a `repositories.images`; no se crea fila en `files` | FILE-R7 |
+| FILE-08 | Miembro | Envía la carga sin documentos ni imágenes | Rechazada con error de validación | FILE-R7 |
+| FILE-09 | Miembro | El repo tiene 4 imágenes y sube 2 más | Rechazado: solo puede agregar 1 | FILE-R7 |
+| FILE-10 | Miembro | Sube una imagen de 400×300 px o un SVG | Rechazado con error por imagen | FILE-R7 |
+| FILE-11 | Miembro | Intenta hacer público un repo privado sin imágenes | Rechazado; sigue privado hasta que suba una portada | FILE-R8 |
+| FILE-12 | Miembro | Intenta quitar la única imagen de un repo público | Rechazado; la imagen se conserva | FILE-R8 |
 
 ## Referencias
 

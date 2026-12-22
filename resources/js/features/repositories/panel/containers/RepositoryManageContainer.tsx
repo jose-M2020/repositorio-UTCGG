@@ -24,6 +24,7 @@ import { AttentionBanner } from '../components/manage/overview/AttentionBanner';
 import { RepositoryHeader } from '../components/manage/RepositoryHeader';
 import { MANAGE_TABS, useManageTab } from '../hooks/useManageTab';
 import { FilesTab } from '../components/manage/files/FilesTab';
+import type { UploadKind } from '../components/manage/files/UploadFilesDialog';
 import { OverviewTab } from '../components/manage/overview/OverviewTab';
 import { SettingsTab } from '../components/manage/settings/SettingsTab';
 import { TeamTab } from '../components/manage/team/TeamTab';
@@ -74,13 +75,18 @@ export const RepositoryManageContainer = ({
   const [advisorSheetMode, setAdvisorSheetMode] =
     useState<AssignAdvisorMode | null>(null);
   const [businessSearchRequest, setBusinessSearchRequest] = useState(false);
-  const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadKind, setUploadKind] = useState<UploadKind | null>(null);
   const fileCount = repository.files_count ?? repository.files.length;
 
   const handleAttention = (action: ReadinessAction) => {
-    if (action === READINESS_ACTIONS.UPLOAD_FILE) {
+    if (
+      action === READINESS_ACTIONS.UPLOAD_FILE ||
+      action === READINESS_ACTIONS.UPLOAD_IMAGE
+    ) {
       handleTabChange(MANAGE_TABS.FILES);
-      setUploadOpen(true);
+      setUploadKind(
+        action === READINESS_ACTIONS.UPLOAD_IMAGE ? 'images' : 'files',
+      );
       return;
     }
 
@@ -189,8 +195,8 @@ export const RepositoryManageContainer = ({
         >
           <FilesTab
             repository={repository}
-            uploadOpen={uploadOpen}
-            onUploadOpenChange={setUploadOpen}
+            uploadKind={uploadKind}
+            onUploadKindChange={setUploadKind}
           />
         </div>
         <div

@@ -10,6 +10,7 @@ import {
   ImageIcon,
   Lock,
   MoreHorizontal,
+  Plus,
   Upload,
 } from 'lucide-react';
 import {
@@ -23,6 +24,7 @@ import {
   Badge,
   Button,
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -42,18 +44,27 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
 } from '@/shared/components/ui';
 import type { RepositoryFileItem } from '../../../../shared/types';
 import { ConfirmSubmitDialog } from '../ConfirmSubmitButton';
-import { UploadFilesDialog } from './UploadFilesDialog';
+import {
+  MAX_COVER_IMAGES,
+  UploadFilesDialog,
+  type UploadKind,
+} from './UploadFilesDialog';
 
 type RepositoryFilesPanelProps = {
   slug: string;
   files: RepositoryFileItem[];
   images: string[];
   imageUrls?: string[];
-  uploadOpen?: boolean;
-  onUploadOpenChange?: (open: boolean) => void;
+  isPublic: boolean;
+  /** Which upload dialog is open; controlled from outside when given. */
+  uploadKind?: UploadKind | null;
+  onUploadKindChange?: (kind: UploadKind | null) => void;
 };
 
 const fileIcon = (fileType: string) => {
@@ -77,12 +88,16 @@ export const RepositoryFilesPanel = ({
   files,
   images,
   imageUrls = [],
-  uploadOpen,
-  onUploadOpenChange,
+  isPublic,
+  uploadKind,
+  onUploadKindChange,
 }: RepositoryFilesPanelProps) => {
-  const [internalUploadOpen, setInternalUploadOpen] = useState(false);
-  const isUploadOpen = uploadOpen ?? internalUploadOpen;
-  const handleUploadOpenChange = onUploadOpenChange ?? setInternalUploadOpen;
+  const [internalUploadKind, setInternalUploadKind] = useState<UploadKind | null>(null);
+  const openKind = uploadKind === undefined ? internalUploadKind : uploadKind;
+  const setOpenKind = onUploadKindChange ?? setInternalUploadKind;
+  const remainingImages = Math.max(MAX_COVER_IMAGES - images.length, 0);
+  // A public repository must keep at least one cover (FILE-R8).
+  const coverLocked = isPublic && images.length === 1;
   const [previewId, setPreviewId] = useState<number | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<RepositoryFileItem | null>(null);
   const preview = files.find((file) => file.id === previewId && file.url);
@@ -113,7 +128,7 @@ export const RepositoryFilesPanel = ({
             RAR (hasta 5 por carga, 20 MB c/u).
           </p>
         </div>
-        <Button type="button" onClick={() => handleUploadOpenChange(true)}>
+        <Button type="button" onClick={() => setOpenKind('files')}>
           <Upload aria-hidden="true" />
           Subir archivo
         </Button>
@@ -142,7 +157,7 @@ export const RepositoryFilesPanel = ({
                 <Button
                   type="button"
                   size="sm"
-                  onClick={() => handleUploadOpenChange(true)}
+                  onClick={() => setOpenKind('files')}
                 >
                   <Upload aria-hidden="true" />
                   Subir archivo
@@ -280,13 +295,42 @@ export const RepositoryFilesPanel = ({
           <CardTitle className="flex items-center gap-2">
             Imágenes de portada
             <Badge variant="outline" className="tabular-nums">
-              {images.length}
+              {images.length}/{MAX_COVER_IMAGES}
             </Badge>
           </CardTitle>
           <CardDescription>
             Se muestran en la galería del resumen y en la página pública. PNG,
             JPG, SVG o WebP (5 MB c/u).
           </CardDescription>
+          <CardAction>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <span
+                    className="inline-flex"
+                    tabIndex={remainingImages === 0 ? 0 : -1}
+                  />
+                }
+              >
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={remainingImages === 0}
+                  aria-label="Agregar imágenes de portada"
+                  onClick={() => setOpenKind('images')}
+                >
+                  <Plus aria-hidden="true" />
+                  Agregar
+                </Button>
+              </TooltipTrigger>
+              {remainingImages === 0 ? (
+                <TooltipContent>
+                  Ya tiene las {MAX_COVER_IMAGES} imágenes permitidas. Quita una
+                  para agregar otra.
+                </TooltipContent>
+              ) : null}
+            </Tooltip>
+          </CardAction>
         </CardHeader>
         <CardContent>
           {images.length === 0 ? (
@@ -297,7 +341,8 @@ export const RepositoryFilesPanel = ({
                 </EmptyMedia>
                 <EmptyTitle>Sin imágenes de portada</EmptyTitle>
                 <EmptyDescription>
-                  Se agregan junto con un documento desde «Subir archivo».
+                  Agrega al menos una para poder hacer público el repositorio.
+                  La primera será la portada.
                 </EmptyDescription>
               </EmptyHeader>
             </Empty>
@@ -317,13 +362,19 @@ export const RepositoryFilesPanel = ({
                     <span className="text-xs text-muted-foreground">
                       {index === 0 ? 'Portada' : `Imagen ${index + 1}`}
                     </span>
-                    <ConfirmDeleteButton
-                      form={destroyImage.form([slug, index])}
-                      itemLabel={`imagen ${index + 1}`}
-                      triggerLabel="Quitar"
-                      triggerSize="sm"
-                      triggerVariant="ghost"
-                    />
+                    {coverLocked ? (
+                      <span className="text-xs text-muted-foreground">
+                        Requerida al ser público
+                      </span>
+                    ) : (
+                      <ConfirmDeleteButton
+                        form={destroyImage.form([slug, index])}
+                        itemLabel={`imagen ${index + 1}`}
+                        triggerLabel="Quitar"
+                        triggerSize="sm"
+                        triggerVariant="ghost"
+                      />
+                    )}
                   </div>
                 </li>
               ))}
@@ -358,8 +409,18 @@ export const RepositoryFilesPanel = ({
 
       <UploadFilesDialog
         slug={slug}
-        open={isUploadOpen}
-        onOpenChange={handleUploadOpenChange}
+        kind="files"
+        maxFiles={5}
+        open={openKind === 'files'}
+        onOpenChange={(open) => setOpenKind(open ? 'files' : null)}
+      />
+
+      <UploadFilesDialog
+        slug={slug}
+        kind="images"
+        maxFiles={remainingImages}
+        open={openKind === 'images'}
+        onOpenChange={(open) => setOpenKind(open ? 'images' : null)}
       />
 
       <ConfirmSubmitDialog

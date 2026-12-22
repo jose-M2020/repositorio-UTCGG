@@ -22,6 +22,8 @@ export const READINESS_COPY: Record<ReadinessItem['key'], string> = {
     'Falta el asesor empresarial, recomendado para este tipo de proyecto.',
   [READINESS_KEYS.BA_CONFIRMED]:
     'El asesor empresarial aún no confirma su participación.',
+  [READINESS_KEYS.IMAGES]:
+    'Falta una imagen de portada, requerida para hacerlo público.',
   [READINESS_KEYS.DOCUMENTS]: 'Todavía no hay documentos cargados.',
 };
 
@@ -29,6 +31,7 @@ export const READINESS_ACTION_LABELS: Record<ReadinessAction, string> = {
   [READINESS_ACTIONS.ASSIGN_ADVISOR]: 'Asignar',
   [READINESS_ACTIONS.ATTACH_BUSINESS_ADVISOR]: 'Agregar',
   [READINESS_ACTIONS.UPLOAD_FILE]: 'Subir archivo',
+  [READINESS_ACTIONS.UPLOAD_IMAGE]: 'Agregar imagen',
 };
 
 /**

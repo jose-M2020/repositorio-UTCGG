@@ -48,9 +48,8 @@ class FileController extends Controller implements HasMiddleware
         try {
             if ($request->hasFile('images')) {
                 $paths = $this->storeUploads($request->file('images'), $repository, 'images');
-                $existing = json_decode($repository->images ?? '[]', true) ?: [];
                 $repository->update([
-                    'images' => json_encode([...$existing, ...$paths]),
+                    'images' => json_encode([...$repository->imagePaths(), ...$paths]),
                 ]);
             }
 
@@ -99,10 +98,16 @@ class FileController extends Controller implements HasMiddleware
 
     public function destroyImage(Repository $repository, int $index): RedirectResponse
     {
-        $images = json_decode($repository->images ?? '[]', true) ?: [];
+        $images = $repository->imagePaths();
 
         if (! array_key_exists($index, $images)) {
             abort(404);
+        }
+
+        if ($repository->is_public && count($images) === 1) {
+            return back()->withErrors([
+                'images' => 'Un repositorio público necesita al menos una imagen de portada.',
+            ]);
         }
 
         $path = $images[$index];

@@ -2,12 +2,16 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\RequiresCoverToPublish;
 use App\Support\Permissions;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateRepositoryVisibilityRequest extends FormRequest
 {
+    use RequiresCoverToPublish;
+
     public function authorize(): bool
     {
         return $this->user()?->can(Permissions::REPOSITORIES_EDIT) ?? false;
@@ -21,6 +25,11 @@ class UpdateRepositoryVisibilityRequest extends FormRequest
         return [
             'visibility' => ['required', Rule::in(['public', 'private'])],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $this->ensureCoverBeforePublishing($validator);
     }
 
     /**

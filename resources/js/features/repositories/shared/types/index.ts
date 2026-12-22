@@ -114,6 +114,7 @@ export const READINESS_KEYS = {
   ACADEMIC_ADVISOR: 'academic_advisor',
   BUSINESS_ADVISOR: 'business_advisor',
   BA_CONFIRMED: 'ba_confirmed',
+  IMAGES: 'images',
   DOCUMENTS: 'documents',
 } as const;
 
@@ -121,6 +122,7 @@ export const READINESS_ACTIONS = {
   ASSIGN_ADVISOR: 'assign_advisor',
   ATTACH_BUSINESS_ADVISOR: 'attach_business_advisor',
   UPLOAD_FILE: 'upload_file',
+  UPLOAD_IMAGE: 'upload_image',
 } as const;
 
 export type ReadinessAction =

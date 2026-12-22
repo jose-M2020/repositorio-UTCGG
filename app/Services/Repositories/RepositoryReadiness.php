@@ -18,6 +18,7 @@ class RepositoryReadiness
         $hasPrimary = $repository->activeAdvisor !== null;
         $businessAdvisor = $repository->activeBusinessAdvisor;
         $hasBusinessAdvisor = $businessAdvisor !== null;
+        $hasCover = $repository->imagePaths() !== [];
         $filesCount = (int) ($repository->files_count ?? ($repository->relationLoaded('files') ? $repository->files->count() : 0));
 
         return [
@@ -48,6 +49,13 @@ class RepositoryReadiness
                 'required' => $hasBusinessAdvisor,
                 'done' => $businessAdvisor?->acceptance_status === BusinessAdvisorAcceptanceStatus::Confirmed,
                 'action' => null,
+            ],
+            [
+                'key' => 'images',
+                'label' => 'Al menos una imagen de portada',
+                'required' => true,
+                'done' => $hasCover,
+                'action' => $hasCover ? null : 'upload_image',
             ],
             [
                 'key' => 'documents',

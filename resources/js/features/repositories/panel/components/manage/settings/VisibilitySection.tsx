@@ -27,6 +27,8 @@ type VisibilitySectionProps = {
 export const VisibilitySection = ({ repository }: VisibilitySectionProps) => {
   const [pending, setPending] = useState<Visibility | null>(null);
   const current: Visibility = repository.is_public ? 'public' : 'private';
+  // A private repository needs a cover image to go public (FILE-R8).
+  const needsCover = !repository.is_public && repository.images.length === 0;
 
   const handleChange = (checked: boolean) => {
     const next: Visibility = checked ? 'public' : 'private';
@@ -80,10 +82,17 @@ export const VisibilitySection = ({ repository }: VisibilitySectionProps) => {
                   ? 'Cualquiera puede ver la página del repositorio.'
                   : 'Solo los miembros pueden ver el repositorio.'}
               </p>
+              {needsCover ? (
+                <p className="text-sm text-destructive">
+                  Agrega al menos una imagen de portada en Archivos para hacerlo
+                  público.
+                </p>
+              ) : null}
             </div>
           </div>
           <Switch
             checked={repository.is_public}
+            disabled={needsCover}
             onCheckedChange={handleChange}
             aria-label="Visibilidad pública del repositorio"
           />

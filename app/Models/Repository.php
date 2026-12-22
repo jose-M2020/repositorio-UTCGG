@@ -57,6 +57,9 @@ class Repository extends Model
     /** @use HasFactory<RepositoryFactory> */
     use HasFactory;
 
+    /** Cover images allowed per repository (FILE-R7). */
+    public const MAX_IMAGES = 5;
+
     protected $table = 'repositories';
 
     protected function casts(): array
@@ -64,6 +67,18 @@ class Repository extends Model
         return [
             'is_public' => 'boolean',
         ];
+    }
+
+    /**
+     * Stored cover image paths; the first one is the cover.
+     *
+     * @return list<string>
+     */
+    public function imagePaths(): array
+    {
+        $images = json_decode($this->images ?? '[]', true);
+
+        return is_array($images) ? array_values($images) : [];
     }
 
     public function getRouteKeyName(): string

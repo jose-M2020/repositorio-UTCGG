@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Files;
 
+use App\Http\Controllers\FileController;
+use App\Http\Controllers\RepositoryController;
 use App\Models\File;
 use App\Models\Repository;
 use App\Models\User;
+use App\Support\Permissions;
 use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -56,6 +59,109 @@ class FileManagementTest extends TestCase
         Storage::assertExists($file->file_path);
     }
 
+    public function test_member_can_upload_images_without_documents(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole('teacher');
+
+        $repo = Repository::factory()->create(['images' => null]);
+        $repo->users()->attach($user->id);
+
+        $this->actingAs($user)
+            ->post(route('files.store', $repo), [
+                'images' => [UploadedFile::fake()->image('portada.png', 1200, 675)],
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('repositories.account.show', [
+                'repository' => $repo,
+                'tab' => 'files',
+            ]));
+
+        $images = json_decode($repo->fresh()->images ?? '[]', true);
+        $this->assertCount(1, $images);
+        Storage::assertExists($images[0]);
+        $this->assertDatabaseCount('files', 0);
+    }
+
+    public function test_upload_requires_a_document_or_an_image(): void
+    {
+        $user = User::factory()->create();
+        $user->assignRole('teacher');
+
+        $repo = Repository::factory()->create();
+        $repo->users()->attach($user->id);
+
+        $this->actingAs($user)
+            ->post(route('files.store', $repo), [])
+            ->assertSessionHasErrors(['files', 'images']);
+    }
+
+    public function test_cover_images_are_capped_at_five_per_repository(): void
+    {
+        [$user, $repo] = $this->memberWithRepository(['images' => json_encode(['a.png', 'b.png', 'c.png', 'd.png'])]);
+
+        $this->actingAs($user)
+            ->post(route('files.store', $repo), [
+                'images' => [
+                    UploadedFile::fake()->image('uno.png', 1200, 675),
+                    UploadedFile::fake()->image('dos.png', 1200, 675),
+                ],
+            ])
+            ->assertSessionHasErrors('images');
+
+        $this->assertCount(4, $repo->fresh()->imagePaths());
+    }
+
+    public function test_cover_images_must_meet_format_and_dimensions(): void
+    {
+        [$user, $repo] = $this->memberWithRepository();
+
+        $this->actingAs($user)
+            ->post(route('files.store', $repo), [
+                'images' => [
+                    UploadedFile::fake()->image('chica.png', 400, 300),
+                    UploadedFile::fake()->create('logo.svg', 10, 'image/svg+xml'),
+                ],
+            ])
+            ->assertSessionHasErrors(['images.0', 'images.1']);
+    }
+
+    public function test_private_repository_without_cover_cannot_go_public(): void
+    {
+        [$user, $repo] = $this->memberWithRepository(['is_public' => false]);
+        $user->givePermissionTo(Permissions::REPOSITORIES_EDIT);
+
+        $this->actingAs($user)
+            ->patch(action([RepositoryController::class, 'updateVisibility'], $repo), ['visibility' => 'public'])
+            ->assertSessionHasErrors('visibility');
+
+        $this->assertFalse($repo->fresh()->is_public);
+
+        $repo->update(['images' => json_encode(['portada.png'])]);
+
+        $this->actingAs($user)
+            ->patch(action([RepositoryController::class, 'updateVisibility'], $repo), ['visibility' => 'public'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue($repo->fresh()->is_public);
+    }
+
+    public function test_last_cover_of_public_repository_cannot_be_removed(): void
+    {
+        Storage::put('files/test/portada.png', 'img');
+        [$user, $repo] = $this->memberWithRepository([
+            'is_public' => true,
+            'images' => json_encode(['files/test/portada.png']),
+        ]);
+
+        $this->actingAs($user)
+            ->delete(action([FileController::class, 'destroyImage'], [$repo, 0]))
+            ->assertSessionHasErrors('images');
+
+        $this->assertCount(1, $repo->fresh()->imagePaths());
+        Storage::assertExists('files/test/portada.png');
+    }
+
     public function test_member_can_toggle_file_visibility(): void
     {
         $user = User::factory()->create();
@@ -74,9 +180,9 @@ class FileManagementTest extends TestCase
                 'is_public' => true,
             ])
             ->assertRedirect(route('repositories.account.show', [
-            'repository' => $repo,
-            'tab' => 'files',
-        ]));
+                'repository' => $repo,
+                'tab' => 'files',
+            ]));
 
         $this->assertTrue($file->fresh()?->is_public);
     }
@@ -98,9 +204,9 @@ class FileManagementTest extends TestCase
         $this->actingAs($user)
             ->delete(route('files.destroy', [$repo, $file]))
             ->assertRedirect(route('repositories.account.show', [
-            'repository' => $repo,
-            'tab' => 'files',
-        ]));
+                'repository' => $repo,
+                'tab' => 'files',
+            ]));
 
         $this->assertDatabaseMissing('files', ['id' => $file->id]);
         Storage::assertMissing('files/test/demo.pdf');
@@ -150,5 +256,19 @@ class FileManagementTest extends TestCase
                 ],
             ])
             ->assertForbidden();
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: User, 1: Repository}
+     */
+    private function memberWithRepository(array $attributes = []): array
+    {
+        $user = User::factory()->create();
+        $user->assignRole('teacher');
+        $repo = Repository::factory()->create($attributes);
+        $repo->users()->attach($user->id);
+
+        return [$user, $repo];
     }
 }
