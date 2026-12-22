@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreRepositoryBusinessAdvisorRequest;
 use App\Models\Repository;
 use App\Models\RepositoryBusinessAdvisor;
 use App\Services\BusinessAdvisors\AttachBusinessAdvisor;
@@ -13,38 +14,11 @@ use Illuminate\Http\Request;
 class RepositoryBusinessAdvisorController extends Controller
 {
     public function store(
-        Request $request,
+        StoreRepositoryBusinessAdvisorRequest $request,
         Repository $repository,
         AttachBusinessAdvisor $attachBusinessAdvisor,
     ): RedirectResponse {
-        $this->authorize('attach', [RepositoryBusinessAdvisor::class, $repository]);
-
-        $validated = $request->validate([
-            'existing_affiliation_id' => ['nullable', 'integer', 'exists:business_advisor_affiliations,id'],
-            'existing_advisor_id' => ['nullable', 'integer', 'exists:business_advisors,id'],
-            'existing_company_id' => ['nullable', 'integer', 'exists:companies,id'],
-            'advisor' => ['nullable', 'array'],
-            'advisor.first_name' => ['nullable', 'string', 'max:255'],
-            'advisor.last_name' => ['nullable', 'string', 'max:255'],
-            'advisor.second_last_name' => ['nullable', 'string', 'max:255'],
-            'company' => ['nullable', 'array'],
-            'company.name' => ['nullable', 'string', 'max:255'],
-            'company.rfc' => ['nullable', 'string', 'max:13'],
-            'company.sector' => ['nullable', 'string', 'max:255'],
-            'company.phone' => ['nullable', 'string', 'max:20'],
-            'company.email' => ['nullable', 'email', 'max:255'],
-            'company.notes' => ['nullable', 'string'],
-            'affiliation' => ['nullable', 'array'],
-            'affiliation.job_title' => ['nullable', 'string', 'max:255'],
-            'affiliation.department' => ['nullable', 'string', 'max:255'],
-            'affiliation.email' => ['nullable', 'email', 'max:255'],
-            'affiliation.phone' => ['nullable', 'string', 'max:20'],
-            'notes' => ['nullable', 'string'],
-            'is_primary' => ['nullable', 'boolean'],
-            'send_confirmation' => ['nullable', 'boolean'],
-        ]);
-
-        $attachBusinessAdvisor->handle($repository, $request->user(), $validated);
+        $attachBusinessAdvisor->handle($repository, $request->user(), $request->validated());
 
         return redirect()
             ->route('repositories.account.show', $repository)

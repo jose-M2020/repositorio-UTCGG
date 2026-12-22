@@ -164,14 +164,13 @@ class AttachBusinessAdvisor
                 ->first();
         }
 
-        $address = $this->resolveAddress(
-            is_array($companyData['address'] ?? null) ? $companyData['address'] : null,
-            $existing?->address,
-        );
-
         if ($existing !== null) {
             return $existing;
         }
+
+        $address = $this->resolveAddress(
+            is_array($companyData['address'] ?? null) ? $companyData['address'] : null,
+        );
 
         return Company::query()->create([
             'name' => $name,
@@ -191,7 +190,7 @@ class AttachBusinessAdvisor
     /**
      * @param  array<string, mixed>|null  $addressData
      */
-    private function resolveAddress(?array $addressData, ?Address $existing = null): ?Address
+    private function resolveAddress(?array $addressData): ?Address
     {
         if ($addressData === null) {
             return null;
@@ -212,12 +211,6 @@ class AttachBusinessAdvisor
             'country' => $this->nullableString($addressData['country'] ?? null) ?? 'MX',
             'references' => $this->nullableString($addressData['references'] ?? null),
         ];
-
-        if ($existing !== null) {
-            $existing->fill($payload)->save();
-
-            return $existing;
-        }
 
         return Address::query()->create($payload);
     }

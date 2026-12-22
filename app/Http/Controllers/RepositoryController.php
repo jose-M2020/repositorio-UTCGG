@@ -17,6 +17,7 @@ use App\Models\ProjectPeriod;
 use App\Models\ProjectType;
 use App\Models\Repository;
 use App\Models\RepositoryAdvisor;
+use App\Models\RepositoryBusinessAdvisor;
 use App\Models\RepositoryCareer;
 use App\Models\User;
 use App\Services\Advisors\EligibleAdvisorsQuery;
@@ -493,6 +494,24 @@ class RepositoryController extends Controller implements HasMiddleware
     }
 
     /**
+     * @return array{id: int, full_name: string, job_title: string|null, company_name: string|null, acceptance_status_label: string, assigned_at: string|null, released_at: string|null}
+     */
+    private function serializeBusinessAdvisorHistoryItem(RepositoryBusinessAdvisor $assignment): array
+    {
+        $snapshot = $assignment->displaySnapshot();
+
+        return [
+            'id' => $assignment->id,
+            'full_name' => $assignment->fullName(),
+            'job_title' => $snapshot['job_title'] ?? null,
+            'company_name' => $snapshot['company']['name'] ?? null,
+            'acceptance_status_label' => $assignment->acceptance_status->label(),
+            'assigned_at' => $assignment->assigned_at?->toIso8601String(),
+            'released_at' => $assignment->released_at?->toIso8601String(),
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function serializeRepository(
@@ -516,6 +535,12 @@ class RepositoryController extends Controller implements HasMiddleware
             'activeCoAdvisors.advisor:id,first_name,last_name,second_last_name,email',
             'advisors' => fn ($query) => $query->latest('assigned_at')->with('advisor:id,first_name,last_name,second_last_name,email'),
         ]);
+
+        if ($includeBusinessAdvisor) {
+            $repository->loadMissing([
+                'businessAdvisors' => fn ($query) => $query->latest('assigned_at'),
+            ]);
+        }
 
         $readiness ??= app(RepositoryReadiness::class);
 
@@ -606,6 +631,12 @@ class RepositoryController extends Controller implements HasMiddleware
                 'catalog_status' => $businessAdvisor->businessAdvisor?->status?->value,
                 'catalog_status_label' => $businessAdvisor->businessAdvisor?->status?->label(),
             ] : null,
+            'business_advisor_history' => $includeBusinessAdvisor
+                ? $repository->businessAdvisors
+                    ->map(fn (RepositoryBusinessAdvisor $assignment): array => $this->serializeBusinessAdvisorHistoryItem($assignment))
+                    ->values()
+                    ->all()
+                : [],
             'generation' => $repository->generation,
             'created_by' => $repository->created_by,
             'images' => $imagePaths,
