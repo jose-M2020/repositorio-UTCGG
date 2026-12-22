@@ -7,7 +7,6 @@ import { SettingsFormBody, SettingsSection } from './SettingsSection';
 
 type GeneralSectionProps = {
   repository: Repository;
-  autoFocus?: boolean;
 };
 
 const valuesFrom = (repository: Repository) => ({
@@ -16,22 +15,13 @@ const valuesFrom = (repository: Repository) => ({
   keywords: repository.keywords ?? '',
 });
 
-export const GeneralSection = ({
-  repository,
-  autoFocus = false,
-}: GeneralSectionProps) => {
+export const GeneralSection = ({ repository }: GeneralSectionProps) => {
   const form = useForm({ ...valuesFrom(repository), return_tab: 'settings' });
 
   // Keep defaults in sync after a successful save (props come back updated).
   useEffect(() => {
     form.setDefaults({ ...valuesFrom(repository), return_tab: 'settings' });
   }, [repository.title, repository.description, repository.keywords]);
-
-  useEffect(() => {
-    if (autoFocus) {
-      document.getElementById('settings-title')?.focus({ preventScroll: true });
-    }
-  }, [autoFocus]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

@@ -1,12 +1,5 @@
 import { Link } from '@inertiajs/react';
-import {
-  CalendarRange,
-  ExternalLink,
-  Globe,
-  Layers,
-  Lock,
-  Pencil,
-} from 'lucide-react';
+import { CalendarRange, ExternalLink, Globe, Layers, Lock } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from 'cn';
 import { show } from '@/actions/App/Http/Controllers/RepositoryController';
@@ -23,7 +16,6 @@ import { presentText } from './format';
 type RepositoryHeaderProps = {
   repository: Repository;
   readiness: ReadinessItem[];
-  onEdit: () => void;
 };
 
 type HeaderBadge = {
@@ -105,7 +97,6 @@ const ReadinessPill = ({ items }: { items: ReadinessItem[] }) => {
 export const RepositoryHeader = ({
   repository,
   readiness,
-  onEdit,
 }: RepositoryHeaderProps) => {
   const badges = headerBadges(repository);
   const career = presentText(repository.career_name);
@@ -124,21 +115,15 @@ export const RepositoryHeader = ({
             <p className="text-sm text-muted-foreground">{career}</p>
           ) : null}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={onEdit}>
-            <Pencil aria-hidden="true" />
-            Editar datos
+        {repository.is_public ? (
+          <Button
+            variant="outline"
+            render={<Link href={show.url(repository.slug)} />}
+          >
+            <ExternalLink aria-hidden="true" />
+            Ver página pública
           </Button>
-          {repository.is_public ? (
-            <Button
-              variant="outline"
-              render={<Link href={show.url(repository.slug)} />}
-            >
-              <ExternalLink aria-hidden="true" />
-              Ver página pública
-            </Button>
-          ) : null}
-        </div>
+        ) : null}
       </div>
       <ul className="flex flex-wrap items-center gap-2">
         {badges.map((badge) => {

@@ -26,7 +26,6 @@ import { MANAGE_TABS, useManageTab } from '../hooks/useManageTab';
 import { FilesTab } from '../components/manage/files/FilesTab';
 import { OverviewTab } from '../components/manage/overview/OverviewTab';
 import { SettingsTab } from '../components/manage/settings/SettingsTab';
-import type { SettingsSectionId } from '../components/manage/settings/settingsSections';
 import { TeamTab } from '../components/manage/team/TeamTab';
 import {
   ASSIGN_ADVISOR_MODES,
@@ -76,15 +75,7 @@ export const RepositoryManageContainer = ({
     useState<AssignAdvisorMode | null>(null);
   const [businessSearchRequest, setBusinessSearchRequest] = useState(false);
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [focusSection, setFocusSection] = useState<SettingsSectionId | null>(
-    null,
-  );
   const fileCount = repository.files_count ?? repository.files.length;
-
-  const handleEditData = () => {
-    handleTabChange(MANAGE_TABS.SETTINGS);
-    setFocusSection('general');
-  };
 
   const handleAttention = (action: ReadinessAction) => {
     if (action === READINESS_ACTIONS.UPLOAD_FILE) {
@@ -108,11 +99,7 @@ export const RepositoryManageContainer = ({
     <main className="flex flex-1 flex-col">
       <header className={overflowTabsPageHeader}>
         <div className="page-container space-y-4 pt-8">
-          <RepositoryHeader
-            repository={repository}
-            readiness={readiness}
-            onEdit={handleEditData}
-          />
+          <RepositoryHeader repository={repository} readiness={readiness} />
           <OverflowTabs
             value={tab}
             onValueChange={handleTabChange}
@@ -216,8 +203,6 @@ export const RepositoryManageContainer = ({
             lookups={lookups}
             careerOptions={careerOptions}
             active={tab === MANAGE_TABS.SETTINGS}
-            focusSection={focusSection}
-            onFocusHandled={() => setFocusSection(null)}
           />
         </div>
       </div>
