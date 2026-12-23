@@ -226,7 +226,7 @@ export const OverviewTab = ({
                   </EmptyMedia>
                   <EmptyTitle>Sin imágenes de portada</EmptyTitle>
                   <EmptyDescription>
-                    Súbelas desde la pestaña Archivos (PNG, JPG, SVG o WebP).
+                    Súbelas desde la pestaña Archivos (PNG, JPG o WebP).
                   </EmptyDescription>
                 </EmptyHeader>
               </Empty>

@@ -49,11 +49,11 @@ export const AttentionBanner = ({
     return null;
   }
 
-  const [first] = pending;
   const summary =
     pending.length === 1
-      ? READINESS_COPY[first.key]
-      : `${pending.length} requisitos obligatorios pendientes.`;
+      ? READINESS_COPY[pending[0].key]
+      : `Faltan ${pending.length} requisitos: ${pending.map((item) => item.label).join(' · ')}.`;
+  const nextAction = pending.find((item) => item.action)?.action;
 
   return (
     <div
@@ -66,14 +66,14 @@ export const AttentionBanner = ({
       />
       <p className="min-w-0 flex-1 text-foreground">{summary}</p>
       <div className="flex flex-wrap gap-2">
-        {pending.length === 1 && first.action ? (
+        {nextAction ? (
           <Button
             type="button"
             size="sm"
             variant="outline"
-            onClick={() => onAction(first.action as ReadinessAction)}
+            onClick={() => onAction(nextAction)}
           >
-            {READINESS_ACTION_LABELS[first.action]}
+            {READINESS_ACTION_LABELS[nextAction]}
           </Button>
         ) : null}
         {onShowDetails ? (
