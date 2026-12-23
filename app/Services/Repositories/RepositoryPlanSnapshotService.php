@@ -7,45 +7,28 @@ use App\Models\CurriculumStage;
 use App\Models\ProjectPeriod;
 use App\Models\ProjectPeriodParticipant;
 use App\Models\Repository;
-use App\Models\User;
+use App\Models\StudentProfile;
 use Illuminate\Validation\ValidationException;
 
 class RepositoryPlanSnapshotService
 {
-    public function applyFromEnrollment(Repository $repository, User $registrar): void
+    /** Level of the plan stage the enrollment belongs to; the student's level otherwise (REP-R17). */
+    public function educationLevelId(ProjectPeriodParticipant $participant, StudentProfile $profile): ?int
     {
-        if ($repository->project_period_id === null) {
-            return;
+        $requirement = $participant->curriculumRequirement;
+
+        if ($requirement !== null && $participant->term_number !== null) {
+            $stage = CurriculumStage::query()
+                ->where('curriculum_id', $requirement->curriculum_id)
+                ->get()
+                ->first(fn (CurriculumStage $item): bool => $item->containsTerm((int) $participant->term_number));
+
+            if ($stage !== null) {
+                return $stage->education_level_id;
+            }
         }
 
-        $period = ProjectPeriod::query()
-            ->with('projectType:id,requires_academic_advisor')
-            ->find($repository->project_period_id);
-
-        if ($period === null) {
-            return;
-        }
-
-        $repository->academic_period_id = $period->academic_period_id;
-
-        $participant = ProjectPeriodParticipant::query()
-            ->where('project_period_id', $period->id)
-            ->where('user_id', $registrar->id)
-            ->first();
-
-        if ($participant !== null) {
-            $repository->curriculum_requirement_id = $participant->curriculum_requirement_id;
-            $repository->term_number = $participant->term_number;
-        }
-
-        $this->validatePlanConstraints($repository);
-
-        $educationLevelId = $this->resolveEducationLevelId($repository, $registrar);
-        if ($educationLevelId !== null) {
-            $repository->education_level_id = $educationLevelId;
-        }
-
-        $repository->saveQuietly();
+        return $profile->education_level_id;
     }
 
     public function validatePlanConstraints(Repository $repository): void
@@ -94,24 +77,5 @@ class RepositoryPlanSnapshotService
                 'curriculum_requirement_id' => 'El requisito del plan no corresponde a la carrera del repositorio.',
             ]);
         }
-    }
-
-    private function resolveEducationLevelId(Repository $repository, User $registrar): ?int
-    {
-        if ($repository->curriculum_requirement_id !== null && $repository->term_number !== null) {
-            $requirement = CurriculumRequirement::query()->find($repository->curriculum_requirement_id);
-            if ($requirement !== null) {
-                $stage = CurriculumStage::query()
-                    ->where('curriculum_id', $requirement->curriculum_id)
-                    ->get()
-                    ->first(fn (CurriculumStage $item): bool => $item->containsTerm((int) $repository->term_number));
-
-                if ($stage !== null) {
-                    return $stage->education_level_id;
-                }
-            }
-        }
-
-        return $registrar->studentProfile?->education_level_id;
     }
 }

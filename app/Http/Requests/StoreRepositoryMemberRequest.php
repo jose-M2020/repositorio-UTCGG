@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use App\Models\User;
-use App\Support\UserRoles;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -37,7 +36,7 @@ class StoreRepositoryMemberRequest extends FormRequest
             }
 
             $studentIds = User::query()
-                ->role(UserRoles::STUDENT)
+                ->academicUsers()
                 ->whereIn('id', $userIds)
                 ->pluck('id')
                 ->all();

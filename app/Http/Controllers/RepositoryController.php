@@ -21,10 +21,10 @@ use App\Models\RepositoryBusinessAdvisor;
 use App\Models\RepositoryCareer;
 use App\Models\User;
 use App\Services\Advisors\EligibleAdvisorsQuery;
+use App\Services\Repositories\RepositoryCreateOptions;
+use App\Services\Repositories\RepositoryCreator;
 use App\Services\Repositories\RepositoryManageView;
-use App\Services\Repositories\RepositoryMemberCareerGuard;
 use App\Services\Repositories\RepositoryOrganizationService;
-use App\Services\Repositories\RepositoryPlanSnapshotService;
 use App\Services\Repositories\RepositoryReadiness;
 use App\Support\Media;
 use App\Support\Permissions;
@@ -143,60 +143,29 @@ class RepositoryController extends Controller implements HasMiddleware
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request, RepositoryCreateOptions $createOptions): Response
     {
         return Inertia::render('panel/repositories/create', [
-            'lookups' => $this->lookups(),
+            'options' => $createOptions->forUser($request->user()),
         ]);
     }
 
-    public function store(
-        StoreRepositoryRequest $request,
-        RepositoryPlanSnapshotService $planSnapshotService,
-        RepositoryMemberCareerGuard $memberCareerGuard,
-    ): RedirectResponse {
-        $user = $request->user();
-        $validated = $request->safe()->except([
-            'member_emails',
-            'visibility',
-            'career',
-            'project_type',
-            'academic_degree',
-            'project_period_id',
-            'company',
-            'business_advisor',
-        ]);
-
-        $careerId = $this->careerIdByCode($request->string('career')->toString());
-        $projectTypeId = $this->projectTypeIdByCode($request->string('project_type')->toString());
-        $educationLevelId = $this->educationLevelIdByCode($request->string('academic_degree')->toString());
-
-        $repository = Repository::query()->create([
-            ...$validated,
-            'career_id' => $careerId,
-            'project_type_id' => $projectTypeId,
-            'education_level_id' => $educationLevelId,
-            'project_period_id' => $request->input('project_period_id'),
-            'slug' => $this->uniqueSlug($request->string('title')->toString()),
-            'is_public' => $request->string('visibility')->toString() === 'public',
-            'created_by' => $user->fullName(),
-        ]);
+    public function store(StoreRepositoryRequest $request, RepositoryCreator $creator): RedirectResponse
+    {
+        $title = $request->string('title')->toString();
 
         // Advisors / company are attached later from the manage panel.
-
-        $memberIds = User::query()
-            ->role(UserRoles::STUDENT)
-            ->whereIn('email', $request->input('member_emails', []))
-            ->pluck('id')
-            ->push($user->id)
-            ->unique()
-            ->values()
-            ->all();
-
-        $memberCareerGuard->assertEligibleMembers($repository, $memberIds);
-        $repository->users()->syncWithoutDetaching($memberIds);
-
-        $planSnapshotService->applyFromEnrollment($repository, $user);
+        $repository = $creator->create(
+            $request->user(),
+            [
+                'title' => $title,
+                'slug' => $this->uniqueSlug($title),
+                'description' => $request->string('description')->toString(),
+                'keywords' => $request->string('keywords')->toString(),
+            ],
+            $request->safe(['project_period_id', 'project_type', 'lead_user_id', 'career', 'academic_degree']),
+            array_map('intval', $request->validated('member_ids') ?? []),
+        );
 
         return redirect()
             ->route('repositories.account.show', $repository)
@@ -215,7 +184,7 @@ class RepositoryController extends Controller implements HasMiddleware
         }
 
         $repository->load([
-            'users:id,first_name,last_name,second_last_name,email',
+            'users:id,first_name,last_name,second_last_name,email,user_type',
             'files' => fn ($query) => $query->where('is_public', true),
         ]);
 
@@ -334,6 +303,7 @@ class RepositoryController extends Controller implements HasMiddleware
         return Inertia::render('panel/repositories/edit', [
             'repository' => [
                 ...$this->serializeRepository($repository),
+                'can_edit_academic' => request()->user()->hasRole(UserRoles::ADMIN),
                 'visibility' => $repository->is_public ? 'public' : 'private',
             ],
             'lookups' => $this->lookups(),
@@ -662,6 +632,7 @@ class RepositoryController extends Controller implements HasMiddleware
                     'second_last_name' => $user->second_last_name,
                     'email' => $user->email,
                     'career_name' => $user->studentProfile?->career?->name,
+                    'is_responsible' => ! $user->isAcademicUser(),
                 ])->values()->all()
                 : [],
         ];

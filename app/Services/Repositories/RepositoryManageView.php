@@ -9,6 +9,7 @@ use App\Models\RepositoryAdvisor;
 use App\Models\User;
 use App\Services\Advisors\AdvisorCapacityResolver;
 use App\Support\Permissions;
+use App\Support\UserRoles;
 
 class RepositoryManageView
 {
@@ -26,6 +27,8 @@ class RepositoryManageView
 
         $payload['can_assign_advisors'] = $user?->can(Permissions::ADVISORS_ASSIGN) === true
             && $repository->period?->status === ProjectPeriodStatus::Open;
+        $payload['can_edit_academic'] = $user?->hasRole(UserRoles::ADMIN) === true;
+        $payload['can_remove_responsible'] = $user !== null && RepositoryOriginResolver::canRemoveResponsible($user);
         $payload['max_co_advisors'] = (int) config('projects.max_co_advisors');
 
         if (is_array($payload['active_advisor'] ?? null)) {

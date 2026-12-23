@@ -63,7 +63,9 @@ const tilesFor = (repository: Repository): Tile[] => {
   tiles.push({
     key: 'students',
     label: 'Alumnos',
-    value: String(repository.users.length),
+    value: String(
+      repository.users.filter((user) => !user.is_responsible).length,
+    ),
     hint:
       extraCareers === 1
         ? '1 carrera adicional'

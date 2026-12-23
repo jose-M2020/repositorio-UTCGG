@@ -1,18 +1,18 @@
 import { Head } from '@inertiajs/react';
 import {
   RepositoryCreateContainer,
-  type RepositoryLookups,
+  type RepositoryCreateOptions,
 } from '@/features/repositories';
 
 type PageProps = {
-  lookups: RepositoryLookups;
+  options: RepositoryCreateOptions;
 };
 
-const RepositoriesCreatePage = ({ lookups }: PageProps) => {
+const RepositoriesCreatePage = ({ options }: PageProps) => {
   return (
     <>
       <Head title="Nuevo repositorio" />
-      <RepositoryCreateContainer lookups={lookups} />
+      <RepositoryCreateContainer options={options} />
     </>
   );
 };

@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int|null $education_level_id
  * @property int|null $project_period_id
  * @property int|null $company_id
- * @property string $generation
+ * @property string|null $generation
  * @property string|null $images
  * @property string $created_by
  * @property int|null $academic_period_id

@@ -21,7 +21,7 @@ type MembersCardProps = {
 
 export const MembersCard = ({ repository }: MembersCardProps) => {
   const [adding, setAdding] = useState(false);
-  const members = repository.users;
+  const members = repository.users.filter((user) => !user.is_responsible);
   const columns = createMembersColumns(repository.slug);
 
   return (

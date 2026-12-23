@@ -11,14 +11,24 @@ use App\Models\ProjectType;
 use App\Models\Repository;
 use App\Services\Repositories\RepositoryMemberCareerGuard;
 use App\Support\Permissions;
+use App\Support\UserRoles;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\RequiredIf;
 use Illuminate\Validation\Validator;
 
 class UpdateRepositoryRequest extends FormRequest
 {
     use RequiresCoverToPublish;
     use ValidatesRepositoryOrganization;
+
+    private const ACADEMIC_FIELDS = [
+        'project_type',
+        'academic_degree',
+        'career',
+        'generation',
+        'project_period_id',
+    ];
 
     public function authorize(): bool
     {
@@ -45,7 +55,8 @@ class UpdateRepositoryRequest extends FormRequest
             ],
             'academic_degree' => [
                 'sometimes',
-                'required',
+                'nullable',
+                $this->requiredWithPeriod(),
                 'string',
                 'max:80',
                 Rule::exists('education_levels', 'code')->where(fn ($query) => $query->where('is_active', true)),
@@ -60,14 +71,45 @@ class UpdateRepositoryRequest extends FormRequest
                 Rule::exists('careers', 'code')->where(fn ($query) => $query->where('is_active', true)),
             ],
             'project_period_id' => ['sometimes', 'nullable', 'integer', 'exists:project_periods,id'],
-            'generation' => ['sometimes', 'required', 'string', 'max:255'],
+            'generation' => ['sometimes', 'nullable', $this->requiredWithPeriod(), 'string', 'max:255'],
             // Advisors/company are managed via dedicated attach endpoints.
             ...$this->organizationRules(requireBusinessAdvisor: false),
         ];
     }
 
+    /** Only projects tied to a period always have a level and a generation (REP-R25). */
+    private function requiredWithPeriod(): RequiredIf
+    {
+        return Rule::requiredIf(function (): bool {
+            /** @var Repository $repository */
+            $repository = $this->route('repository');
+            $type = $this->has('project_type')
+                ? ProjectType::query()->where('code', $this->string('project_type')->toString())->first()
+                : $repository->projectType;
+
+            return (bool) $type?->requires_academic_advisor;
+        });
+    }
+
+    /** REP-R29: the academic data is copied at creation; only an admin corrects it. */
+    private function ensureAdminEditsAcademicData(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            if ($this->user()?->hasRole(UserRoles::ADMIN)) {
+                return;
+            }
+
+            foreach (self::ACADEMIC_FIELDS as $field) {
+                if ($this->has($field)) {
+                    $validator->errors()->add($field, 'Solo el administrador puede cambiar la ficha académica.');
+                }
+            }
+        });
+    }
+
     public function withValidator(Validator $validator): void
     {
+        $this->ensureAdminEditsAcademicData($validator);
         $this->afterOrganizationValidation($validator, enforceRequiredAdvisor: false);
         $this->ensureCoverBeforePublishing($validator);
         $this->ensureMainCareerKeepsTeam($validator);

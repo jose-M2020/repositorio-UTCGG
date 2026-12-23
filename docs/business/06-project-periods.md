@@ -37,12 +37,14 @@ Flujo institucional de punta a punta: [flows/academic-advisor-assignment.md](../
 | PER-R9 | Alta de periodo exige `academic_period_id`; como mucho un periodo por pareja (`academic_period_id`, `project_type_id`). |
 | PER-R10 | `display_name` = `{project_type.name} · {academic_period.name}`; si falta `name` almacenado, se usa ese texto. |
 | PER-R11 | `effective_starts_at` / `effective_ends_at` = `starts_at`/`ends_at` del periodo o, si son null, del periodo escolar enlazado. |
-| PER-R12 | Con `enrollment_opens_at` y `enrollment_closes_at`, el comando `project-periods:sync-status` (diario 00:05) puede pasar `draft`→`open` y `open`→`closed`; no revierte cierres manuales ni periodos sin ventana. |
+| PER-R12 | El comando `project-periods:sync-status` (diario 00:05) pasa `draft`→`open` desde `enrollment_opens_at` y `open`→`closed` el día siguiente a `effective_ends_at`. El fin de la inscripción no cierra el periodo. No abre periodos sin `enrollment_opens_at` ni revierte cierres manuales. |
 | PER-R13 | Inscribir exige `student_profiles.academic_status = active`. |
 | PER-R14 | Si el plan del alumno define el mismo `project_type` en `current_term`, la inscripción guarda `curriculum_requirement_id` y `term_number`. |
 | PER-R15 | Si existe requisito del tipo pero en otro cuatrimestre, o falta requisito con `requires_term`, hace falta `override_reason` (máx. 500). |
 | PER-R16 | Si el tipo no tiene requisito en el plan y `requires_term = false`, la inscripción es libre (sin requisito ni override). |
 | PER-R17 | El preview de inscripción masiva solo lista alumnos `academic_status = active` que aún no están `enrolled` en ese periodo; con `plan_aligned=true` exige requisito del `project_type` del periodo en su `current_term`. |
+| PER-R18 | El periodo escolar (`academic_period_id`) no puede cambiar si ya hay repositorios en el periodo de proyecto. |
+| PER-R19 | Después de `enrollment_closes_at` no se inscriben más alumnos (ese día todavía se puede). Los ya inscritos no cambian; mover la fecha vuelve a permitirlo y sin fecha no hay límite. |
 
 ## Ciclo de vida
 
@@ -90,6 +92,9 @@ stateDiagram-v2
 | PER-12 | Director | Preview con alumno ya `enrolled` en el mismo periodo | Ese alumno no aparece en `data` del preview | PER-R17 |
 | PER-13 | Director | Preview con `plan_aligned=true`; un alumno alineado (requisito en `current_term`) y otro con requisito en otro cua. | Solo el alineado aparece; `plan_aligned=true` en la fila | PER-R17 |
 | PER-14 | Director | Store con varios `user_ids` alineados al plan | Se crean tantas filas `enrolled` como IDs enviados | PER-R14 |
+| PER-15 | Sistema | Periodo `open` con inscripción terminada, pero sin llegar a su fecha de fin | Sigue `open`; se cierra al día siguiente de su fin | PER-R12 |
+| PER-16 | Director | Cambia el periodo escolar de un periodo con repositorios | Rechazado; los demás campos sí se pueden editar | PER-R18 |
+| PER-17 | Director | Inscribe a un alumno al día siguiente de `enrollment_closes_at` | Rechazado, con la fecha en el mensaje; al mover la fecha se acepta | PER-R19 |
 
 ## Referencias
 

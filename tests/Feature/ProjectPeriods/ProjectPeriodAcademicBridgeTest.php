@@ -6,6 +6,7 @@ use App\Enums\ProjectPeriodStatus;
 use App\Models\AcademicPeriod;
 use App\Models\ProjectPeriod;
 use App\Models\ProjectType;
+use App\Models\Repository;
 use App\Models\User;
 use App\Services\Academic\ProjectPeriodBackfillService;
 use App\Services\Academic\ProjectPeriodStatusSyncService;
@@ -100,19 +101,47 @@ class ProjectPeriodAcademicBridgeTest extends TestCase
         );
     }
 
-    public function test_sync_status_closes_open_period_after_enrollment_window(): void
+    public function test_sync_status_closes_open_period_when_it_ends(): void
     {
         $period = ProjectPeriod::factory()->open()->create([
+            'starts_at' => '2026-03-01',
+            'ends_at' => '2026-06-30',
             'enrollment_opens_at' => '2026-03-01',
             'enrollment_closes_at' => '2026-03-15',
         ]);
+        $service = app(ProjectPeriodStatusSyncService::class);
 
-        app(ProjectPeriodStatusSyncService::class)->sync(Carbon::parse('2026-03-16'));
+        $service->sync(Carbon::parse('2026-06-30'));
+        $this->assertSame(ProjectPeriodStatus::Open, $period->fresh()->status);
 
-        $this->assertSame(
-            ProjectPeriodStatus::Closed,
-            $period->fresh()->status,
-        );
+        $service->sync(Carbon::parse('2026-07-01'));
+        $this->assertSame(ProjectPeriodStatus::Closed, $period->fresh()->status);
+    }
+
+    public function test_academic_period_is_locked_once_there_are_repositories(): void
+    {
+        $director = User::factory()->create();
+        $director->assignRole('director');
+        $period = ProjectPeriod::factory()->open()->create([
+            'project_type_id' => ProjectType::query()->where('code', 'integrative')->value('id'),
+            'academic_period_id' => AcademicPeriod::factory()->forSlot(2026, 3, 39),
+        ]);
+        Repository::factory()->create([
+            'project_type_id' => $period->project_type_id,
+            'project_period_id' => $period->id,
+        ]);
+        $other = AcademicPeriod::factory()->forSlot(2027, 1, 40)->create();
+
+        $this->actingAs($director)
+            ->put(route('project_periods.update', $period), ['academic_period_id' => $other->id])
+            ->assertSessionHasErrors('academic_period_id');
+
+        $this->actingAs($director)
+            ->put(route('project_periods.update', $period), [
+                'academic_period_id' => $period->academic_period_id,
+                'name' => 'Nuevo nombre',
+            ])
+            ->assertSessionHasNoErrors();
     }
 
     public function test_sync_status_ignores_periods_without_enrollment_dates(): void

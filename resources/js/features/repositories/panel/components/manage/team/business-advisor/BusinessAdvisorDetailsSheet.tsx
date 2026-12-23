@@ -7,10 +7,13 @@ import {
 } from '@/shared/components/ui';
 import type { Repository } from '../../../../../shared/types';
 import { presentText } from '../../format';
-import { teamDrawerBodyClassName, teamDrawerClassName } from '../drawer';
+import {
+  teamDrawerBodyClassName,
+  teamDrawerClassName,
+} from '../../../../constants/teamDrawer';
 import { companyFacts, FactList } from '../FactList';
 import { FormSection } from './FormSection';
-import { statusSentences } from './status';
+import { statusSentences } from '../../../../utils/businessAdvisorStatus';
 
 const NOT_SET = 'Sin registrar';
 

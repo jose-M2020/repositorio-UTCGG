@@ -1,5 +1,9 @@
-import type { RepositoryBusinessAdvisor } from '../../../../../shared/types';
-import { daysUntil, formatDate, presentText } from '../../format';
+import type { RepositoryBusinessAdvisor } from '../../shared/types';
+import {
+  daysUntil,
+  formatDate,
+  presentText,
+} from '../components/manage/format';
 
 type AcceptanceBadge = {
   label: string;

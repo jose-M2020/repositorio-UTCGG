@@ -35,6 +35,7 @@ export const RepositoryEditContainer = ({
               errors={errors}
               defaults={repository}
               lookups={lookups}
+              canEditAcademic={repository.can_edit_academic}
             />
             <div className="flex justify-end gap-2">
               <Link href={showByUser.url(repository.slug)}>

@@ -24,10 +24,12 @@ export const RepositoryPublicDetails = ({
           <dt className="text-sm text-muted-foreground">Tipo</dt>
           <dd className="font-medium">{repository.project_type}</dd>
         </div>
-        <div>
-          <dt className="text-sm text-muted-foreground">Nivel</dt>
-          <dd className="font-medium">{repository.academic_degree}</dd>
-        </div>
+        {repository.academic_degree_name ? (
+          <div>
+            <dt className="text-sm text-muted-foreground">Nivel</dt>
+            <dd className="font-medium">{repository.academic_degree}</dd>
+          </div>
+        ) : null}
         <div>
           <dt className="text-sm text-muted-foreground">Empresa</dt>
           <dd className="font-medium">{repository.company?.name ?? '—'}</dd>
@@ -38,10 +40,12 @@ export const RepositoryPublicDetails = ({
             {repository.business_advisor?.full_name ?? '—'}
           </dd>
         </div>
-        <div>
-          <dt className="text-sm text-muted-foreground">Generación</dt>
-          <dd className="font-medium">{repository.generation}</dd>
-        </div>
+        {repository.generation ? (
+          <div>
+            <dt className="text-sm text-muted-foreground">Generación</dt>
+            <dd className="font-medium">{repository.generation}</dd>
+          </div>
+        ) : null}
         <div>
           <dt className="text-sm text-muted-foreground">Visibilidad</dt>
           <dd className="font-medium">

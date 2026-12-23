@@ -10,16 +10,17 @@ import {
   search as searchCompanies,
 } from '@/routes/companies';
 import { postJson } from '@/shared/lib/csrf';
+import type { DraftAdvisor, PanelMode } from '../types/businessAdvisor';
 import {
   EMPTY_DRAFT_ADVISOR,
   MIN_CATALOG_QUERY,
-  type CatalogAdvisorHit,
-  type CatalogCompanyHit,
-  type CompanyDuplicateHit,
-  type DraftAdvisor,
-  type PanelMode,
-  type PersonDuplicateHit,
-} from '../types/businessAdvisor';
+} from '../constants/businessAdvisor';
+import type {
+  CatalogAdvisorHit,
+  CatalogCompanyHit,
+  CompanyDuplicateHit,
+  PersonDuplicateHit,
+} from '../types/api';
 
 const fetchJson = async <T>(url: string): Promise<T> => {
   const response = await fetch(url, {

@@ -7,6 +7,7 @@ use App\Enums\ParticipantStatus;
 use App\Enums\ProjectPeriodStatus;
 use App\Models\Curriculum;
 use App\Models\CurriculumRequirement;
+use App\Models\EducationLevel;
 use App\Models\ProjectPeriod;
 use App\Models\ProjectPeriodParticipant;
 use App\Models\ProjectType;
@@ -16,7 +17,7 @@ use App\Models\StudentProfile;
 use App\Models\User;
 use App\Services\Academic\CurriculumService;
 use App\Services\Advisors\PeriodEnrollmentService;
-use App\Services\Repositories\RepositoryPlanSnapshotService;
+use App\Services\Repositories\RepositoryOriginResolver;
 use Database\Seeders\Foundation\PermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -86,6 +87,25 @@ class PlanEnrollmentAndRepositoryPlanTest extends TestCase
         $this->assertNull($participant->override_reason);
     }
 
+    public function test_enrollment_is_blocked_after_the_closing_date(): void
+    {
+        [$period, $student] = $this->periodWithRequirement(currentTerm: 6, termRequirement: 6);
+        $service = app(PeriodEnrollmentService::class);
+
+        $period->update(['enrollment_closes_at' => today()->subDay()]);
+
+        try {
+            $service->enrollMany($period, [$student->id]);
+            $this->fail('Enrollment should be blocked after the closing date.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('participants', $exception->errors());
+        }
+
+        $period->update(['enrollment_closes_at' => today()]);
+
+        $this->assertCount(1, $service->enrollMany($period, [$student->id]));
+    }
+
     public function test_non_active_student_is_rejected(): void
     {
         [$period, $student] = $this->periodWithRequirement(currentTerm: 6, termRequirement: 6);
@@ -106,9 +126,22 @@ class PlanEnrollmentAndRepositoryPlanTest extends TestCase
             'career_id' => $student->studentProfile?->career_id,
         ]);
 
-        app(RepositoryPlanSnapshotService::class)->applyFromEnrollment($repository, $student);
-
         $this->assertSame((int) $period->academic_period_id, (int) $repository->fresh()->academic_period_id);
+    }
+
+    public function test_repository_origin_copies_plan_data_from_the_enrollment(): void
+    {
+        [$period, $student, $requirement] = $this->periodWithRequirement(currentTerm: 6, termRequirement: 6);
+        app(PeriodEnrollmentService::class)->enrollMany($period, [$student->id]);
+
+        $origin = app(RepositoryOriginResolver::class)->fromEnrollment($period, $student);
+
+        $this->assertSame($requirement->id, $origin->curriculumRequirementId);
+        $this->assertSame(6, $origin->termNumber);
+        $this->assertSame(
+            (int) EducationLevel::query()->where('code', 'TSU')->value('id'),
+            $origin->educationLevelId,
+        );
     }
 
     public function test_repository_careers_cannot_duplicate_primary(): void

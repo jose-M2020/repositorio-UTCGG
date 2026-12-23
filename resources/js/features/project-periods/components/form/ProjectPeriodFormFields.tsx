@@ -26,6 +26,9 @@ export const ProjectPeriodFormFields = ({
   isEdit = false,
   defaultAdvisorCapacity,
 }: ProjectPeriodFormFieldsProps) => {
+  const academicPeriodLocked =
+    isEdit && (defaults?.repositories_count ?? 0) > 0;
+
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {!isEdit ? (
@@ -49,6 +52,12 @@ export const ProjectPeriodFormFields = ({
         name="academic_period_id"
         label="Periodo escolar"
         required
+        disabled={academicPeriodLocked}
+        hint={
+          academicPeriodLocked
+            ? 'No se puede cambiar porque ya hay repositorios en este periodo.'
+            : undefined
+        }
         defaultValue={defaults?.academic_period_id?.toString() ?? ''}
         error={errors.academic_period_id}
         placeholder="Selecciona"
@@ -58,6 +67,15 @@ export const ProjectPeriodFormFields = ({
           label: `${period.code} — ${period.name}`,
         }))}
       />
+
+      {academicPeriodLocked ? (
+        // A disabled select isn't sent, and the period is still required.
+        <input
+          type="hidden"
+          name="academic_period_id"
+          value={defaults?.academic_period_id}
+        />
+      ) : null}
 
       <InputField
         id="name"
@@ -103,16 +121,16 @@ export const ProjectPeriodFormFields = ({
         label="Apertura automática"
         defaultValue={defaults?.enrollment_opens_at ?? ''}
         error={errors.enrollment_opens_at}
-        info="Programa cuándo el periodo puede pasar solo de borrador a abierto. Solo funciona si defines también el cierre; si omites ambas fechas, abre el periodo de forma manual."
+        info="Día en que el periodo pasa solo de borrador a abierto. Si la omites, abre el periodo de forma manual."
         placeholder="Selecciona apertura"
       />
       <DatePickerField
         id="enrollment_closes_at"
         name="enrollment_closes_at"
-        label="Cierre automático"
+        label="Cierre de inscripción"
         defaultValue={defaults?.enrollment_closes_at ?? ''}
         error={errors.enrollment_closes_at}
-        info="Programa cuándo el periodo puede pasar solo de abierto a cerrado. Solo funciona si defines también la apertura; si omites ambas fechas, cierra el periodo de forma manual."
+        info="Último día para inscribir alumnos. Si la omites, no hay límite. No cierra el periodo: se cierra solo cuando termina."
         placeholder="Selecciona cierre"
       />
     </div>

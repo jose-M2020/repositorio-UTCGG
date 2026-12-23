@@ -286,8 +286,6 @@ class UserController extends Controller implements HasMiddleware
 
         $roleFilter = $request->string('role')->toString();
         $roles = match (true) {
-            // Repository team search: only students can be members (REP-R13).
-            $repository !== null => [UserRoles::STUDENT],
             $roleFilter === UserRoles::STUDENT => [UserRoles::STUDENT],
             $roleFilter === UserRoles::TEACHER => [UserRoles::TEACHER],
             default => [UserRoles::STUDENT, UserRoles::TEACHER],
@@ -306,12 +304,15 @@ class UserController extends Controller implements HasMiddleware
             )
             ->when($repository !== null, function ($query) use ($repository): void {
                 // Students of the main or additional careers that are not members yet (REP-R20).
-                $query->whereHas(
+                $query->academicUsers()->whereHas(
                     'studentProfile',
                     fn ($profile) => $profile->whereIn('career_id', $repository->memberCareerIds()),
                 )->whereDoesntHave(
                     'repositories',
                     fn ($repositories) => $repositories->whereKey($repository->id),
+                )->when(
+                    $repository->project_period_id !== null,
+                    fn ($candidates) => $candidates->availableForPeriod((int) $repository->project_period_id),
                 );
             })
             ->when($search !== '', function ($query) use ($search): void {
@@ -322,7 +323,7 @@ class UserController extends Controller implements HasMiddleware
                         ->orWhere('email', 'like', "%{$search}%");
                 });
             })
-            ->role($roles)
+            ->when($repository === null, fn ($query) => $query->role($roles))
             ->with('roles:id,name')
             ->paginate(
                 min(max($request->integer('per_page', 10), 1), 50),

@@ -9,6 +9,7 @@ export {
   RepositoryCreateContainer,
   RepositoryEditContainer,
   RepositoryManageContainer,
+  type RepositoryCreateOptions,
 } from './panel';
 export type {
   EligibleAdvisorOption,

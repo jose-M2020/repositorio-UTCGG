@@ -8,14 +8,19 @@ import {
   SheetFooter,
 } from '@/shared/components/ui';
 import type {
+  DraftAdvisor,
+  PanelMode,
+} from '../../../../types/businessAdvisor';
+import type {
   CatalogAdvisorHit,
   CatalogCompanyHit,
   CompanyDuplicateHit,
-  DraftAdvisor,
-  PanelMode,
   PersonDuplicateHit,
-} from '../../../../types/businessAdvisor';
-import { teamDrawerBodyClassName, teamDrawerFooterClassName } from '../drawer';
+} from '../../../../types/api';
+import {
+  teamDrawerBodyClassName,
+  teamDrawerFooterClassName,
+} from '../../../../constants/teamDrawer';
 import { AdvisorStepFields } from './AdvisorStepFields';
 import { BusinessAdvisorCompanySection } from './BusinessAdvisorCompanySection';
 import { PrivacyNote } from './PrivacyNote';

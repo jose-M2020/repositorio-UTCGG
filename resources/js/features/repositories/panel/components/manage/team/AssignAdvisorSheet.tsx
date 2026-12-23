@@ -25,7 +25,7 @@ import {
   teamDrawerBodyClassName,
   teamDrawerClassName,
   teamDrawerFooterClassName,
-} from './drawer';
+} from '../../../constants/teamDrawer';
 
 export const ASSIGN_ADVISOR_MODES = {
   ASSIGN: 'assign',

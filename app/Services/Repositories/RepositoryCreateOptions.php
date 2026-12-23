@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Services\Repositories;
+
+use App\Enums\ParticipantStatus;
+use App\Enums\ProjectPeriodStatus;
+use App\Models\Career;
+use App\Models\EducationLevel;
+use App\Models\ProjectPeriod;
+use App\Models\ProjectPeriodParticipant;
+use App\Models\ProjectType;
+use App\Models\User;
+use Illuminate\Validation\ValidationException;
+
+/** What the create page offers: ready-made projects to academic users, fields to staff. */
+class RepositoryCreateOptions
+{
+    public const MODE_ACADEMIC = 'academic';
+    public const MODE_STAFF = 'staff';
+
+    public function __construct(
+        private readonly RepositoryOriginResolver $originResolver,
+    ) {}
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function forUser(User $user): array
+    {
+        return $user->isAcademicUser()
+            ? ['mode' => self::MODE_ACADEMIC, ...$this->academicOptions($user)]
+            : ['mode' => self::MODE_STAFF, ...$this->staffOptions($user)];
+    }
+
+    /**
+     * @return array{projects: list<array<string, mixed>>, notices: list<string>}
+     */
+    private function academicOptions(User $user): array
+    {
+        $projects = [];
+        $notices = [];
+
+        $participations = ProjectPeriodParticipant::query()
+            ->where('user_id', $user->id)
+            ->where('status', ParticipantStatus::Enrolled->value)
+            ->whereHas('period', fn ($query) => $query->where('status', ProjectPeriodStatus::Open->value))
+            ->with(['period.projectType', 'period.academicPeriod'])
+            ->get();
+
+        if ($participations->isEmpty()) {
+            $notices[] = 'No tienes una inscripción vigente a un periodo de proyecto. Si debes cursar uno, pide a tu dirección de carrera que te inscriba.';
+        }
+
+        foreach ($participations as $participation) {
+            $period = $participation->period;
+
+            if ($user->repositories()->where('project_period_id', $period->id)->exists()) {
+                $notices[] = sprintf('Ya tienes un proyecto en %s.', $period->display_name);
+
+                continue;
+            }
+
+            try {
+                $origin = $this->originResolver->fromEnrollment($period, $user);
+            } catch (ValidationException $exception) {
+                $notices[] = $exception->validator->errors()->first();
+
+                continue;
+            }
+
+            $projects[] = $this->presentProject($origin, $period->projectType, $period);
+        }
+
+        foreach ($this->typesWithoutPeriod() as $type) {
+            try {
+                $projects[] = $this->presentProject($this->originResolver->fromProfile($type, $user), $type);
+            } catch (ValidationException $exception) {
+                $notices[] = $exception->validator->errors()->first();
+            }
+        }
+
+        return [
+            'projects' => $projects,
+            'notices' => array_values(array_unique($notices)),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function presentProject(RepositoryOrigin $origin, ProjectType $type, ?ProjectPeriod $period = null): array
+    {
+        $career = Career::query()->find($origin->careerId, ['id', 'code', 'name']);
+
+        return [
+            'key' => $period !== null ? "period-{$period->id}" : "type-{$type->code}",
+            'project_type' => $type->code,
+            'project_type_name' => $type->name,
+            'project_period_id' => $period?->id,
+            'period_name' => $period?->academicPeriod?->name,
+            'career' => $career?->code,
+            'career_name' => $career?->name,
+            'education_level_name' => EducationLevel::query()->whereKey($origin->educationLevelId)->value('name'),
+            'generation' => $origin->generation,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function staffOptions(User $actor): array
+    {
+        $scope = $this->originResolver->careerScope($actor);
+
+        return [
+            'project_types' => ProjectType::query()
+                ->active()
+                ->ordered()
+                ->get()
+                ->map(fn (ProjectType $type): array => [
+                    'code' => $type->code,
+                    'name' => $type->name,
+                    'requires_period' => $type->requires_academic_advisor,
+                ])
+                ->values()
+                ->all(),
+            'periods' => ProjectPeriod::query()
+                ->open()
+                ->with(['projectType:id,code,name', 'academicPeriod:id,name'])
+                ->orderBy('id')
+                ->get()
+                ->map(fn (ProjectPeriod $period): array => [
+                    'id' => $period->id,
+                    'name' => $period->display_name,
+                    'project_type' => $period->projectType?->code,
+                ])
+                ->values()
+                ->all(),
+            'careers' => Career::query()
+                ->active()
+                ->ordered()
+                ->when($scope !== null, fn ($query) => $query->whereKey($scope))
+                ->pluck('name', 'code')
+                ->all(),
+            'education_levels' => EducationLevel::optionsByCode(),
+        ];
+    }
+
+    /**
+     * @return iterable<ProjectType>
+     */
+    private function typesWithoutPeriod(): iterable
+    {
+        return ProjectType::query()
+            ->active()
+            ->ordered()
+            ->where('requires_academic_advisor', false)
+            ->get();
+    }
+}

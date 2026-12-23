@@ -38,6 +38,15 @@ class PeriodEnrollmentService
             ]);
         }
 
+        if ($period->enrollment_closes_at !== null && today()->greaterThan($period->enrollment_closes_at)) {
+            throw ValidationException::withMessages([
+                'participants' => sprintf(
+                    'La inscripción a este periodo cerró el %s. Para agregar más alumnos, cambia la fecha de cierre.',
+                    $period->enrollment_closes_at->format('d/m/Y'),
+                ),
+            ]);
+        }
+
         $period->loadMissing('projectType:id,requires_term');
 
         $users = User::query()

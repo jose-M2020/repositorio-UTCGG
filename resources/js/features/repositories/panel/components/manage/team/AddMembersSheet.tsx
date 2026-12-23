@@ -16,7 +16,7 @@ import {
   teamDrawerBodyClassName,
   teamDrawerClassName,
   teamDrawerFooterClassName,
-} from './drawer';
+} from '../../../constants/teamDrawer';
 import { MAX_MEMBERS_PER_BATCH, StudentPicker } from './members/StudentPicker';
 
 type AddMembersSheetProps = {

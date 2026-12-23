@@ -6,11 +6,11 @@ import {
   AlertTitle,
   Button,
 } from '@/shared/components/ui';
-import {
-  MIN_CATALOG_QUERY,
-  type CatalogCompanyHit,
-  type CompanyDuplicateHit,
-} from '../../../../types/businessAdvisor';
+import { MIN_CATALOG_QUERY } from '../../../../constants/businessAdvisor';
+import type {
+  CatalogCompanyHit,
+  CompanyDuplicateHit,
+} from '../../../../types/api';
 import { FormSection } from './FormSection';
 import { NewCompanyFields } from './NewCompanyFields';
 

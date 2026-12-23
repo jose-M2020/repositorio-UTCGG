@@ -468,7 +468,7 @@ Temporada operativa por tipo de proyecto dentro de un periodo escolar (`draft` �
 | `academic_period_id`                           | FK → academic_periods      | restrictOnDelete; NOT NULL tras backfill | Enlace al calendario escolar                                                                 |
 | `name`                                         | string nullable            |                                          | Alias opcional; la UI usa `display_name` = tipo · periodo escolar                            |
 | `starts_at` / `ends_at`                        | date nullable              |                                          | Override de fechas del periodo escolar (p. ej. estadía que se extiende)                      |
-| `enrollment_opens_at` / `enrollment_closes_at` | date nullable              |                                          | Ventana de inscripción (puede abrir antes del periodo); alimenta sync automático de `status` |
+| `enrollment_opens_at` / `enrollment_closes_at` | date nullable              |                                          | Ventana de inscripción (puede abrir antes del periodo); la apertura alimenta el sync de `status`; después del cierre no se inscriben alumnos (PER-R19) |
 | `status`                                       | string(32) default `draft` |                                          | Controla si se puede inscribir / ligar repos                                                 |
 | `advisor_default_capacity`                     | smallint nullable          |                                          | Cupo por defecto de asesores en esta temporada                                               |
 | `created_by`                                   | FK → users nullable        | nullOnDelete                             |                                                                                              |
@@ -547,13 +547,13 @@ Proyecto académico registrado (integradora, estadía, especial). Es la entidad 
 | `is_public`                                   | bool                                  |                    | Visible en catálogo open access                                  |
 | `career_id`                                   | FK → careers                          | restrictOnDelete   | Carrera **principal** del proyecto                               |
 | `project_type_id`                             | FK → project_types                    | restrictOnDelete   |                                                                  |
-| `education_level_id`                          | FK → education_levels                 | restrictOnDelete   | Snapshot del nivel al registrar                                  |
+| `education_level_id`                          | FK → education_levels nullable        | restrictOnDelete   | Snapshot del nivel al registrar; vacío si no hay alumno (REP-R25)|
 | `project_period_id`                           | FK → project_periods nullable         | restrictOnDelete   | Temporada; null = legado / sin periodo                           |
 | `academic_period_id`                          | FK → academic_periods nullable        | restrictOnDelete   | Debe coincidir con el de la temporada si hay `project_period_id` |
 | `curriculum_requirement_id`                   | FK → curriculum_requirements nullable | restrictOnDelete   | Snapshot del requisito del plan; null = fuera de plan / legado   |
 | `term_number`                                 | unsigned tinyint nullable             |                    | Cuatrimestre del plan al que corresponde el proyecto             |
 | `company_id`                                  | FK → companies nullable               | nullOnDelete       | Empresa asociada (organización)                                  |
-| `generation`                                  | string                                |                    | Copia de la etiqueta del alumno que lo registra                  |
+| `generation`                                  | string nullable                       |                    | Copia de la etiqueta del alumno; vacía sin alumno (REP-R25)      |
 | `images`                                      | text nullable                         |                    |                                                                  |
 | `created_by`                                  | string                                | legado string      | Identificador del creador (no FK)                                |
 | `created_at` / `updated_at`                   | timestamps                            |                    |                                                                  |

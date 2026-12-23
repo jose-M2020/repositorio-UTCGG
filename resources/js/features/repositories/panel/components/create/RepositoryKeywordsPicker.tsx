@@ -14,14 +14,12 @@ import {
 
 type RepositoryKeywordsPickerProps = {
   error?: string;
-  required?: boolean;
 };
 
 const normalizeKeyword = (value: string) => value.trim().replace(/,+/g, '');
 
 export const RepositoryKeywordsPicker = ({
   error,
-  required = false,
 }: RepositoryKeywordsPickerProps) => {
   const inputId = useId();
   const anchor = useComboboxAnchor();
@@ -48,18 +46,16 @@ export const RepositoryKeywordsPicker = ({
         htmlFor={inputId}
         className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
       >
-        Palabras clave de búsqueda
+        Palabras clave de búsqueda{' '}
+        <span className="text-destructive" aria-hidden="true">
+          *
+        </span>
       </label>
       <p className="text-[0.8rem] text-muted-foreground">
         Escribe y selecciona para agregar. Usa Enter o elige la sugerencia.
       </p>
 
-      <input
-        type="hidden"
-        name="keywords"
-        value={keywordsPayload}
-        required={required && selected.length === 0}
-      />
+      <input type="hidden" name="keywords" value={keywordsPayload} />
 
       <Combobox
         multiple

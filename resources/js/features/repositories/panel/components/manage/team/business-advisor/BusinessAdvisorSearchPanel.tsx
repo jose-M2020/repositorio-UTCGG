@@ -1,9 +1,7 @@
 import { SelectionList } from '@/shared/components';
 import { Button } from '@/shared/components/ui';
-import {
-  MIN_CATALOG_QUERY,
-  type CatalogAdvisorHit,
-} from '../../../../types/businessAdvisor';
+import { MIN_CATALOG_QUERY } from '../../../../constants/businessAdvisor';
+import type { CatalogAdvisorHit } from '../../../../types/api';
 
 type BusinessAdvisorSearchPanelProps = {
   advisorQuery: string;

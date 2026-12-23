@@ -185,7 +185,7 @@ export const AcademicSection = ({
           <SelectField
             id="settings-academic-degree"
             label="Nivel"
-            required
+            required={requiresPeriod}
             value={form.data.academic_degree}
             onValueChange={(value) =>
               form.setData('academic_degree', value ?? '')
@@ -212,7 +212,7 @@ export const AcademicSection = ({
           <InputField
             id="settings-generation"
             label="Generación"
-            required
+            required={requiresPeriod}
             maxLength={255}
             value={form.data.generation}
             onChange={(event) => form.setData('generation', event.target.value)}

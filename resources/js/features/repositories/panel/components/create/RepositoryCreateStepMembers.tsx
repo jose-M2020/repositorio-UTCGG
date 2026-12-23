@@ -1,50 +1,93 @@
-import { UserSearchPicker, type SearchableUser } from '@/shared/components';
+import { useState } from 'react';
+import { Badge } from '@/shared/components/ui';
+import { formatUserName } from '@/shared/lib';
 import type { RepositoryFormErrors } from '../../../shared/types';
+import type { RepositoryCandidate } from '../../types/api';
+import { CandidatePicker, type CandidateFilters } from './CandidatePicker';
+import { RepositoryCreateStep } from './RepositoryCreateStep';
+
+const MAX_COLLABORATORS = 8;
 
 type RepositoryCreateStepMembersProps = {
   errors: RepositoryFormErrors;
   isActive: boolean;
-  collaborators: SearchableUser[];
-  onCollaboratorsChange: (users: SearchableUser[]) => void;
+  /** Period and career of the project; empty until staff choose them. */
+  filters: CandidateFilters;
+  /** Lead chosen by staff in Proyecto: already in the team, can't be removed. */
+  lead?: RepositoryCandidate | null;
 };
 
+const memberError = (errors: RepositoryFormErrors) =>
+  Object.entries(errors).find(([key]) => key.startsWith('member_ids'))?.[1];
+
+/** Give it a `key` built from the filters: other project, other collaborators. */
 export const RepositoryCreateStepMembers = ({
   errors,
   isActive,
-  collaborators,
-  onCollaboratorsChange,
+  filters,
+  lead = null,
 }: RepositoryCreateStepMembersProps) => {
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const error = memberError(errors);
+
   return (
-    <section
-      className="animate-in space-y-6 duration-300 fade-in slide-in-from-right-2"
-      aria-hidden={!isActive}
-      hidden={!isActive}
+    <RepositoryCreateStep
+      title="Colaboradores"
+      description={
+        filters.periodId
+          ? 'Opcional. Alumnos de la carrera inscritos en el mismo periodo y sin proyecto.'
+          : 'Opcional. Alumnos activos de la carrera del proyecto.'
+      }
+      isActive={isActive}
     >
-      <div>
-        <h2 className="text-lg font-semibold text-foreground">Colaboradores</h2>
-        <p className="text-[0.8rem] text-muted-foreground">
-          Opcional. Solo puedes agregar alumnos como colaboradores del proyecto.
-          Tu cuenta se incluye automaticamente.
+      {lead ? (
+        <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2.5">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-foreground">
+              {formatUserName(lead)}
+            </p>
+            <p className="truncate text-xs text-muted-foreground">
+              Ya está incluido. Aquí agregas a los demás.
+            </p>
+          </div>
+          <Badge variant="outline">Alumno titular</Badge>
+        </div>
+      ) : null}
+
+      {filters.career ? (
+        // Enter in the search must not submit the form from the last step.
+        <div
+          onKeyDown={(event) => {
+            if (
+              event.key === 'Enter' &&
+              event.target instanceof HTMLInputElement
+            ) {
+              event.preventDefault();
+            }
+          }}
+        >
+          <CandidatePicker
+            filters={filters}
+            label="Alumnos disponibles"
+            name="member_ids[]"
+            selectedIds={selectedIds}
+            onSelectedChange={setSelectedIds}
+            multiple
+            max={MAX_COLLABORATORS}
+            emptyText="No hay alumnos disponibles."
+          />
+        </div>
+      ) : null}
+
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        {selectedIds.length} de {MAX_COLLABORATORS} seleccionados
+      </p>
+
+      {error ? (
+        <p role="alert" className="text-[0.8rem] font-medium text-destructive">
+          {error}
         </p>
-      </div>
-
-      <div className="space-y-2">
-        <UserSearchPicker
-          mode="email"
-          role="student"
-          selected={collaborators}
-          onChange={onCollaboratorsChange}
-          max={8}
-          label="Buscar alumnos"
-          description="Escribe al menos 2 caracteres para buscar por nombre o correo."
-        />
-
-        {errors.member_emails ? (
-          <p className="text-[0.8rem] font-medium text-destructive">
-            {errors.member_emails}
-          </p>
-        ) : null}
-      </div>
-    </section>
+      ) : null}
+    </RepositoryCreateStep>
   );
 };

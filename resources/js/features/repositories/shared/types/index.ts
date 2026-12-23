@@ -28,6 +28,8 @@ export type RepositoryMember = {
   second_last_name?: string | null;
   email: string;
   career_name?: string | null;
+  /** Staff member in charge of the project, not an academic user. */
+  is_responsible?: boolean;
 };
 
 export type RepositoryFileItem = {
@@ -189,7 +191,9 @@ export type Repository = {
   company: RepositoryCompany | null;
   business_advisor?: RepositoryBusinessAdvisor | null;
   business_advisor_history?: RepositoryBusinessAdvisorHistoryItem[];
-  generation: string;
+  generation: string | null;
+  can_edit_academic?: boolean;
+  can_remove_responsible?: boolean;
   created_by: string;
   users: RepositoryMember[];
   files: RepositoryFileItem[];

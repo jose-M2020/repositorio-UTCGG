@@ -16,6 +16,8 @@ type RepositoryFormFieldsProps = {
   defaults?: Partial<Repository> & { visibility?: string };
   lookups: RepositoryLookups;
   includeVisibility?: boolean;
+  /** Only an admin corrects the academic data after creation (REP-R29). */
+  canEditAcademic?: boolean;
 };
 
 const mapOptions = (options: Record<string, string>, withCode = false) =>
@@ -29,6 +31,7 @@ export const RepositoryFormFields = ({
   defaults,
   lookups,
   includeVisibility = true,
+  canEditAcademic = false,
 }: RepositoryFormFieldsProps) => {
   const [projectType, setProjectType] = useState(defaults?.project_type ?? '');
   const projectMeta = lookups.project_types_meta?.find(
@@ -59,59 +62,63 @@ export const RepositoryFormFields = ({
         error={errors.description}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          id="project_type"
-          name="project_type"
-          label="Tipo de proyecto"
-          required
-          defaultValue={defaults?.project_type ?? ''}
-          error={errors.project_type}
-          placeholder="Selecciona"
-          options={mapOptions(lookups.project_types)}
-          onValueChange={(value) => setProjectType(value ?? '')}
-        />
+      {canEditAcademic ? (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <SelectField
+              id="project_type"
+              name="project_type"
+              label="Tipo de proyecto"
+              required
+              defaultValue={defaults?.project_type ?? ''}
+              error={errors.project_type}
+              placeholder="Selecciona"
+              options={mapOptions(lookups.project_types)}
+              onValueChange={(value) => setProjectType(value ?? '')}
+            />
 
-        <SelectField
-          id="academic_degree"
-          name="academic_degree"
-          label="Nivel"
-          required
-          defaultValue={defaults?.academic_degree ?? ''}
-          error={errors.academic_degree}
-          placeholder="Selecciona"
-          options={mapOptions(lookups.education_levels)}
-        />
-      </div>
+            <SelectField
+              id="academic_degree"
+              name="academic_degree"
+              label="Nivel"
+              required={Boolean(projectMeta?.requires_academic_advisor)}
+              defaultValue={defaults?.academic_degree ?? ''}
+              error={errors.academic_degree}
+              placeholder="Selecciona"
+              options={mapOptions(lookups.education_levels)}
+            />
+          </div>
 
-      <ProjectPeriodField
-        lookups={lookups}
-        projectTypeCode={projectType}
-        defaultPeriodId={defaults?.project_period_id}
-        error={errors.project_period_id}
-      />
+          <ProjectPeriodField
+            lookups={lookups}
+            projectTypeCode={projectType}
+            defaultPeriodId={defaults?.project_period_id}
+            error={errors.project_period_id}
+          />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <SelectField
-          id="career"
-          name="career"
-          label="Carrera"
-          required
-          defaultValue={defaults?.career ?? ''}
-          error={errors.career}
-          placeholder="Selecciona"
-          options={mapOptions(lookups.careers, true)}
-        />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <SelectField
+              id="career"
+              name="career"
+              label="Carrera"
+              required
+              defaultValue={defaults?.career ?? ''}
+              error={errors.career}
+              placeholder="Selecciona"
+              options={mapOptions(lookups.careers, true)}
+            />
 
-        <InputField
-          id="generation"
-          name="generation"
-          label="Generación"
-          required
-          defaultValue={defaults?.generation}
-          error={errors.generation}
-        />
-      </div>
+            <InputField
+              id="generation"
+              name="generation"
+              label="Generación"
+              required={Boolean(projectMeta?.requires_academic_advisor)}
+              defaultValue={defaults?.generation ?? ''}
+              error={errors.generation}
+            />
+          </div>
+        </>
+      ) : null}
 
       <InputField
         id="keywords"

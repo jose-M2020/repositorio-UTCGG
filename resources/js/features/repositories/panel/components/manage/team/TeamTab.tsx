@@ -7,6 +7,7 @@ import type { AssignAdvisorMode } from './AssignAdvisorSheet';
 import { BusinessAdvisorCard } from './BusinessAdvisorCard';
 import { CompanyCard } from './CompanyCard';
 import { MembersCard } from './MembersCard';
+import { ResponsibleCard } from './ResponsibleCard';
 import { TeamSummary } from './TeamSummary';
 
 type TeamTabProps = {
@@ -47,6 +48,7 @@ export const TeamTab = ({
           )}
         </div>
       </div>
+      <ResponsibleCard repository={repository} />
       <MembersCard repository={repository} />
     </div>
   );

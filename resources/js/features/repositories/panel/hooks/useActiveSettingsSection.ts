@@ -4,7 +4,7 @@ import {
   scrollToSettingsSection,
   settingsSectionDomId,
   type SettingsSectionId,
-} from '../components/manage/settings/settingsSections';
+} from '../constants/settingsSections';
 
 /** While the smooth scroll from a nav click runs, the clicked section wins. */
 const CLICK_LOCK_MS = 800;
@@ -31,7 +31,9 @@ export const useActiveSettingsSection = (enabled: boolean) => {
         const visible = entries.find((entry) => entry.isIntersecting);
 
         if (visible) {
-          setCurrent(visible.target.id.replace('settings-', '') as SettingsSectionId);
+          setCurrent(
+            visible.target.id.replace('settings-', '') as SettingsSectionId,
+          );
         }
       },
       { rootMargin: '-20% 0px -60% 0px' },

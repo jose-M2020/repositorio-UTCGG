@@ -63,70 +63,6 @@ class RepositoryManagementTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_member_can_create_repository_and_becomes_member(): void
-    {
-        $user = User::factory()->create();
-        $user->assignRole('teacher');
-        $student = User::factory()->create();
-        $student->assignRole('student');
-        $period = $this->openPeriodFor('integrative');
-
-        $response = $this->actingAs($user)->post(route('repositories.store'), [
-            'title' => 'Repo Test',
-            'description' => 'Descripcion de prueba',
-            'project_type' => 'integrative',
-            'academic_degree' => 'TSU',
-            'keywords' => 'laravel, inertia',
-            'visibility' => 'private',
-            'member_emails' => [$student->email],
-            'career' => 'TIC',
-            'project_period_id' => $period->id,
-            'generation' => '2026',
-        ]);
-
-        $repo = Repository::query()->where('title', 'Repo Test')->first();
-        $this->assertNotNull($repo);
-        $response->assertRedirect(route('repositories.account.show', $repo));
-        $this->assertTrue($repo->users()->whereKey($user->id)->exists());
-        $this->assertTrue($repo->users()->whereKey($student->id)->exists());
-        $this->assertSame($period->id, $repo->project_period_id);
-        $this->assertNull($repo->company_id);
-        $this->assertDatabaseMissing('repository_business_advisors', [
-            'repository_id' => $repo->id,
-            'released_at' => null,
-        ]);
-    }
-
-    public function test_member_can_create_repository_without_extra_members(): void
-    {
-        $user = User::factory()->create();
-        $user->assignRole('teacher');
-        $period = $this->openPeriodFor('integrative');
-
-        $response = $this->actingAs($user)->post(route('repositories.store'), [
-            'title' => 'Repo Solo',
-            'description' => 'Descripcion de prueba',
-            'project_type' => 'integrative',
-            'academic_degree' => 'TSU',
-            'keywords' => 'laravel, inertia',
-            'visibility' => 'private',
-            'career' => 'TIC',
-            'project_period_id' => $period->id,
-            'generation' => '2026',
-        ]);
-
-        $repo = Repository::query()->where('title', 'Repo Solo')->first();
-        $this->assertNotNull($repo);
-        $response->assertRedirect(route('repositories.account.show', $repo));
-        $this->assertTrue($repo->users()->whereKey($user->id)->exists());
-        $this->assertSame(1, $repo->users()->count());
-        $this->assertNull($repo->company_id);
-        $this->assertDatabaseMissing('repository_business_advisors', [
-            'repository_id' => $repo->id,
-            'released_at' => null,
-        ]);
-    }
-
     public function test_user_with_permission_can_view_create_repository_page(): void
     {
         $user = User::factory()->create();
@@ -137,7 +73,7 @@ class RepositoryManagementTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('panel/repositories/create')
-                ->has('lookups'));
+                ->has('options'));
     }
 
     public function test_non_member_cannot_manage_repository(): void
@@ -163,11 +99,12 @@ class RepositoryManagementTest extends TestCase
 
         $student = User::factory()->create();
         $student->assignRole('student');
+        $this->seedStudentCareer($student);
 
         $teacher = User::factory()->create();
         $teacher->assignRole('teacher');
 
-        $repo = Repository::factory()->create();
+        $repo = Repository::factory()->create(['career_id' => $this->careerId('TIC')]);
         $repo->users()->attach($owner->id);
 
         $this->actingAs($owner)

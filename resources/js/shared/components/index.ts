@@ -9,7 +9,6 @@ export { PageBreadcrumbs, type PageBreadcrumbItem } from './page-breadcrumbs';
 export { PublicFooter } from './PublicFooter';
 export { PublicHeader } from './PublicHeader';
 export { SurfaceNavLink } from './SurfaceNavLink';
-export { UserSearchPicker, type SearchableUser } from './UserSearchPicker';
 export { SelectionList, type SelectionListProps } from './selection-list';
 export {
   MonthCalendar,

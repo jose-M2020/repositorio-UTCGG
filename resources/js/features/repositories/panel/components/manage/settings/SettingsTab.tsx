@@ -6,10 +6,11 @@ import type {
 import { useActiveSettingsSection } from '../../../hooks/useActiveSettingsSection';
 import { ExtraCareersCard } from '../team/ExtraCareersCard';
 import { AcademicSection } from './AcademicSection';
+import { AcademicSummarySection } from './AcademicSummarySection';
 import { DangerZoneSection } from './DangerZoneSection';
 import { GeneralSection } from './GeneralSection';
 import { SettingsNav } from './SettingsNav';
-import { settingsSectionDomId } from './settingsSections';
+import { settingsSectionDomId } from '../../../constants/settingsSections';
 import { VisibilitySection } from './VisibilitySection';
 
 type SettingsTabProps = {
@@ -35,7 +36,11 @@ export const SettingsTab = ({
 
       <div className="min-w-0 space-y-6">
         <GeneralSection repository={repository} />
-        <AcademicSection repository={repository} lookups={lookups} />
+        {repository.can_edit_academic ? (
+          <AcademicSection repository={repository} lookups={lookups} />
+        ) : (
+          <AcademicSummarySection repository={repository} />
+        )}
         <section
           id={settingsSectionDomId('careers')}
           aria-label="Carreras adicionales"

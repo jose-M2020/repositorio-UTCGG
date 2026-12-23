@@ -14,7 +14,7 @@ import {
 } from '@/shared/components/ui';
 import type { RepositoryBusinessAdvisor } from '../../../../../shared/types';
 import { initialsFromName, presentText } from '../../format';
-import { acceptanceBadge } from './status';
+import { acceptanceBadge } from '../../../../utils/businessAdvisorStatus';
 
 type BusinessAdvisorRowProps = {
   advisor: RepositoryBusinessAdvisor;

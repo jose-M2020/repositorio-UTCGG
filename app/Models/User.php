@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CareerPosition;
+use App\Enums\ParticipantStatus;
 use App\Enums\UserAccountStatus;
 use App\Enums\UserType;
 use Database\Factories\UserFactory;
@@ -208,6 +209,28 @@ class User extends Authenticatable
      *
      * @param  list<int>  $careerIds
      */
+    /** Whether the user is of the academic type, whatever their role is called. */
+    public function isAcademicUser(): bool
+    {
+        return $this->user_type === UserType::Academic;
+    }
+
+    public function scopeAcademicUsers(Builder $query): Builder
+    {
+        return $query->where('user_type', UserType::Academic->value);
+    }
+
+    /** Users enrolled in the period that don't have a project in it yet (REP-R26). */
+    public function scopeAvailableForPeriod(Builder $query, int $periodId): Builder
+    {
+        return $query
+            ->whereHas('periodParticipations', fn (Builder $participation) => $participation
+                ->where('project_period_id', $periodId)
+                ->where('status', ParticipantStatus::Enrolled->value))
+            ->whereDoesntHave('repositories', fn (Builder $repository) => $repository
+                ->where('project_period_id', $periodId));
+    }
+
     /**
      * @param  list<string>  $codes
      */

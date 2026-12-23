@@ -19,7 +19,7 @@ import {
   teamDrawerBodyClassName,
   teamDrawerClassName,
   teamDrawerFooterClassName,
-} from './drawer';
+} from '../../../constants/teamDrawer';
 
 type BusinessAdvisorPanel = ReturnType<typeof useBusinessAdvisorPanel>;
 

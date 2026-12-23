@@ -5,11 +5,11 @@ import {
   AlertTitle,
   Button,
 } from '@/shared/components/ui';
+import type { DraftAdvisor } from '../../../../types/businessAdvisor';
 import type {
   CatalogAdvisorHit,
-  DraftAdvisor,
   PersonDuplicateHit,
-} from '../../../../types/businessAdvisor';
+} from '../../../../types/api';
 import { FormSection } from './FormSection';
 
 type AdvisorStepFieldsProps = {

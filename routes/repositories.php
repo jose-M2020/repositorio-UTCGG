@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\RepositoryAdvisorController;
+use App\Http\Controllers\RepositoryCandidateController;
 use App\Http\Controllers\RepositoryCareerController;
 use App\Http\Controllers\RepositoryController;
 use App\Http\Controllers\RepositoryMemberController;
@@ -24,6 +25,9 @@ Route::get('files/download/{file}', [FileController::class, 'download'])
     ->name('files.download');
 
 Route::middleware('auth')->group(function (): void {
+    Route::get('repositories/create/candidates', [RepositoryCandidateController::class, 'index'])
+        ->name('repositories.candidates');
+
     Route::resource('repositories', RepositoryController::class)
         ->only(['create', 'store']);
 

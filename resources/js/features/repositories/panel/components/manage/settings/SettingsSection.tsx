@@ -15,7 +15,7 @@ import {
 import {
   settingsSectionDomId,
   type SettingsSectionId,
-} from './settingsSections';
+} from '../../../constants/settingsSections';
 
 type SettingsSectionProps = {
   id: SettingsSectionId;

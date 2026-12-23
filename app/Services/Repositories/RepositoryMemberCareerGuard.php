@@ -12,7 +12,7 @@ class RepositoryMemberCareerGuard
     /**
      * @param  list<int>  $userIds
      */
-    public function assertEligibleMembers(Repository $repository, array $userIds): void
+    public function assertEligibleMembers(Repository $repository, array $userIds, string $errorKey = 'user_ids'): void
     {
         if ($userIds === []) {
             return;
@@ -29,13 +29,13 @@ class RepositoryMemberCareerGuard
             $memberCareerId = $user->studentProfile?->career_id;
             if ($memberCareerId === null) {
                 throw ValidationException::withMessages([
-                    'user_ids' => sprintf('%s no tiene carrera en su perfil.', $user->fullName()),
+                    $errorKey => sprintf('%s no tiene carrera en su perfil.', $user->fullName()),
                 ]);
             }
 
             if (! in_array((int) $memberCareerId, $allowedCareerIds, true)) {
                 throw ValidationException::withMessages([
-                    'user_ids' => sprintf(
+                    $errorKey => sprintf(
                         '%s pertenece a una carrera no autorizada en este repositorio. Agrega la carrera en ajustes.',
                         $user->fullName(),
                     ),

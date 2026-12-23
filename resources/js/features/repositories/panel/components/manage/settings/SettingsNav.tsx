@@ -3,7 +3,7 @@ import {
   SETTINGS_SECTIONS,
   settingsSectionDomId,
   type SettingsSectionId,
-} from './settingsSections';
+} from '../../../constants/settingsSections';
 
 type SettingsNavProps = {
   current: SettingsSectionId;

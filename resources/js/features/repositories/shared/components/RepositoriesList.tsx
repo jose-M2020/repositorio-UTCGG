@@ -70,8 +70,14 @@ export const RepositoriesList = ({
                     </p>
                   ) : null}
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {repo.career} · {repo.project_type} · {repo.academic_degree}
-                    {repo.is_public ? ' · Público' : ' · Privado'}
+                    {[
+                      repo.career,
+                      repo.project_type,
+                      repo.academic_degree,
+                      repo.is_public ? 'Público' : 'Privado',
+                    ]
+                      .filter((value) => value && value !== '—')
+                      .join(' · ')}
                   </p>
                 </div>
               </Link>
