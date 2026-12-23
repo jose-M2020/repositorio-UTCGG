@@ -175,14 +175,27 @@ class UpdateRepositoryRequest extends FormRequest
                 return;
             }
 
-            $outside = app(RepositoryMemberCareerGuard::class)
-                ->membersOutside($repository, [(int) $careerId, ...$additionalIds]);
+            $guard = app(RepositoryMemberCareerGuard::class);
+            $problems = [];
 
+            $outside = $guard->membersOutside($repository, [(int) $careerId, ...$additionalIds]);
             if ($outside !== []) {
-                $validator->errors()->add('career', sprintf(
+                $problems[] = sprintf(
                     'Con esta carrera quedarían fuera del equipo: %s. Agrega su carrera como adicional o quítalos del equipo primero.',
                     implode(', ', $outside),
-                ));
+                );
+            }
+
+            $advisors = $guard->advisorsOutside($repository, (int) $careerId);
+            if ($advisors !== []) {
+                $problems[] = sprintf(
+                    'Asesoría académica que no pertenece a esa carrera: %s. Reasígnala o libérala primero.',
+                    implode(', ', $advisors),
+                );
+            }
+
+            if ($problems !== []) {
+                $validator->errors()->add('career', implode(' ', $problems));
             }
         });
     }

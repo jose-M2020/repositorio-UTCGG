@@ -1,10 +1,12 @@
-import { Form } from '@inertiajs/react';
+import { Form, usePage } from '@inertiajs/react';
 import {
   destroy as destroyCareer,
   store as storeCareer,
 } from '@/actions/App/Http/Controllers/RepositoryCareerController';
 import { SelectField } from '@/shared/components/form';
 import {
+  Alert,
+  AlertDescription,
   Badge,
   Button,
   Card,
@@ -30,6 +32,7 @@ export const ExtraCareersCard = ({
   careerOptions,
 }: ExtraCareersCardProps) => {
   const careers = repository.additional_careers ?? [];
+  const removeError = usePage().props.errors.remove_career;
 
   return (
     <Card>
@@ -41,6 +44,12 @@ export const ExtraCareersCard = ({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {removeError && (
+          <Alert variant="destructive">
+            <AlertDescription>{removeError}</AlertDescription>
+          </Alert>
+        )}
+
         {careers.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             Sin carreras adicionales.
@@ -61,7 +70,7 @@ export const ExtraCareersCard = ({
                   <ConfirmSubmitButton
                     form={destroyCareer.form([repository.slug, career.id])}
                     title={`¿Quitar ${label}?`}
-                    description="Los colaboradores de esa carrera dejan de ser válidos para este repositorio."
+                    description="Solo se puede quitar si ningún alumno del equipo es de esa carrera."
                     confirmLabel="Quitar"
                     triggerLabel="Quitar"
                     triggerVariant="ghost"

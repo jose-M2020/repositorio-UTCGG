@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RepositoryCareerController::store
- * @see app/Http/Controllers/RepositoryCareerController.php:23
+ * @see app/Http/Controllers/RepositoryCareerController.php:24
  * @route '/account/repositories/{repository}/careers'
  */
 export const store = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\RepositoryCareerController::store
- * @see app/Http/Controllers/RepositoryCareerController.php:23
+ * @see app/Http/Controllers/RepositoryCareerController.php:24
  * @route '/account/repositories/{repository}/careers'
  */
 store.url = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ store.url = (args: { repository: string | { slug: string } } | [repository: stri
 
 /**
 * @see \App\Http\Controllers\RepositoryCareerController::store
- * @see app/Http/Controllers/RepositoryCareerController.php:23
+ * @see app/Http/Controllers/RepositoryCareerController.php:24
  * @route '/account/repositories/{repository}/careers'
  */
 store.post = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -59,7 +59,7 @@ store.post = (args: { repository: string | { slug: string } } | [repository: str
 
     /**
 * @see \App\Http\Controllers\RepositoryCareerController::store
- * @see app/Http/Controllers/RepositoryCareerController.php:23
+ * @see app/Http/Controllers/RepositoryCareerController.php:24
  * @route '/account/repositories/{repository}/careers'
  */
     const storeForm = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -69,7 +69,7 @@ store.post = (args: { repository: string | { slug: string } } | [repository: str
 
             /**
 * @see \App\Http\Controllers\RepositoryCareerController::store
- * @see app/Http/Controllers/RepositoryCareerController.php:23
+ * @see app/Http/Controllers/RepositoryCareerController.php:24
  * @route '/account/repositories/{repository}/careers'
  */
         storeForm.post = (args: { repository: string | { slug: string } } | [repository: string | { slug: string } ] | string | { slug: string }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -80,7 +80,7 @@ store.post = (args: { repository: string | { slug: string } } | [repository: str
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\RepositoryCareerController::destroy
- * @see app/Http/Controllers/RepositoryCareerController.php:35
+ * @see app/Http/Controllers/RepositoryCareerController.php:36
  * @route '/account/repositories/{repository}/careers/{repository_career}'
  */
 export const destroy = (args: { repository: string | { slug: string }, repository_career: number | { id: number } } | [repository: string | { slug: string }, repository_career: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -95,7 +95,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\RepositoryCareerController::destroy
- * @see app/Http/Controllers/RepositoryCareerController.php:35
+ * @see app/Http/Controllers/RepositoryCareerController.php:36
  * @route '/account/repositories/{repository}/careers/{repository_career}'
  */
 destroy.url = (args: { repository: string | { slug: string }, repository_career: number | { id: number } } | [repository: string | { slug: string }, repository_career: number | { id: number } ], options?: RouteQueryOptions) => {
@@ -125,7 +125,7 @@ destroy.url = (args: { repository: string | { slug: string }, repository_career:
 
 /**
 * @see \App\Http\Controllers\RepositoryCareerController::destroy
- * @see app/Http/Controllers/RepositoryCareerController.php:35
+ * @see app/Http/Controllers/RepositoryCareerController.php:36
  * @route '/account/repositories/{repository}/careers/{repository_career}'
  */
 destroy.delete = (args: { repository: string | { slug: string }, repository_career: number | { id: number } } | [repository: string | { slug: string }, repository_career: number | { id: number } ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -135,7 +135,7 @@ destroy.delete = (args: { repository: string | { slug: string }, repository_care
 
     /**
 * @see \App\Http\Controllers\RepositoryCareerController::destroy
- * @see app/Http/Controllers/RepositoryCareerController.php:35
+ * @see app/Http/Controllers/RepositoryCareerController.php:36
  * @route '/account/repositories/{repository}/careers/{repository_career}'
  */
     const destroyForm = (args: { repository: string | { slug: string }, repository_career: number | { id: number } } | [repository: string | { slug: string }, repository_career: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -150,7 +150,7 @@ destroy.delete = (args: { repository: string | { slug: string }, repository_care
 
             /**
 * @see \App\Http\Controllers\RepositoryCareerController::destroy
- * @see app/Http/Controllers/RepositoryCareerController.php:35
+ * @see app/Http/Controllers/RepositoryCareerController.php:36
  * @route '/account/repositories/{repository}/careers/{repository_career}'
  */
         destroyForm.delete = (args: { repository: string | { slug: string }, repository_career: number | { id: number } } | [repository: string | { slug: string }, repository_career: number | { id: number } ], options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

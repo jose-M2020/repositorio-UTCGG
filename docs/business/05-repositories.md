@@ -41,7 +41,8 @@ No cubre detalle de organización BA: ver [08-business-advisors-and-companies.md
 | REP-R18 | `repository_careers` no puede repetir `repositories.career_id`. Colaboradores de otra carrera requieren esa carrera en `repository_careers`. Las carreras adicionales solo amplían a los **alumnos** colaboradores; los asesores académicos siguen limitados a la carrera principal (ADV-R6). |
 | REP-R19 | El update acepta payload **parcial** (guardado por sección en Configuración): solo se validan y guardan los campos enviados; los no enviados conservan su valor actual. La regla de periodo/tipo (incl. REP-R10) solo se evalúa si se envía `project_type` o `project_period_id` (el que falte se toma del repositorio). Enviar `project_period_id` vacío/null sí lo limpia. |
 | REP-R20 | Buscador de alumnos del equipo (`users.search` con `{repository}`): solo devuelve alumnos cuya carrera (`student_profiles.career_id`) es la principal o una de `repository_careers`, y que aún no son miembros. Al agregar, `RepositoryMemberCareerGuard` aplica la misma regla. |
-| REP-R21 | Cambiar la carrera principal (`career` en update): no puede ser una de `repository_careers` (primero se quita de adicionales), y todos los alumnos miembros deben seguir en una carrera permitida (nueva principal o adicionales). Si alguno quedaría fuera, el cambio se rechaza y se listan sus nombres. |
+| REP-R21 | Cambiar la carrera principal (`career` en update): no puede ser una de `repository_careers` (primero se quita de adicionales), y todos los alumnos miembros deben seguir en una carrera permitida (nueva principal o adicionales). Si alguno quedaría fuera, el cambio se rechaza y se listan sus nombres. Además, cada asesor académico **activo** (primary y co-asesores; el historial no cuenta) debe tener una asignación de carrera vigente en la nueva principal; si no, se rechaza y se listan sus nombres. Nadie se quita automáticamente. |
+| REP-R22 | Quitar una carrera adicional: se rechaza si algún alumno miembro quedaría fuera de las carreras restantes (principal + otras adicionales); se listan sus nombres y primero hay que quitarlos del equipo. |
 
 ## Flujos
 
@@ -88,6 +89,10 @@ Asesores académicos y empresariales: sección en **gestionar repositorio**, no 
 | REP-16 | Miembro | Repo TIC con ER adicional; cambia la carrera principal a ER | Rechazado: primero debe quitar ER de adicionales | REP-R21 |
 | REP-17 | Miembro | Repo TIC con un alumno TIC en el equipo; cambia la principal a MM | Rechazado, con el nombre del alumno que quedaría fuera | REP-R21 |
 | REP-18 | Miembro | Repo TIC con ER adicional y solo alumnos ER; cambia la principal a MM | Se guarda: todos siguen en una carrera permitida | REP-R21 |
+| REP-19 | Miembro | Repo TIC con co-asesor activo solo de TIC; cambia la principal a MM | Rechazado, con el nombre del asesor | REP-R21 ADV-R6 |
+| REP-20 | Miembro | Repo TIC con asesor activo de TIC y MM (y uno liberado de otra carrera); cambia la principal a MM | Se guarda: el asesor activo también es de MM y el historial no cuenta | REP-R21 |
+| REP-21 | Miembro | Repo TIC con ER adicional y un alumno ER; quita ER | Rechazado, con el nombre del alumno; ER sigue como adicional | REP-R22 |
+| REP-22 | Miembro | Repo TIC con ER adicional y solo alumnos TIC; quita ER | Se quita ER | REP-R22 |
 
 ## Referencias
 

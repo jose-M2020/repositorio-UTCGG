@@ -3,6 +3,7 @@
 namespace App\Services\Repositories;
 
 use App\Models\Repository;
+use App\Models\RepositoryAdvisor;
 use App\Models\User;
 use Illuminate\Validation\ValidationException;
 
@@ -45,7 +46,8 @@ class RepositoryMemberCareerGuard
 
     /**
      * Names of current student members whose career would fall outside
-     * $allowedCareerIds, e.g. before changing the main career (REP-R21).
+     * $allowedCareerIds, e.g. before changing the main career (REP-R21)
+     * or removing an additional career (REP-R22).
      *
      * @param  list<int>  $allowedCareerIds
      * @return list<string>
@@ -56,6 +58,28 @@ class RepositoryMemberCareerGuard
             ->whereHas('studentProfile', fn ($query) => $query
                 ->whereNotNull('career_id')
                 ->whereNotIn('career_id', $allowedCareerIds))
+            ->get()
+            ->map(fn (User $user): string => $user->fullName())
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Names of active academic advisors (primary and co-advisors) without a
+     * current assignment to $careerId (REP-R21, ADV-R6). History is ignored.
+     *
+     * @return list<string>
+     */
+    public function advisorsOutside(Repository $repository, int $careerId): array
+    {
+        return User::query()
+            ->whereIn('id', RepositoryAdvisor::query()
+                ->active()
+                ->where('repository_id', $repository->id)
+                ->select('user_id'))
+            ->whereDoesntHave('careerAssignments', fn ($query) => $query
+                ->active()
+                ->where('career_id', $careerId))
             ->get()
             ->map(fn (User $user): string => $user->fullName())
             ->values()

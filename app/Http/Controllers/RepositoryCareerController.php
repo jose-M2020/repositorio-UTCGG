@@ -6,6 +6,7 @@ use App\Http\Middleware\AuthorizeMember;
 use App\Http\Requests\SyncRepositoryCareersRequest;
 use App\Models\Repository;
 use App\Models\RepositoryCareer;
+use App\Services\Repositories\RepositoryMemberCareerGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
@@ -32,10 +33,27 @@ class RepositoryCareerController extends Controller implements HasMiddleware
         return back()->with('status', 'Carrera adicional agregada.');
     }
 
-    public function destroy(Repository $repository, RepositoryCareer $repositoryCareer): RedirectResponse
-    {
+    public function destroy(
+        Repository $repository,
+        RepositoryCareer $repositoryCareer,
+        RepositoryMemberCareerGuard $guard,
+    ): RedirectResponse {
         if ((int) $repositoryCareer->repository_id !== (int) $repository->id) {
             abort(404);
+        }
+
+        // REP-R22: removing a career must not leave students outside the team rules.
+        $remaining = array_values(array_diff(
+            $repository->memberCareerIds(),
+            [(int) $repositoryCareer->career_id],
+        ));
+        $outside = $guard->membersOutside($repository, $remaining);
+
+        if ($outside !== []) {
+            return back()->withErrors(['remove_career' => sprintf(
+                'No puedes quitar esta carrera: %s quedaría(n) fuera del equipo. Quítalos del equipo primero.',
+                implode(', ', $outside),
+            )]);
         }
 
         $repositoryCareer->delete();
