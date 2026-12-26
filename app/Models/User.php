@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AcademicStatus;
 use App\Enums\CareerPosition;
 use App\Enums\ParticipantStatus;
 use App\Enums\UserAccountStatus;
@@ -220,13 +221,35 @@ class User extends Authenticatable
         return $query->where('user_type', UserType::Academic->value);
     }
 
-    /** Users enrolled in the period that don't have a project in it yet (REP-R26). */
-    public function scopeAvailableForPeriod(Builder $query, int $periodId): Builder
+    /**
+     * Academic users that can join a team: the single definition behind the
+     * searches of the create page and of team creation.
+     *
+     * @param  list<int>|null  $careerIds  Null = any career
+     * @param  int|null  $periodId  Null = project without a period
+     * @param  int|null  $term  Term of the project, when it is known
+     */
+    public function scopeEligibleForTeam(Builder $query, ?array $careerIds, ?int $periodId, ?int $term): Builder
+    {
+        return $query
+            ->academicUsers()
+            ->whereHas('studentProfile', fn (Builder $profile) => $profile
+                ->where('academic_status', AcademicStatus::Active->value)
+                ->when($careerIds !== null, fn (Builder $allowed) => $allowed->whereIn('career_id', $careerIds)))
+            ->when($periodId !== null, fn (Builder $candidates) => $candidates->availableForPeriod($periodId, $term));
+    }
+
+    /**
+     * Users enrolled in the period that don't have a project in it yet (REP-R26),
+     * on the project's term when it is known (REP-R33).
+     */
+    public function scopeAvailableForPeriod(Builder $query, int $periodId, ?int $term = null): Builder
     {
         return $query
             ->whereHas('periodParticipations', fn (Builder $participation) => $participation
                 ->where('project_period_id', $periodId)
-                ->where('status', ParticipantStatus::Enrolled->value))
+                ->where('status', ParticipantStatus::Enrolled->value)
+                ->when($term !== null, fn (Builder $enrolled) => $enrolled->where('term_number', $term)))
             ->whereDoesntHave('repositories', fn (Builder $repository) => $repository
                 ->where('project_period_id', $periodId));
     }

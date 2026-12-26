@@ -549,6 +549,7 @@ Proyecto académico registrado (integradora, estadía, especial). Es la entidad 
 | `project_type_id`                             | FK → project_types                    | restrictOnDelete   |                                                                  |
 | `education_level_id`                          | FK → education_levels nullable        | restrictOnDelete   | Snapshot del nivel al registrar; vacío si no hay alumno (REP-R25)|
 | `project_period_id`                           | FK → project_periods nullable         | restrictOnDelete   | Temporada; null = legado / sin periodo                           |
+| `lead_user_id`                                | FK → users nullable                   | nullOnDelete       | Alumno titular; vacío si se creó sin alumno (REP-R30)            |
 | `academic_period_id`                          | FK → academic_periods nullable        | restrictOnDelete   | Debe coincidir con el de la temporada si hay `project_period_id` |
 | `curriculum_requirement_id`                   | FK → curriculum_requirements nullable | restrictOnDelete   | Snapshot del requisito del plan; null = fuera de plan / legado   |
 | `term_number`                                 | unsigned tinyint nullable             |                    | Cuatrimestre del plan al que corresponde el proyecto             |

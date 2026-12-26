@@ -265,6 +265,11 @@ final class UserProvisioningService
             'curp' => $data['curp'] ?? null,
         ];
 
+        // Editing the user only sends some fields; the rest of the profile stays as it is.
+        if (! $createOnly && $user->studentProfile()->exists()) {
+            $payload = array_intersect_key($payload, ['career_id' => true, ...$data]);
+        }
+
         $profile = StudentProfile::query()->updateOrCreate(
             ['user_id' => $user->id],
             $payload,

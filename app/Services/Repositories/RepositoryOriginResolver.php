@@ -76,6 +76,13 @@ class RepositoryOriginResolver
 
         $type = $this->typeWithoutPeriod((string) ($input['project_type'] ?? ''));
 
+        if ($actor->isAcademicUser()) {
+            $this->fail(self::PROJECT_ERROR, sprintf(
+                '%s solo lo puede crear un docente o director. Pide que lo registre contigo como alumno titular.',
+                $type->name,
+            ));
+        }
+
         return $lead !== null
             ? $this->fromProfile($type, $lead, $errorKey)
             : $this->fromManualFields($type, $actor, $input);

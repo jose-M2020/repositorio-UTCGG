@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AcademicStatus;
 use App\Models\User;
 use App\Services\Repositories\RepositoryOriginResolver;
+use App\Services\Repositories\RepositoryPeriodGuard;
 use App\Support\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,35 +22,38 @@ class RepositoryCandidateController extends Controller implements HasMiddleware
         ];
     }
 
-    public function index(Request $request, RepositoryOriginResolver $originResolver): JsonResponse
-    {
+    public function index(
+        Request $request,
+        RepositoryOriginResolver $originResolver,
+        RepositoryPeriodGuard $periodGuard,
+    ): JsonResponse {
         $filters = $request->validate([
             'query' => ['nullable', 'string', 'max:255'],
             'project_period_id' => ['nullable', 'integer'],
             'career' => ['nullable', 'string', 'max:80'],
-            'exclude' => ['nullable', 'integer'],
+            // Collaborators of a project with an open team: any career (REP-R31).
+            'any_career' => ['nullable', 'boolean'],
+            'lead_user_id' => ['nullable', 'integer'],
             'per_page' => ['nullable', 'integer', 'between:1,50'],
         ]);
 
         $actor = $request->user();
-        $scope = $actor->isAcademicUser()
+        $scope = $actor->isAcademicUser() || $request->boolean('any_career')
             ? null
             : $originResolver->careerScope($actor);
+        $periodId = filled($filters['project_period_id'] ?? null) ? (int) $filters['project_period_id'] : null;
+        $leadId = $actor->isAcademicUser() ? $actor->id : ($filters['lead_user_id'] ?? null);
+        $term = $periodId !== null && $leadId !== null
+            ? $periodGuard->termOf($periodId, (int) $leadId)
+            : null;
         $search = trim((string) ($filters['query'] ?? ''));
 
         $candidates = User::query()
-            ->academicUsers()
-            ->whereKeyNot(array_filter([$actor->id, $filters['exclude'] ?? null]))
-            ->whereHas('studentProfile', fn ($profile) => $profile
-                ->where('academic_status', AcademicStatus::Active->value)
-                ->when($scope !== null, fn ($query) => $query->whereIn('career_id', $scope))
-                ->when(
-                    filled($filters['career'] ?? null),
-                    fn ($query) => $query->whereHas('career', fn ($career) => $career->where('code', $filters['career'])),
-                ))
+            ->eligibleForTeam($scope, $periodId, $term)
+            ->whereKeyNot(array_filter([$actor->id, $leadId]))
             ->when(
-                filled($filters['project_period_id'] ?? null),
-                fn ($query) => $query->availableForPeriod((int) $filters['project_period_id']),
+                filled($filters['career'] ?? null),
+                fn ($query) => $query->whereRelation('studentProfile.career', 'code', $filters['career']),
             )
             ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner
                 ->where('first_name', 'like', "%{$search}%")

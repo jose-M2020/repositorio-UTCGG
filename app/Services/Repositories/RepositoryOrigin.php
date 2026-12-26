@@ -29,6 +29,7 @@ final readonly class RepositoryOrigin
             'education_level_id' => $this->educationLevelId,
             'generation' => $this->generation,
             'project_period_id' => $this->projectPeriodId,
+            'lead_user_id' => $this->lead?->id,
             'curriculum_requirement_id' => $this->curriculumRequirementId,
             'term_number' => $this->termNumber,
         ];

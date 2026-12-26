@@ -40,7 +40,7 @@ No cubre elegibilidad como asesor académico: ver [07-academic-advisors.md](07-a
 | USR-R11 | Cambio `academic` → no academic marca estudiante `academic_status = graduated`. |
 | USR-R12 | `teacher_profiles.can_be_advisor` (default `true`) controla elegibilidad como asesor académico y verificación BA como teacher. |
 | USR-R13 | Alta de alumno con periodo de ingreso y plan aplicable ejecuta `StudentLifecycle::registerStudent` (generación, plan, etapa `in_progress`, ancla `term_academic_period_id`). |
-| USR-R14 | `generation` y `education_level_id` del alumno los mantiene el servicio de ciclo de vida; no se editan manualmente en formularios. |
+| USR-R14 | `generation` y `education_level_id` del alumno los mantiene el servicio de ciclo de vida; no se editan manualmente en formularios. Editar al alumno desde Usuarios solo guarda los campos enviados; el resto de su perfil no cambia. |
 | USR-R15 | Si `academic_status` ≠ `active`, el cuatrimestre queda congelado (no avanza por cohorte hasta reanudar). |
 | USR-R16 | Acciones de ciclo de vida (egreso de etapa, baja, reanudar) requieren `students.lifecycle` (carreras del gestor) o `students.lifecycle.any`. |
 | USR-R17 | Fuente de verdad del ingreso = `entry_academic_period_id`; `generation` es solo etiqueta de ciclo. |

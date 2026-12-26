@@ -10,11 +10,13 @@ use App\Models\ProjectPeriod;
 use App\Models\ProjectType;
 use App\Models\Repository;
 use App\Services\Repositories\RepositoryMemberCareerGuard;
+use App\Services\Repositories\RepositoryPeriodGuard;
 use App\Support\Permissions;
 use App\Support\UserRoles;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\RequiredIf;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
 
 class UpdateRepositoryRequest extends FormRequest
@@ -83,12 +85,17 @@ class UpdateRepositoryRequest extends FormRequest
         return Rule::requiredIf(function (): bool {
             /** @var Repository $repository */
             $repository = $this->route('repository');
-            $type = $this->has('project_type')
-                ? ProjectType::query()->where('code', $this->string('project_type')->toString())->first()
-                : $repository->projectType;
 
-            return (bool) $type?->requires_academic_advisor;
+            return (bool) $this->targetType($repository)?->requires_academic_advisor;
         });
+    }
+
+    /** Project type the repository will have after the update. */
+    private function targetType(Repository $repository): ?ProjectType
+    {
+        return $this->has('project_type')
+            ? ProjectType::query()->where('code', $this->string('project_type')->toString())->first()
+            : $repository->projectType;
     }
 
     /** REP-R29: the academic data is copied at creation; only an admin corrects it. */
@@ -122,12 +129,8 @@ class UpdateRepositoryRequest extends FormRequest
 
             /** @var Repository $repository */
             $repository = $this->route('repository');
-            $projectTypeCode = $this->has('project_type')
-                ? $this->string('project_type')->toString()
-                : $repository->projectType()->value('code');
-            $projectType = ProjectType::query()
-                ->where('code', $projectTypeCode)
-                ->first();
+            $projectType = $this->targetType($repository);
+            $typeChanges = $projectType !== null && (int) $projectType->id !== (int) $repository->project_type_id;
 
             $periodId = $this->has('project_period_id')
                 ? $this->input('project_period_id')
@@ -147,7 +150,7 @@ class UpdateRepositoryRequest extends FormRequest
                 return;
             }
 
-            if ($repository->project_period_id === null && blank($periodId)) {
+            if (! $typeChanges && $repository->project_period_id === null && blank($periodId)) {
                 return;
             }
 
@@ -177,8 +180,68 @@ class UpdateRepositoryRequest extends FormRequest
                     'project_period_id',
                     'El periodo debe corresponder al tipo de proyecto y estar abierto (o ser el actual).',
                 );
+
+                return;
             }
+
+            $this->ensureTeamFitsPeriod($validator, $repository, $period);
         });
+    }
+
+    /**
+     * REP-R34: with another type or period, the academic members must still
+     * follow the team rules: career, enrollment and same term.
+     */
+    private function ensureTeamFitsPeriod(Validator $validator, Repository $repository, ProjectPeriod $period): void
+    {
+        if ((int) $period->id === (int) $repository->project_period_id) {
+            return;
+        }
+
+        $memberIds = $repository->users()
+            ->academicUsers()
+            ->pluck('users.id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+
+        if ($memberIds === []) {
+            return;
+        }
+
+        // A new main career is already checked in ensureMainCareerKeepsTeam.
+        if ($repository->hasOpenTeam() && ! $this->changesCareer($repository)) {
+            $outside = app(RepositoryMemberCareerGuard::class)
+                ->membersOutside($repository, $repository->memberCareerIds());
+
+            if ($outside !== []) {
+                $validator->errors()->add('project_type', sprintf(
+                    'Hay alumnos de otra carrera en el equipo: %s. Agrega su carrera como adicional o quítalos primero.',
+                    implode(', ', $outside),
+                ));
+            }
+        }
+
+        $periodGuard = app(RepositoryPeriodGuard::class);
+        $leadId = in_array((int) $repository->lead_user_id, $memberIds, true)
+            ? (int) $repository->lead_user_id
+            : $memberIds[0];
+
+        try {
+            $periodGuard->assertAvailable(
+                (int) $period->id,
+                $memberIds,
+                'project_period_id',
+                $periodGuard->termOf((int) $period->id, $leadId),
+            );
+        } catch (ValidationException $exception) {
+            $validator->errors()->merge($exception->errors());
+        }
+    }
+
+    private function changesCareer(Repository $repository): bool
+    {
+        return $this->has('career')
+            && $this->string('career')->toString() !== $repository->career?->code;
     }
 
     /**
@@ -220,7 +283,11 @@ class UpdateRepositoryRequest extends FormRequest
             $guard = app(RepositoryMemberCareerGuard::class);
             $problems = [];
 
-            $outside = $guard->membersOutside($repository, [(int) $careerId, ...$additionalIds]);
+            // An open team has no career rule (REP-R31).
+            $targetType = $this->targetType($repository);
+            $outside = $targetType !== null && ! $targetType->requires_academic_advisor
+                ? []
+                : $guard->membersOutside($repository, [(int) $careerId, ...$additionalIds]);
             if ($outside !== []) {
                 $problems[] = sprintf(
                     'Con esta carrera quedarían fuera del equipo: %s. Agrega su carrera como adicional o quítalos del equipo primero.',

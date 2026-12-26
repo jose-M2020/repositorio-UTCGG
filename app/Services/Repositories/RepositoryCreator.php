@@ -2,11 +2,9 @@
 
 namespace App\Services\Repositories;
 
-use App\Enums\AcademicStatus;
 use App\Models\Repository;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 /** Creates a repository with its team; nothing is saved if a rule fails (REP-R27). */
 class RepositoryCreator
@@ -32,14 +30,17 @@ class RepositoryCreator
                 array_filter([$leadId, $actor->id]),
             )));
 
-            $this->assertActiveCollaborators($collaboratorIds);
-
             if ($origin->projectPeriodId !== null) {
                 $leadKey = $actor->isAcademicUser()
                     ? RepositoryOriginResolver::PROJECT_ERROR
                     : 'lead_user_id';
                 $this->periodGuard->assertAvailable($origin->projectPeriodId, [(int) $leadId], $leadKey);
-                $this->periodGuard->assertAvailable($origin->projectPeriodId, $collaboratorIds, 'member_ids');
+                $this->periodGuard->assertAvailable(
+                    $origin->projectPeriodId,
+                    $collaboratorIds,
+                    'member_ids',
+                    $origin->termNumber,
+                );
             }
 
             $repository = Repository::query()->create([
@@ -59,28 +60,5 @@ class RepositoryCreator
 
             return $repository;
         });
-    }
-
-    /**
-     * @param  list<int>  $userIds
-     */
-    private function assertActiveCollaborators(array $userIds): void
-    {
-        if ($userIds === []) {
-            return;
-        }
-
-        $activeCount = User::query()
-            ->academicUsers()
-            ->whereIn('id', $userIds)
-            ->whereHas('studentProfile', fn ($query) => $query
-                ->where('academic_status', AcademicStatus::Active->value))
-            ->count();
-
-        if ($activeCount !== count($userIds)) {
-            throw ValidationException::withMessages([
-                'member_ids' => 'Solo puedes agregar alumnos activos como colaboradores.',
-            ]);
-        }
     }
 }

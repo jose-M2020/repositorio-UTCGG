@@ -633,6 +633,7 @@ class RepositoryController extends Controller implements HasMiddleware
                     'email' => $user->email,
                     'career_name' => $user->studentProfile?->career?->name,
                     'is_responsible' => ! $user->isAcademicUser(),
+                    'is_lead' => (int) $repository->lead_user_id === (int) $user->id,
                 ])->values()->all()
                 : [],
         ];

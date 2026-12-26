@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Repositories\RepositoryCreateOptions;
 use App\Support\Permissions;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -55,6 +56,8 @@ class HandleInertiaRequests extends Middleware
                     ]
                     : null,
                 'abilities' => Permissions::sharedAbilities($user),
+                'can_create_repository' => fn (): bool => $user !== null
+                    && app(RepositoryCreateOptions::class)->canCreate($user),
             ],
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),

@@ -2,6 +2,7 @@
 
 namespace App\Services\Repositories;
 
+use App\Enums\AcademicStatus;
 use App\Models\Repository;
 use App\Models\RepositoryAdvisor;
 use App\Models\User;
@@ -10,6 +11,9 @@ use Illuminate\Validation\ValidationException;
 class RepositoryMemberCareerGuard
 {
     /**
+     * Active academic users (REP-R20) of an allowed career, or of any career
+     * when the project has an open team (REP-R31).
+     *
      * @param  list<int>  $userIds
      */
     public function assertEligibleMembers(Repository $repository, array $userIds, string $errorKey = 'user_ids'): void
@@ -18,12 +22,28 @@ class RepositoryMemberCareerGuard
             return;
         }
 
-        $allowedCareerIds = $repository->memberCareerIds();
-
         $users = User::query()
             ->whereIn('id', $userIds)
-            ->with('studentProfile:id,user_id,career_id')
+            ->with('studentProfile:id,user_id,career_id,academic_status')
             ->get();
+
+        $inactive = $users->reject(fn (User $user): bool => $user->isAcademicUser()
+            && $user->studentProfile?->academic_status === AcademicStatus::Active);
+
+        if ($inactive->isNotEmpty() || $users->count() !== count(array_unique($userIds))) {
+            throw ValidationException::withMessages([
+                $errorKey => trim(sprintf(
+                    'Solo puedes agregar alumnos activos como colaboradores. %s',
+                    $inactive->map(fn (User $user): string => $user->fullName())->implode(', '),
+                )),
+            ]);
+        }
+
+        $allowedCareerIds = $repository->teamCareerIds();
+
+        if ($allowedCareerIds === null) {
+            return;
+        }
 
         foreach ($users as $user) {
             $memberCareerId = $user->studentProfile?->career_id;

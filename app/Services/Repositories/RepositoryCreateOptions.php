@@ -2,6 +2,7 @@
 
 namespace App\Services\Repositories;
 
+use App\Enums\AcademicStatus;
 use App\Enums\ParticipantStatus;
 use App\Enums\ProjectPeriodStatus;
 use App\Models\Career;
@@ -10,6 +11,8 @@ use App\Models\ProjectPeriod;
 use App\Models\ProjectPeriodParticipant;
 use App\Models\ProjectType;
 use App\Models\User;
+use App\Support\Permissions;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 
 /** What the create page offers: ready-made projects to academic users, fields to staff. */
@@ -32,6 +35,36 @@ class RepositoryCreateOptions
             : ['mode' => self::MODE_STAFF, ...$this->staffOptions($user)];
     }
 
+    /** Whether to offer "Crear repositorio": academic users need an available project. */
+    public function canCreate(User $user): bool
+    {
+        if (! $user->can(Permissions::REPOSITORIES_CREATE)) {
+            return false;
+        }
+
+        if (! $user->isAcademicUser()) {
+            return true;
+        }
+
+        return $user->studentProfile?->academic_status === AcademicStatus::Active
+            && $this->openParticipations($user)
+                ->whereDoesntHave('period.repositories.users', fn ($query) => $query->whereKey($user->id))
+                ->exists();
+    }
+
+    /**
+     * Current enrollments of the user in open project periods.
+     *
+     * @return Builder<ProjectPeriodParticipant>
+     */
+    private function openParticipations(User $user): Builder
+    {
+        return ProjectPeriodParticipant::query()
+            ->where('user_id', $user->id)
+            ->where('status', ParticipantStatus::Enrolled->value)
+            ->whereHas('period', fn ($query) => $query->where('status', ProjectPeriodStatus::Open->value));
+    }
+
     /**
      * @return array{projects: list<array<string, mixed>>, notices: list<string>}
      */
@@ -40,10 +73,7 @@ class RepositoryCreateOptions
         $projects = [];
         $notices = [];
 
-        $participations = ProjectPeriodParticipant::query()
-            ->where('user_id', $user->id)
-            ->where('status', ParticipantStatus::Enrolled->value)
-            ->whereHas('period', fn ($query) => $query->where('status', ProjectPeriodStatus::Open->value))
+        $participations = $this->openParticipations($user)
             ->with(['period.projectType', 'period.academicPeriod'])
             ->get();
 
@@ -68,15 +98,7 @@ class RepositoryCreateOptions
                 continue;
             }
 
-            $projects[] = $this->presentProject($origin, $period->projectType, $period);
-        }
-
-        foreach ($this->typesWithoutPeriod() as $type) {
-            try {
-                $projects[] = $this->presentProject($this->originResolver->fromProfile($type, $user), $type);
-            } catch (ValidationException $exception) {
-                $notices[] = $exception->validator->errors()->first();
-            }
+            $projects[] = $this->presentProject($origin, $period);
         }
 
         return [
@@ -88,16 +110,17 @@ class RepositoryCreateOptions
     /**
      * @return array<string, mixed>
      */
-    private function presentProject(RepositoryOrigin $origin, ProjectType $type, ?ProjectPeriod $period = null): array
+    private function presentProject(RepositoryOrigin $origin, ProjectPeriod $period): array
     {
+        $type = $period->projectType;
         $career = Career::query()->find($origin->careerId, ['id', 'code', 'name']);
 
         return [
-            'key' => $period !== null ? "period-{$period->id}" : "type-{$type->code}",
+            'key' => "period-{$period->id}",
             'project_type' => $type->code,
             'project_type_name' => $type->name,
-            'project_period_id' => $period?->id,
-            'period_name' => $period?->academicPeriod?->name,
+            'project_period_id' => $period->id,
+            'period_name' => $period->academicPeriod?->name,
             'career' => $career?->code,
             'career_name' => $career?->name,
             'education_level_name' => EducationLevel::query()->whereKey($origin->educationLevelId)->value('name'),
@@ -144,17 +167,5 @@ class RepositoryCreateOptions
                 ->all(),
             'education_levels' => EducationLevel::optionsByCode(),
         ];
-    }
-
-    /**
-     * @return iterable<ProjectType>
-     */
-    private function typesWithoutPeriod(): iterable
-    {
-        return ProjectType::query()
-            ->active()
-            ->ordered()
-            ->where('requires_academic_advisor', false)
-            ->get();
     }
 }

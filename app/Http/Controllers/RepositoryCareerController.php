@@ -47,7 +47,7 @@ class RepositoryCareerController extends Controller implements HasMiddleware
             $repository->memberCareerIds(),
             [(int) $repositoryCareer->career_id],
         ));
-        $outside = $guard->membersOutside($repository, $remaining);
+        $outside = $repository->hasOpenTeam() ? [] : $guard->membersOutside($repository, $remaining);
 
         if ($outside !== []) {
             return back()->withErrors(['remove_career' => sprintf(

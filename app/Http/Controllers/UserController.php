@@ -21,6 +21,7 @@ use App\Models\Career;
 use App\Models\Repository;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\Repositories\RepositoryPeriodGuard;
 use App\Services\Users\UserShow\UserShowPresenter;
 use App\Support\Permissions;
 use App\Support\UserRoles;
@@ -279,10 +280,14 @@ class UserController extends Controller implements HasMiddleware
         ]);
     }
 
-    public function search(Request $request, ?Repository $repository = null): JsonResponse
-    {
+    public function search(
+        Request $request,
+        RepositoryPeriodGuard $periodGuard,
+        ?Repository $repository = null,
+    ): JsonResponse {
         $search = $request->string('query')->toString();
         $authUser = $request->user();
+        $openTeam = $repository?->hasOpenTeam() === true;
 
         $roleFilter = $request->string('role')->toString();
         $roles = match (true) {
@@ -294,7 +299,7 @@ class UserController extends Controller implements HasMiddleware
         $users = User::query()
             ->latest('id')
             ->when(
-                UserRoles::isCareerScoped($authUser) && $authUser,
+                ! $openTeam && UserRoles::isCareerScoped($authUser) && $authUser,
                 function ($query) use ($authUser): void {
                     $managed = $authUser->managedCareerIds();
                     if ($managed->isNotEmpty()) {
@@ -302,19 +307,13 @@ class UserController extends Controller implements HasMiddleware
                     }
                 },
             )
-            ->when($repository !== null, function ($query) use ($repository): void {
-                // Students of the main or additional careers that are not members yet (REP-R20).
-                $query->academicUsers()->whereHas(
-                    'studentProfile',
-                    fn ($profile) => $profile->whereIn('career_id', $repository->memberCareerIds()),
-                )->whereDoesntHave(
-                    'repositories',
-                    fn ($repositories) => $repositories->whereKey($repository->id),
-                )->when(
-                    $repository->project_period_id !== null,
-                    fn ($candidates) => $candidates->availableForPeriod((int) $repository->project_period_id),
-                );
-            })
+            ->when($repository !== null, fn ($query) => $query
+                ->eligibleForTeam(
+                    $repository->teamCareerIds(),
+                    $repository->project_period_id,
+                    $periodGuard->teamTerm($repository),
+                )
+                ->whereDoesntHave('repositories', fn ($repositories) => $repositories->whereKey($repository->id)))
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($inner) use ($search): void {
                     $inner->where('first_name', 'like', "%{$search}%")

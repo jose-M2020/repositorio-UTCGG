@@ -29,6 +29,8 @@ class RepositoryManageView
             && $repository->period?->status === ProjectPeriodStatus::Open;
         $payload['can_edit_academic'] = $user?->hasRole(UserRoles::ADMIN) === true;
         $payload['can_remove_responsible'] = $user !== null && RepositoryOriginResolver::canRemoveResponsible($user);
+        $payload['has_open_team'] = $repository->hasOpenTeam();
+        $payload['can_manage_team'] = $user !== null && $repository->teamCanBeManagedBy($user);
         $payload['max_co_advisors'] = (int) config('projects.max_co_advisors');
 
         if (is_array($payload['active_advisor'] ?? null)) {

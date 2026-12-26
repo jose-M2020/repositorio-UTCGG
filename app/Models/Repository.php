@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AdvisorRole;
 use App\Observers\RepositoryObserver;
+use App\Support\UserRoles;
 use Database\Factories\RepositoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -25,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int|null $project_type_id
  * @property int|null $education_level_id
  * @property int|null $project_period_id
+ * @property int|null $lead_user_id
  * @property int|null $company_id
  * @property string|null $generation
  * @property string|null $images
@@ -44,6 +46,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'project_type_id',
     'education_level_id',
     'project_period_id',
+    'lead_user_id',
     'academic_period_id',
     'curriculum_requirement_id',
     'term_number',
@@ -89,6 +92,34 @@ class Repository extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'repository_user')->withTimestamps();
+    }
+
+    /**
+     * Project types configured without project periods accept active academic
+     * users of any career and term (REP-R31).
+     */
+    public function hasOpenTeam(): bool
+    {
+        return $this->projectType !== null && ! $this->projectType->requires_academic_advisor;
+    }
+
+    /**
+     * Careers that can join the team, or null when any career can (open team).
+     *
+     * @return list<int>|null
+     */
+    public function teamCareerIds(): ?array
+    {
+        return $this->hasOpenTeam() ? null : $this->memberCareerIds();
+    }
+
+    /** With an open team, only the lead, the staff responsible and admins change it (REP-R32). */
+    public function teamCanBeManagedBy(User $member): bool
+    {
+        return ! $this->hasOpenTeam()
+            || ! $member->isAcademicUser()
+            || $member->hasRole(UserRoles::ADMIN)
+            || (int) $this->lead_user_id === (int) $member->id;
     }
 
     public function files(): HasMany
