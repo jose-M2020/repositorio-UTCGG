@@ -265,14 +265,9 @@ final class UserProvisioningService
             'curp' => $data['curp'] ?? null,
         ];
 
-        // Editing the user only sends some fields; the rest of the profile stays as it is.
-        if (! $createOnly && $user->studentProfile()->exists()) {
-            $payload = array_intersect_key($payload, ['career_id' => true, ...$data]);
-        }
-
         $profile = StudentProfile::query()->updateOrCreate(
             ['user_id' => $user->id],
-            $payload,
+            $this->profileValues($user->studentProfile()->exists(), $payload, ['career_id' => $careerId, ...$data]),
         );
 
         if ($createOnly && $profile->curriculum_id === null) {
@@ -296,24 +291,30 @@ final class UserProvisioningService
             return;
         }
 
+        $primaryCareerId = $data['primary_career_id'] ?? $this->resolveCareerId($data, required: false);
+
+        $payload = [
+            'employee_number' => $data['employee_number'] ?? null,
+            'primary_career_id' => $primaryCareerId,
+            'department' => $data['department'] ?? null,
+            'academic_degree' => $data['academic_degree'] ?? null,
+            'specialty' => $data['specialty'] ?? null,
+            'contract_type' => $data['contract_type'] ?? null,
+            'hired_at' => $data['hired_at'] ?? null,
+            'office' => $data['office'] ?? null,
+            'public_bio' => $data['public_bio'] ?? null,
+            'research_lines' => $data['research_lines'] ?? null,
+            'orcid' => $data['orcid'] ?? null,
+            'can_be_advisor' => ! array_key_exists('can_be_advisor', $data) || (bool) $data['can_be_advisor'],
+        ];
+
         TeacherProfile::query()->updateOrCreate(
             ['user_id' => $user->id],
-            [
-                'employee_number' => $data['employee_number'] ?? null,
-                'primary_career_id' => $data['primary_career_id'] ?? $this->resolveCareerId($data, required: false),
-                'department' => $data['department'] ?? null,
-                'academic_degree' => $data['academic_degree'] ?? null,
-                'specialty' => $data['specialty'] ?? null,
-                'contract_type' => $data['contract_type'] ?? null,
-                'hired_at' => $data['hired_at'] ?? null,
-                'office' => $data['office'] ?? null,
-                'public_bio' => $data['public_bio'] ?? null,
-                'research_lines' => $data['research_lines'] ?? null,
-                'orcid' => $data['orcid'] ?? null,
-                'can_be_advisor' => array_key_exists('can_be_advisor', $data)
-                    ? (bool) $data['can_be_advisor']
-                    : (bool) ($user->teacherProfile?->can_be_advisor ?? true),
-            ],
+            $this->profileValues(
+                $user->teacherProfile()->exists(),
+                $payload,
+                $primaryCareerId === null ? $data : ['primary_career_id' => $primaryCareerId, ...$data],
+            ),
         );
 
         $this->syncTeacherCareerAssignments($user, $data, $actor);
@@ -328,16 +329,31 @@ final class UserProvisioningService
             return;
         }
 
+        $payload = [
+            'employee_number' => $data['employee_number'] ?? null,
+            'job_title' => $data['job_title'] ?? 'Personal',
+            'department' => $data['department'] ?? null,
+            'hired_at' => $data['hired_at'] ?? null,
+            'office' => $data['office'] ?? null,
+        ];
+
         StaffProfile::query()->updateOrCreate(
             ['user_id' => $user->id],
-            [
-                'employee_number' => $data['employee_number'] ?? null,
-                'job_title' => $data['job_title'] ?? 'Personal',
-                'department' => $data['department'] ?? null,
-                'hired_at' => $data['hired_at'] ?? null,
-                'office' => $data['office'] ?? null,
-            ],
+            $this->profileValues($user->staffProfile()->exists(), $payload, $data),
         );
+    }
+
+    /**
+     * A new profile takes every value. Editing a user only sends some fields, so
+     * an existing profile only changes those and keeps the rest (USR-R14).
+     *
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, mixed>  $sent
+     * @return array<string, mixed>
+     */
+    private function profileValues(bool $profileExists, array $payload, array $sent): array
+    {
+        return $profileExists ? array_intersect_key($payload, $sent) : $payload;
     }
 
     /**

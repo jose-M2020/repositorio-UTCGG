@@ -62,8 +62,7 @@ final class AcademicCalendarService
         $cells = [];
         $types = ProjectType::query()
             ->active()
-            ->where('requires_term', true)
-            ->where('code', '!=', 'special_project')
+            ->planned()
             ->ordered()
             ->get(['id', 'code', 'name']);
 

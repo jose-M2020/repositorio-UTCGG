@@ -100,7 +100,7 @@ Ejemplo: alumno en cua. 4 anclado a Ene–Abr 2025; periodo destino Sep–Dic 20
 
 ## Flujo B — Generar temporadas de proyecto (§9.4)
 
-Para un `academic_period`, el servicio proyecta alumnos por tipo (`TermProjection`) y `firstOrCreate` en `project_periods` con `status = draft`, omitiendo `special_project` y tipos sin demanda.
+Para un `academic_period`, el servicio proyecta alumnos por tipo (`TermProjection`) y `firstOrCreate` en `project_periods` con `status = draft`, solo para tipos con `requires_academic_advisor` y `requires_term` que tengan demanda. El calendario usa los mismos tipos; ninguno se excluye por su código.
 
 - HTTP: `POST academic-periods/{id}/generate-project-periods` (permiso `academic_periods.manage`).
 - CLI: `php artisan academic:generate-project-periods {id|code}`.

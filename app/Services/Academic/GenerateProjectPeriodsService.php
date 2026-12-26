@@ -32,8 +32,7 @@ final class GenerateProjectPeriodsService
 
         $types = ProjectType::query()
             ->active()
-            ->where('requires_term', true)
-            ->where('code', '!=', 'special_project')
+            ->planned()
             ->get();
 
         foreach ($types as $type) {

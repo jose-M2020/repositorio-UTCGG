@@ -62,6 +62,14 @@ class ProjectType extends Model
         return $query->where('is_active', true);
     }
 
+    /** Types that use project periods and follow the study plan, so their periods can be projected. */
+    public function scopePlanned(Builder $query): Builder
+    {
+        return $query
+            ->where('requires_academic_advisor', true)
+            ->where('requires_term', true);
+    }
+
     public function scopeOrdered(Builder $query): Builder
     {
         return $query->orderBy('sort_order')->orderBy('name');
