@@ -2,16 +2,18 @@
 
 namespace Database\Seeders;
 
-use Database\Seeders\Demo\Advisors\AcademicAdvisorCapacitySeeder;
-use Database\Seeders\Demo\Advisors\BusinessAdvisorScenariosSeeder;
 use Database\Seeders\Demo\Academic\AcademicPeriodsSeeder;
 use Database\Seeders\Demo\Academic\DevelopmentCurriculumSeeder;
+use Database\Seeders\Demo\Advisors\AcademicAdvisorCapacitySeeder;
+use Database\Seeders\Demo\Advisors\BusinessAdvisorScenariosSeeder;
 use Database\Seeders\Demo\DemoSuiteSeeder;
+use Database\Seeders\Demo\Projects\PeriodEnrollmentsDemoSeeder;
 use Database\Seeders\Demo\Projects\ProjectPeriodDemoSeeder;
 use Database\Seeders\Demo\Projects\RepositoriesDemoSeeder;
 use Database\Seeders\Demo\Support\DemoProfiles;
 use Database\Seeders\Demo\Users\StaffAccountsSeeder;
 use Database\Seeders\Demo\Users\Students\DroppedSeeder;
+use Database\Seeders\Demo\Users\Students\EngineeringSeeder;
 use Database\Seeders\Demo\Users\Students\FreshCohortSeeder;
 use Database\Seeders\Demo\Users\Students\GraduatedStageSeeder;
 use Database\Seeders\Demo\Users\Students\MidProgressSeeder;
@@ -86,6 +88,7 @@ class DatabaseSeeder extends Seeder
         // $this->call(StudentsSuiteSeeder::class);
         // $this->call(FreshCohortSeeder::class);
         // $this->call(MidProgressSeeder::class);
+        // $this->call(EngineeringSeeder::class);
         // $this->call(NearGraduationSeeder::class);
         // $this->call(TemporaryLeaveSeeder::class);
         // $this->call(DroppedSeeder::class);
@@ -93,8 +96,9 @@ class DatabaseSeeder extends Seeder
         // $this->call(TitledSeeder::class);
         // $this->call(WithoutAnchorSeeder::class);
         // $this->call(ProjectPeriodDemoSeeder::class);
-        // $this->call(RepositoriesDemoSeeder::class);
+        // $this->call(PeriodEnrollmentsDemoSeeder::class);
         // $this->call(AcademicAdvisorCapacitySeeder::class);
         // $this->call(BusinessAdvisorScenariosSeeder::class);
+        // $this->call(RepositoriesDemoSeeder::class);
     }
 }

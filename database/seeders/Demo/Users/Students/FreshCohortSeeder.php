@@ -31,27 +31,11 @@ class FreshCohortSeeder extends Seeder
             : ['TIC'];
         $count = max(0, (int) ($scenario['student_count'] ?? 5));
         $term = max(1, (int) ($scenario['term'] ?? 1));
-        $includeDefaultAccount = (bool) ($scenario['include_default_account'] ?? true);
 
         $careerIds = $this->careerIdsByCodes($careerCodes);
 
         foreach ($careerIds as $careerCode => $careerId) {
-            $created = 0;
-
-            if ($includeDefaultAccount && $careerCode === 'TIC' && $count > 0) {
-                $this->createFixedRegisteredStudent(
-                    'alumno@example.com',
-                    'Alumno',
-                    'Alumno',
-                    $entry,
-                    $careerId,
-                    currentTerm: $term,
-                    studentNumber: '2026001',
-                );
-                $created++;
-            }
-
-            for ($i = 1; $created < $count; $i++, $created++) {
+            for ($i = 1; $i <= $count; $i++) {
                 $this->createDemoRegisteredStudent(
                     'fresh',
                     $careerCode,

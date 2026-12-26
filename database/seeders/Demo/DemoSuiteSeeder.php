@@ -6,6 +6,7 @@ use Database\Seeders\Demo\Academic\AcademicPeriodsSeeder;
 use Database\Seeders\Demo\Academic\DevelopmentCurriculumSeeder;
 use Database\Seeders\Demo\Advisors\AcademicAdvisorCapacitySeeder;
 use Database\Seeders\Demo\Advisors\BusinessAdvisorScenariosSeeder;
+use Database\Seeders\Demo\Projects\PeriodEnrollmentsDemoSeeder;
 use Database\Seeders\Demo\Projects\ProjectPeriodDemoSeeder;
 use Database\Seeders\Demo\Projects\RepositoriesDemoSeeder;
 use Database\Seeders\Demo\Support\DemoProfileDefinition;
@@ -32,9 +33,10 @@ class DemoSuiteSeeder extends Seeder
             'careerCodes' => $careers,
         ]);
 
-        $this->call([
-            StaffAccountsSeeder::class,
-            TeachersPoolSeeder::class,
+        $this->call(StaffAccountsSeeder::class);
+
+        $this->callWith(TeachersPoolSeeder::class, [
+            'careerCodes' => $careers,
         ]);
 
         $this->callWith(StudentsSuiteSeeder::class, [
@@ -42,11 +44,19 @@ class DemoSuiteSeeder extends Seeder
             'defaultCareers' => $careers,
         ]);
 
+        $this->call(ProjectPeriodDemoSeeder::class);
+
+        $this->callWith(PeriodEnrollmentsDemoSeeder::class, [
+            'profile' => $profile,
+        ]);
+
         $this->call([
-            ProjectPeriodDemoSeeder::class,
-            RepositoriesDemoSeeder::class,
             AcademicAdvisorCapacitySeeder::class,
             BusinessAdvisorScenariosSeeder::class,
+        ]);
+
+        $this->callWith(RepositoriesDemoSeeder::class, [
+            'profile' => $profile,
         ]);
     }
 }

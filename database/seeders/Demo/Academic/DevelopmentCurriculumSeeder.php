@@ -7,13 +7,18 @@ use App\Models\Curriculum;
 use App\Models\EducationLevel;
 use App\Models\ProjectType;
 use App\Services\Academic\CurriculumService;
+use Database\Seeders\Demo\Support\DemoProjectSlot;
 use Illuminate\Database\Seeder;
 
 /**
- * Dev-only example curriculum seeded per career. Production plans are configured in the UI.
+ * Dev-only example curriculum seeded per career: TSU terms 1–6, Ingeniería
+ * 7–12, and one project requirement per DemoProjectSlot. Production plans
+ * are configured in the UI.
  */
 class DevelopmentCurriculumSeeder extends Seeder
 {
+    private const TERMS_PER_STAGE = 6;
+
     /**
      * @param  list<string>  $careerCodes
      */
@@ -21,10 +26,9 @@ class DevelopmentCurriculumSeeder extends Seeder
     {
         $tsu = EducationLevel::query()->where('code', 'TSU')->first();
         $ing = EducationLevel::query()->where('code', 'engineering')->first();
-        $integrative = ProjectType::query()->where('code', 'integrative')->first();
-        $internship = ProjectType::query()->where('code', 'internship')->first();
+        $typeIds = ProjectType::query()->pluck('id', 'code');
 
-        if ($tsu === null || $integrative === null || $internship === null) {
+        if ($tsu === null || ! $typeIds->has('integrative') || ! $typeIds->has('internship')) {
             return;
         }
 
@@ -44,38 +48,28 @@ class DevelopmentCurriculumSeeder extends Seeder
 
             $service->addStage($curriculum, [
                 'education_level_id' => $tsu->id,
-                'total_terms' => 6,
+                'total_terms' => self::TERMS_PER_STAGE,
                 'degree_title' => "TSU en {$career->name}",
             ]);
 
             if ($ing !== null) {
                 $service->addStage($curriculum->fresh(['stages']), [
                     'education_level_id' => $ing->id,
-                    'total_terms' => 6,
+                    'total_terms' => self::TERMS_PER_STAGE,
                     'degree_title' => "Ingeniería en {$career->name}",
                 ]);
             }
 
             $curriculum->refresh()->load('stages');
 
-            $service->addRequirement($curriculum, [
-                'project_type_id' => $integrative->id,
-                'term_number' => 6,
-            ]);
+            foreach (DemoProjectSlot::withPeriod() as $slot) {
+                if ($slot->term() > $curriculum->last_term_number) {
+                    continue;
+                }
 
-            if ($ing !== null) {
                 $service->addRequirement($curriculum, [
-                    'project_type_id' => $integrative->id,
-                    'term_number' => 9,
-                ]);
-                $service->addRequirement($curriculum, [
-                    'project_type_id' => $internship->id,
-                    'term_number' => 12,
-                ]);
-            } else {
-                $service->addRequirement($curriculum, [
-                    'project_type_id' => $internship->id,
-                    'term_number' => 6,
+                    'project_type_id' => $typeIds[$slot->projectTypeCode()],
+                    'term_number' => $slot->term(),
                 ]);
             }
         }

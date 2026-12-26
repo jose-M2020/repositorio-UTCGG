@@ -10,10 +10,12 @@ final readonly class DemoProfileDefinition
     /**
      * @param  list<DemoCareerCode>  $careers
      * @param  list<DemoScenarioDefinition>  $scenarios
+     * @param  list<DemoRepositoryDefinition>  $repositories
      */
     public function __construct(
         public array $careers,
         public array $scenarios,
+        public array $repositories = [],
     ) {}
 
     /**

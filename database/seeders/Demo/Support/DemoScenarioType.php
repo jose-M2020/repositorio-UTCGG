@@ -3,6 +3,7 @@
 namespace Database\Seeders\Demo\Support;
 
 use Database\Seeders\Demo\Users\Students\DroppedSeeder;
+use Database\Seeders\Demo\Users\Students\EngineeringSeeder;
 use Database\Seeders\Demo\Users\Students\FreshCohortSeeder;
 use Database\Seeders\Demo\Users\Students\GraduatedStageSeeder;
 use Database\Seeders\Demo\Users\Students\MidProgressSeeder;
@@ -19,6 +20,7 @@ enum DemoScenarioType: string
 {
     case FreshCohort = 'fresh_cohort';
     case MidProgress = 'mid_progress';
+    case Engineering = 'engineering';
     case NearGraduation = 'near_graduation';
     case TemporaryLeave = 'temporary_leave';
     case Dropped = 'dropped';
@@ -34,6 +36,7 @@ enum DemoScenarioType: string
         return match ($this) {
             self::FreshCohort => FreshCohortSeeder::class,
             self::MidProgress => MidProgressSeeder::class,
+            self::Engineering => EngineeringSeeder::class,
             self::NearGraduation => NearGraduationSeeder::class,
             self::TemporaryLeave => TemporaryLeaveSeeder::class,
             self::Dropped => DroppedSeeder::class,

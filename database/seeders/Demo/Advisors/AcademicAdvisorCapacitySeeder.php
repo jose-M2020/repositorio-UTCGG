@@ -9,18 +9,17 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Dev-only advisor capacity variants on open project periods.
+ * Dev-only advisor capacity variants on every open project period.
  */
 class AcademicAdvisorCapacitySeeder extends Seeder
 {
     public function run(): void
     {
-        $period = ProjectPeriod::query()
+        $periods = ProjectPeriod::query()
             ->where('status', ProjectPeriodStatus::Open)
-            ->orderByDesc('id')
-            ->first();
+            ->get();
 
-        if ($period === null) {
+        if ($periods->isEmpty()) {
             $this->command?->warn('AcademicAdvisorCapacitySeeder skipped: no open project period.');
 
             return;
@@ -40,17 +39,19 @@ class AcademicAdvisorCapacitySeeder extends Seeder
                 continue;
             }
 
-            AdvisorPeriodCapacity::query()->updateOrCreate(
-                [
-                    'project_period_id' => $period->id,
-                    'user_id' => $userId,
-                ],
-                [
-                    'max_projects' => $maxProjects,
-                    'is_available' => $isAvailable,
-                    'notes' => $notes,
-                ],
-            );
+            foreach ($periods as $period) {
+                AdvisorPeriodCapacity::query()->updateOrCreate(
+                    [
+                        'project_period_id' => $period->id,
+                        'user_id' => $userId,
+                    ],
+                    [
+                        'max_projects' => $maxProjects,
+                        'is_available' => $isAvailable,
+                        'notes' => $notes,
+                    ],
+                );
+            }
         }
     }
 }

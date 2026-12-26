@@ -11,13 +11,17 @@ use Database\Seeders\Concerns\ResolvesDemoCatalog;
 use Illuminate\Database\Seeder;
 
 /**
- * Dev-only teachers with advisor eligibility variants.
+ * Dev-only teachers: TIC eligibility variants, plus two teachers and one
+ * career director for every other demo career so each has eligible advisors.
  */
 class TeachersPoolSeeder extends Seeder
 {
     use ResolvesDemoCatalog;
 
-    public function run(): void
+    /**
+     * @param  list<string>  $careerCodes
+     */
+    public function run(array $careerCodes = ['TIC']): void
     {
         $ticCareerId = $this->ticCareerId();
 
@@ -26,6 +30,17 @@ class TeachersPoolSeeder extends Seeder
         }
 
         $startsAt = now()->startOfYear()->toDateString();
+
+        foreach ($this->careerIdsByCodes($careerCodes) as $code => $careerId) {
+            if ($code === 'TIC') {
+                continue;
+            }
+
+            $slug = strtolower($code);
+            $this->ensureCareerStaff("docente.{$slug}@example.com", UserRoles::TEACHER, CareerPosition::Teacher, 'Docente', $code, $careerId, $startsAt);
+            $this->ensureCareerStaff("docente.{$slug}.2@example.com", UserRoles::TEACHER, CareerPosition::Teacher, 'Docente 2', $code, $careerId, $startsAt);
+            $this->ensureCareerStaff("director.{$slug}@example.com", UserRoles::CAREER_DIRECTOR, CareerPosition::CareerDirector, 'Director', $code, $careerId, $startsAt);
+        }
 
         $teachers = [
             ['teacher.available@example.com', 'Ana', 'Disponible', true],
@@ -61,5 +76,36 @@ class TeachersPoolSeeder extends Seeder
                 ['starts_at' => $startsAt],
             );
         }
+    }
+
+    private function ensureCareerStaff(
+        string $email,
+        string $role,
+        CareerPosition $position,
+        string $firstName,
+        string $lastName,
+        int $careerId,
+        string $startsAt,
+    ): void {
+        $user = $this->ensureDemoUser($email, $role, [
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'user_type' => UserType::Workforce,
+        ]);
+
+        TeacherProfile::query()->updateOrCreate(
+            ['user_id' => $user->id],
+            ['primary_career_id' => $careerId, 'can_be_advisor' => true],
+        );
+
+        CareerAssignment::query()->firstOrCreate(
+            [
+                'user_id' => $user->id,
+                'career_id' => $careerId,
+                'position' => $position,
+                'ends_at' => null,
+            ],
+            ['starts_at' => $startsAt],
+        );
     }
 }

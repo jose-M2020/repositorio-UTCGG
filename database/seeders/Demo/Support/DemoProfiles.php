@@ -39,19 +39,25 @@ final class DemoProfiles
                     studentCount: 2,
                     entryPeriod: '2026-3',
                     term: 1,
-                    includeDefaultAccount: true,
                 ),
                 new DemoScenarioDefinition(
                     type: DemoScenarioType::MidProgress,
-                    studentCount: 1,
+                    studentCount: 11,
                     entryPeriod: '2025-1',
-                    terms: [3],
+                    terms: [3, 3, 4],
+                    includeDefaultAccount: true,
                 ),
                 new DemoScenarioDefinition(
                     type: DemoScenarioType::NearGraduation,
-                    studentCount: 1,
+                    studentCount: 4,
                     entryPeriod: '2024-3',
                     term: 6,
+                ),
+                new DemoScenarioDefinition(
+                    type: DemoScenarioType::Engineering,
+                    studentCount: 5,
+                    entryPeriod: '2022-3',
+                    terms: [9, 12],
                 ),
                 new DemoScenarioDefinition(
                     type: DemoScenarioType::TemporaryLeave,
@@ -84,6 +90,7 @@ final class DemoProfiles
                     studentCount: 1,
                 ),
             ],
+            repositories: self::repositories(1),
         );
     }
 
@@ -97,19 +104,25 @@ final class DemoProfiles
                     studentCount: 4,
                     entryPeriod: '2026-3',
                     term: 1,
-                    includeDefaultAccount: true,
                 ),
                 new DemoScenarioDefinition(
                     type: DemoScenarioType::MidProgress,
-                    studentCount: 3,
+                    studentCount: 13,
                     entryPeriod: '2025-1',
-                    terms: [3, 4],
+                    terms: [3, 3, 4],
+                    includeDefaultAccount: true,
                 ),
                 new DemoScenarioDefinition(
                     type: DemoScenarioType::NearGraduation,
-                    studentCount: 2,
+                    studentCount: 4,
                     entryPeriod: '2024-3',
                     term: 6,
+                ),
+                new DemoScenarioDefinition(
+                    type: DemoScenarioType::Engineering,
+                    studentCount: 6,
+                    entryPeriod: '2022-3',
+                    terms: [9, 12],
                 ),
                 new DemoScenarioDefinition(
                     type: DemoScenarioType::TemporaryLeave,
@@ -142,6 +155,7 @@ final class DemoProfiles
                     studentCount: 2,
                 ),
             ],
+            repositories: self::repositories(1),
         );
     }
 
@@ -160,19 +174,25 @@ final class DemoProfiles
                     studentCount: 90,
                     entryPeriod: '2026-3',
                     term: 1,
-                    includeDefaultAccount: true,
                 ),
                 new DemoScenarioDefinition(
                     type: DemoScenarioType::MidProgress,
                     studentCount: 80,
                     entryPeriod: '2025-1',
                     terms: [2, 3, 4, 5],
+                    includeDefaultAccount: true,
                 ),
                 new DemoScenarioDefinition(
                     type: DemoScenarioType::NearGraduation,
                     studentCount: 50,
                     entryPeriod: '2024-3',
-                    term: 11,
+                    term: 6,
+                ),
+                new DemoScenarioDefinition(
+                    type: DemoScenarioType::Engineering,
+                    studentCount: 30,
+                    entryPeriod: '2022-3',
+                    terms: [9, 12],
                 ),
                 new DemoScenarioDefinition(
                     type: DemoScenarioType::TemporaryLeave,
@@ -205,6 +225,66 @@ final class DemoProfiles
                     studentCount: 3,
                 ),
             ],
+            repositories: [
+                ...self::repositories(3),
+                new DemoRepositoryDefinition(
+                    slot: DemoProjectSlot::IntegrativeTsu,
+                    careers: [DemoCareerCode::Tic],
+                    teamSize: 3,
+                    additionalCareer: DemoCareerCode::RenewableEnergy,
+                    academicAdvisor: true,
+                ),
+            ],
         );
+    }
+
+    /**
+     * Repository cases shared by every profile; $scale multiplies the main ones.
+     * Needs, per career: term 3 = 5 × scale + 3 (closed period), term 6 = 2 × scale + 2,
+     * term 9 = 3 × scale, term 12 = scale + 1, plus 1 free user for Proyecto Especial.
+     *
+     * @return list<DemoRepositoryDefinition>
+     */
+    private static function repositories(int $scale): array
+    {
+        return [
+            DemoRepositoryDefinition::complete(DemoProjectSlot::IntegrativeTsu, $scale),
+            new DemoRepositoryDefinition(
+                slot: DemoProjectSlot::IntegrativeTsu,
+                count: $scale,
+                teamSize: 2,
+                author: DemoRepositoryAuthor::Teacher,
+            ),
+            DemoRepositoryDefinition::complete(DemoProjectSlot::InternshipTsu, $scale),
+            new DemoRepositoryDefinition(
+                slot: DemoProjectSlot::InternshipTsu,
+                count: $scale,
+                academicAdvisor: true,
+                businessAdvisor: DemoBusinessAdvisorState::Pending,
+                cover: true,
+                privateFiles: 1,
+            ),
+            new DemoRepositoryDefinition(
+                slot: DemoProjectSlot::InternshipTsu,
+                academicAdvisor: true,
+                businessAdvisor: DemoBusinessAdvisorState::Expired,
+            ),
+            new DemoRepositoryDefinition(slot: DemoProjectSlot::InternshipTsu),
+            DemoRepositoryDefinition::complete(DemoProjectSlot::IntegrativeEngineering, $scale),
+            DemoRepositoryDefinition::complete(DemoProjectSlot::InternshipEngineering, $scale),
+            new DemoRepositoryDefinition(
+                slot: DemoProjectSlot::InternshipEngineering,
+                academicAdvisor: true,
+                cover: true,
+            ),
+            DemoRepositoryDefinition::complete(DemoProjectSlot::Special),
+            new DemoRepositoryDefinition(
+                slot: DemoProjectSlot::Special,
+                author: DemoRepositoryAuthor::Teacher,
+                withLead: false,
+                privateFiles: 1,
+            ),
+            DemoRepositoryDefinition::complete(DemoProjectSlot::IntegrativeTsu, closedPeriod: true),
+        ];
     }
 }
