@@ -59,8 +59,9 @@ export const AddMembersSheet = ({
               <SheetHeader className="px-6 pr-14">
                 <SheetTitle>Agregar alumnos</SheetTitle>
                 <SheetDescription>
-                  Alumnos de {allowedCareers(repository)} que aún no están en el
-                  equipo. Para sumar otra carrera, agrégala en Configuración.
+                  {repository.has_open_team
+                    ? 'Alumnos activos de cualquier carrera y generación que aún no están en el equipo.'
+                    : `Alumnos de ${allowedCareers(repository)}, del mismo cuatrimestre y periodo, que aún no están en un proyecto. Para sumar otra carrera, agrégala en Configuración.`}
                 </SheetDescription>
                 <p className="text-xs font-medium text-primary tabular-nums">
                   {selectedIds.length} de {MAX_MEMBERS_PER_BATCH} seleccionados

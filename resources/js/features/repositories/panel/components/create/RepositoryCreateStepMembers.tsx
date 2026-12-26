@@ -34,9 +34,9 @@ export const RepositoryCreateStepMembers = ({
     <RepositoryCreateStep
       title="Colaboradores"
       description={
-        filters.periodId
-          ? 'Opcional. Alumnos de la carrera inscritos en el mismo periodo y sin proyecto.'
-          : 'Opcional. Alumnos activos de la carrera del proyecto.'
+        filters.anyCareer
+          ? 'Opcional. Alumnos activos de cualquier carrera y generación.'
+          : 'Opcional. Alumnos de la misma carrera y cuatrimestre, inscritos en el periodo y sin proyecto.'
       }
       isActive={isActive}
     >

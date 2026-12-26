@@ -83,4 +83,6 @@ export type AuthAbilities = Record<AuthAbilityKey, boolean>;
 export type Auth = {
   user: AuthUser | null;
   abilities: AuthAbilities;
+  /** False for academic users without an available project. */
+  can_create_repository: boolean;
 };

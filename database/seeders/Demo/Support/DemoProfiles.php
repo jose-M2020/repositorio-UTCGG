@@ -234,6 +234,16 @@ final class DemoProfiles
                     additionalCareer: DemoCareerCode::RenewableEnergy,
                     academicAdvisor: true,
                 ),
+                // Proyecto Especial with a member of another career and generation (REP-R31).
+                new DemoRepositoryDefinition(
+                    slot: DemoProjectSlot::Special,
+                    careers: [DemoCareerCode::Tic],
+                    additionalCareer: DemoCareerCode::RenewableEnergy,
+                    author: DemoRepositoryAuthor::Teacher,
+                    cover: true,
+                    publicFiles: 1,
+                    public: true,
+                ),
             ],
         );
     }

@@ -14,7 +14,7 @@ type RepositoriesMineContainerProps = {
 export const RepositoriesMineContainer = ({
   repositories,
 }: RepositoriesMineContainerProps) => {
-  const { flash } = usePage().props;
+  const { auth, flash } = usePage().props;
 
   return (
     <main className="page-container space-y-6 py-8">
@@ -25,9 +25,11 @@ export const RepositoriesMineContainer = ({
             Proyectos donde eres miembro.
           </p>
         </div>
-        <Link href={create.url()}>
-          <Button type="button">Nuevo</Button>
-        </Link>
+        {auth.can_create_repository ? (
+          <Link href={create.url()}>
+            <Button type="button">Nuevo</Button>
+          </Link>
+        ) : null}
       </header>
 
       {flash.status ? (

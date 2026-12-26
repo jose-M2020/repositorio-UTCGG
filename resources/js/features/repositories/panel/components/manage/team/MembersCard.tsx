@@ -22,7 +22,7 @@ type MembersCardProps = {
 export const MembersCard = ({ repository }: MembersCardProps) => {
   const [adding, setAdding] = useState(false);
   const members = repository.users.filter((user) => !user.is_responsible);
-  const columns = createMembersColumns(repository.slug);
+  const columns = createMembersColumns(repository);
 
   return (
     <Card>
@@ -34,20 +34,23 @@ export const MembersCard = ({ repository }: MembersCardProps) => {
           </Badge>
         </CardTitle>
         <CardDescription>
-          Solo alumnos de la carrera del repositorio o de sus carreras
-          adicionales.
+          {repository.has_open_team
+            ? 'Alumnos activos de cualquier carrera y generación. Solo el titular o el responsable cambian el equipo.'
+            : 'Solo alumnos de la carrera del repositorio o de sus carreras adicionales, del mismo cuatrimestre y periodo.'}
         </CardDescription>
-        <CardAction>
-          <Button
-            type="button"
-            size="sm"
-            aria-label="Agregar alumnos"
-            onClick={() => setAdding(true)}
-          >
-            <UserPlus aria-hidden="true" />
-            Agregar
-          </Button>
-        </CardAction>
+        {repository.can_manage_team ? (
+          <CardAction>
+            <Button
+              type="button"
+              size="sm"
+              aria-label="Agregar alumnos"
+              onClick={() => setAdding(true)}
+            >
+              <UserPlus aria-hidden="true" />
+              Agregar
+            </Button>
+          </CardAction>
+        ) : null}
       </CardHeader>
       <CardContent>
         <DataTable<RepositoryMember>

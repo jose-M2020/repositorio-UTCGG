@@ -39,8 +39,9 @@ export const ExtraCareersCard = ({
       <CardHeader>
         <CardTitle>Carreras adicionales</CardTitle>
         <CardDescription>
-          Permite colaboradores de otras carreras en proyectos
-          interdisciplinarios.
+          {repository.has_open_team
+            ? 'No hacen falta en este tipo de proyecto: el equipo ya acepta alumnos de cualquier carrera.'
+            : 'Permite colaboradores de otras carreras en proyectos interdisciplinarios.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -50,7 +51,7 @@ export const ExtraCareersCard = ({
           </Alert>
         )}
 
-        {careers.length === 0 ? (
+        {careers.length === 0 && !repository.has_open_team ? (
           <p className="text-sm text-muted-foreground">
             Sin carreras adicionales.
           </p>
@@ -81,35 +82,37 @@ export const ExtraCareersCard = ({
           </ul>
         )}
 
-        <Form
-          {...storeCareer.form(repository.slug)}
-          className="flex flex-wrap items-end gap-3"
-        >
-          {({ errors, processing }) => (
-            <>
-              <SelectField
-                id="career_id"
-                name="career_id"
-                label="Carrera"
-                required
-                error={errors.career_id}
-                placeholder="Selecciona"
-                options={careerOptions.map((career) => ({
-                  value: String(career.id),
-                  label: career.name,
-                }))}
-                triggerClassName="min-w-56"
-              />
-              <Button
-                type="submit"
-                className="min-h-11"
-                disabled={processing || careerOptions.length === 0}
-              >
-                Agregar carrera
-              </Button>
-            </>
-          )}
-        </Form>
+        {repository.has_open_team ? null : (
+          <Form
+            {...storeCareer.form(repository.slug)}
+            className="flex flex-wrap items-end gap-3"
+          >
+            {({ errors, processing }) => (
+              <>
+                <SelectField
+                  id="career_id"
+                  name="career_id"
+                  label="Carrera"
+                  required
+                  error={errors.career_id}
+                  placeholder="Selecciona"
+                  options={careerOptions.map((career) => ({
+                    value: String(career.id),
+                    label: career.name,
+                  }))}
+                  triggerClassName="min-w-56"
+                />
+                <Button
+                  type="submit"
+                  className="min-h-11"
+                  disabled={processing || careerOptions.length === 0}
+                >
+                  Agregar carrera
+                </Button>
+              </>
+            )}
+          </Form>
+        )}
       </CardContent>
     </Card>
   );

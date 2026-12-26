@@ -83,7 +83,7 @@ const useNavGroups = (): NavMainGroup[] => {
       url: mine.url(),
       icon: FolderKanban,
     },
-    ...(auth.abilities[AUTH_ABILITIES.REPOSITORIES_CREATE]
+    ...(auth.can_create_repository
       ? [
           {
             title: 'Nuevo proyecto',

@@ -30,6 +30,8 @@ export type RepositoryMember = {
   career_name?: string | null;
   /** Staff member in charge of the project, not an academic user. */
   is_responsible?: boolean;
+  /** Alumno titular of the project. */
+  is_lead?: boolean;
 };
 
 export type RepositoryFileItem = {
@@ -194,6 +196,9 @@ export type Repository = {
   generation: string | null;
   can_edit_academic?: boolean;
   can_remove_responsible?: boolean;
+  /** The project type has no periods: any career and term can join. */
+  has_open_team?: boolean;
+  can_manage_team?: boolean;
   created_by: string;
   users: RepositoryMember[];
   files: RepositoryFileItem[];

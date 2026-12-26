@@ -100,7 +100,7 @@ export const AcademicSection = ({
 
   if (form.data.project_type !== original.project_type) {
     consequences.push(
-      'Cambiar el tipo de proyecto puede volver obligatorio (o dejar de requerir) el asesor académico y cambia los periodos disponibles.',
+      'Cambiar el tipo de proyecto puede volver obligatorio (o dejar de requerir) el asesor académico y cambia los periodos disponibles. Si algún alumno no cumple las reglas del nuevo tipo, no se guardará.',
     );
   }
 

@@ -191,14 +191,20 @@ class RepositoriesDemoSeeder extends Seeder
      *
      * @return list<User>
      */
-    private function freeAcademicUsers(int $careerId, ?ProjectPeriod $period, ?int $term, int $limit): array
-    {
+    private function freeAcademicUsers(
+        int $careerId,
+        ?ProjectPeriod $period,
+        ?int $term,
+        int $limit,
+        ?string $exceptGeneration = null,
+    ): array {
         return User::query()
             ->academicUsers()
             ->whereHas('studentProfile', fn ($query) => $query
                 ->where('career_id', $careerId)
                 ->where('academic_status', AcademicStatus::Active->value)
-                ->when($term !== null, fn ($profiles) => $profiles->where('current_term', $term)))
+                ->when($term !== null, fn ($profiles) => $profiles->where('current_term', $term))
+                ->when($exceptGeneration !== null, fn ($profiles) => $profiles->where('generation', '!=', $exceptGeneration)))
             ->when(
                 $period !== null,
                 fn ($query) => $query
@@ -229,12 +235,20 @@ class RepositoriesDemoSeeder extends Seeder
 
     /**
      * Same steps as the panel: add the career in Carreras adicionales, then
-     * add the member from Equipo (REP-R18).
+     * add the member from Equipo (REP-R18). A Proyecto Especial doesn't need the
+     * career, and takes someone of another generation (REP-R31).
      */
     private function addInterdisciplinaryMember(Repository $repository, string $careerCode, ?ProjectPeriod $period, ?int $term): void
     {
         $careerId = $this->careerIdByCode($careerCode);
-        $member = $careerId === null ? null : ($this->freeAcademicUsers($careerId, $period, $term, 1)[0] ?? null);
+        $openTeam = $repository->hasOpenTeam();
+        $member = $careerId === null ? null : ($this->freeAcademicUsers(
+            $careerId,
+            $period,
+            $term,
+            1,
+            $openTeam ? $repository->generation : null,
+        )[0] ?? null);
 
         if ($member === null) {
             $this->command?->warn("No free {$careerCode} academic user for an interdisciplinary team; skipped.");
@@ -242,17 +256,24 @@ class RepositoriesDemoSeeder extends Seeder
             return;
         }
 
-        RepositoryCareer::query()->firstOrCreate([
-            'repository_id' => $repository->id,
-            'career_id' => $careerId,
-        ]);
+        if (! $openTeam) {
+            RepositoryCareer::query()->firstOrCreate([
+                'repository_id' => $repository->id,
+                'career_id' => $careerId,
+            ]);
+        }
 
         DB::transaction(function () use ($repository, $member): void {
             $repository->unsetRelation('additionalCareers');
             $this->careerGuard->assertEligibleMembers($repository, [$member->id]);
 
             if ($repository->project_period_id !== null) {
-                $this->periodGuard->assertAvailable((int) $repository->project_period_id, [$member->id], 'user_ids');
+                $this->periodGuard->assertAvailable(
+                    (int) $repository->project_period_id,
+                    [$member->id],
+                    'user_ids',
+                    $this->periodGuard->teamTerm($repository),
+                );
             }
 
             $repository->users()->syncWithoutDetaching([$member->id]);

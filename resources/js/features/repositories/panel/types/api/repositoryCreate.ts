@@ -12,7 +12,7 @@ export type RepositoryProjectOption = {
   key: string;
   project_type: string;
   project_type_name: string;
-  project_period_id: number | null;
+  project_period_id: number;
   period_name: string | null;
   career: string | null;
   career_name: string | null;

@@ -49,6 +49,7 @@ final readonly class DemoRepositoryDefinition
             count: $count,
             careers: $careers,
             teamSize: $slot->isTeamProject() ? 3 : 1,
+            author: $slot->hasPeriod() ? DemoRepositoryAuthor::Lead : DemoRepositoryAuthor::Teacher,
             academicAdvisor: $slot->hasPeriod(),
             businessAdvisor: $slot->projectTypeCode() === 'internship'
                 ? DemoBusinessAdvisorState::Confirmed
@@ -76,10 +77,10 @@ final readonly class DemoRepositoryDefinition
             'teamSize must be at least 1' => $this->teamSize < 1,
             'a public repository needs a cover image (FILE-R7)' => $this->public && ! $this->cover,
             'only team project types can have more than one member' => $this->teamSize > 1 && ! $this->slot->isTeamProject(),
-            'an additional career needs a team project with at least 2 members' => $this->additionalCareer !== null
-                && ($this->teamSize < 2 || ! $this->slot->isTeamProject()),
+            'an additional career needs a lead, and a team of 2 or more in projects with a period' => $this->additionalCareer !== null
+                && (! $this->withLead || ($this->slot->hasPeriod() && ($this->teamSize < 2 || ! $this->slot->isTeamProject()))),
+            'only a teacher creates a Proyecto Especial (REP-R24)' => ! $this->slot->hasPeriod() && $this->author !== DemoRepositoryAuthor::Teacher,
             'only Proyecto Especial can be created without a lead (REP-R25)' => ! $this->withLead && $this->slot !== DemoProjectSlot::Special,
-            'without a lead the author must be a teacher' => ! $this->withLead && $this->author === DemoRepositoryAuthor::Lead,
             'without a lead there is no team' => ! $this->withLead && $this->teamSize > 1,
             'academic advisors need a project period' => $this->academicAdvisor && ! $this->slot->hasPeriod(),
             'a closed period needs a slot with a period' => $this->closedPeriod && ! $this->slot->hasPeriod(),

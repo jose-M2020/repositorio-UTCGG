@@ -1,14 +1,14 @@
 import { destroy as destroyMember } from '@/actions/App/Http/Controllers/RepositoryMemberController';
 import { ConfirmDeleteButton } from '@/shared/components/ConfirmDeleteButton';
 import { createDataTableColumnHelper } from '@/shared/components/dataTable';
-import { Avatar, AvatarFallback } from '@/shared/components/ui';
+import { Avatar, AvatarFallback, Badge } from '@/shared/components/ui';
 import { formatUserName } from '@/shared/lib';
-import type { RepositoryMember } from '../../shared/types';
+import type { Repository, RepositoryMember } from '../../shared/types';
 import { initialsFromName, presentText } from '../components/manage/format';
 
 const columnHelper = createDataTableColumnHelper<RepositoryMember>();
 
-export const createMembersColumns = (repositorySlug: string) => [
+export const createMembersColumns = (repository: Repository) => [
   columnHelper.display({
     id: 'member',
     header: 'Integrante',
@@ -22,7 +22,12 @@ export const createMembersColumns = (repositorySlug: string) => [
             <AvatarFallback>{initialsFromName(name)}</AvatarFallback>
           </Avatar>
           <div className="min-w-0">
-            <p className="truncate font-medium text-foreground">{name}</p>
+            <div className="flex min-w-0 items-center gap-2">
+              <p className="truncate font-medium text-foreground">{name}</p>
+              {row.original.is_lead ? (
+                <Badge variant="outline">Titular</Badge>
+              ) : null}
+            </div>
             <p className="truncate text-xs text-muted-foreground">
               {row.original.email}
             </p>
@@ -44,16 +49,20 @@ export const createMembersColumns = (repositorySlug: string) => [
     id: 'actions',
     header: () => <span className="sr-only">Acciones</span>,
     size: 96,
-    cell: ({ row }) => (
-      <div className="flex justify-end">
-        <ConfirmDeleteButton
-          form={destroyMember.form([repositorySlug, row.original.id])}
-          itemLabel={formatUserName(row.original)}
-          triggerLabel="Quitar"
-          triggerSize="sm"
-          triggerVariant="ghost"
-        />
-      </div>
-    ),
+    cell: ({ row }) => {
+      const isFixed = repository.has_open_team && row.original.is_lead;
+
+      return repository.can_manage_team && !isFixed ? (
+        <div className="flex justify-end">
+          <ConfirmDeleteButton
+            form={destroyMember.form([repository.slug, row.original.id])}
+            itemLabel={formatUserName(row.original)}
+            triggerLabel="Quitar"
+            triggerSize="sm"
+            triggerVariant="ghost"
+          />
+        </div>
+      ) : null;
+    },
   }),
 ];

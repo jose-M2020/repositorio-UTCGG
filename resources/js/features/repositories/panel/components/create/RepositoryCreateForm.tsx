@@ -16,7 +16,11 @@ import {
   stepWithErrors,
 } from '../../constants/repositoryCreateSteps';
 import { EMPTY_STAFF_PROJECT } from '../../constants/staffProject';
-import { needsLead, staffProjectErrors } from '../../utils/staffProject';
+import {
+  needsLead,
+  requiresPeriod,
+  staffProjectErrors,
+} from '../../utils/staffProject';
 import { RepositoryCreateStepInformation } from './RepositoryCreateStepInformation';
 import { RepositoryCreateStepMembers } from './RepositoryCreateStepMembers';
 import { RepositoryCreateStepNav } from './RepositoryCreateStepNav';
@@ -75,7 +79,10 @@ export const RepositoryCreateForm = ({
     : {
         periodId: Number(staffProject.periodId) || null,
         career: staffCareer,
-        excludeId: staffProject.lead?.id,
+        anyCareer:
+          options.mode === REPOSITORY_CREATE_MODES.STAFF &&
+          !requiresPeriod(staffProject, options),
+        leadId: staffProject.lead?.id,
       };
 
   const handleNext = (event: MouseEvent<HTMLButtonElement>) => {

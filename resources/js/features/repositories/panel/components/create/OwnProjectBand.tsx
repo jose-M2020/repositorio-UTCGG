@@ -46,12 +46,10 @@ export const OwnProjectBand = ({
       </p>
     )}
     <input type="hidden" name="project_type" value={selected.project_type} />
-    {selected.project_period_id ? (
-      <input
-        type="hidden"
-        name="project_period_id"
-        value={selected.project_period_id}
-      />
-    ) : null}
+    <input
+      type="hidden"
+      name="project_period_id"
+      value={selected.project_period_id}
+    />
   </div>
 );

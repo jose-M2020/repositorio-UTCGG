@@ -66,8 +66,9 @@ const tilesFor = (repository: Repository): Tile[] => {
     value: String(
       repository.users.filter((user) => !user.is_responsible).length,
     ),
-    hint:
-      extraCareers === 1
+    hint: repository.has_open_team
+      ? 'De cualquier carrera'
+      : extraCareers === 1
         ? '1 carrera adicional'
         : `${extraCareers} carreras adicionales`,
     icon: <Users className="size-4" aria-hidden="true" />,
