@@ -26,6 +26,7 @@ class ProjectTypeFactory extends Factory
             'requires_internship_flow' => false,
             'requires_business_advisor' => false,
             'requires_academic_advisor' => false,
+            'has_open_team' => false,
             'sort_order' => fake()->numberBetween(1, 100),
             'is_active' => true,
         ];

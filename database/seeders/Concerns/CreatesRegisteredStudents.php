@@ -3,18 +3,26 @@
 namespace Database\Seeders\Concerns;
 
 use App\Enums\AcademicStatus;
+use App\Enums\StudentTermChangeReason;
 use App\Models\AcademicPeriod;
 use App\Models\StudentProfile;
 use App\Models\User;
 use App\Support\UserRoles;
 use Database\Factories\StudentProfileFactory;
+use Database\Seeders\Demo\Academic\CohortAdvanceDemoSeeder;
+use Database\Seeders\Demo\Support\DemoCalendar;
+use RuntimeException;
 
 trait CreatesRegisteredStudents
 {
     use ResolvesDemoCatalog;
 
     /**
-     * Bulk demo student via UserFactory::demoStudent + StudentLifecycle::registerStudent.
+     * Bulk demo student via UserFactory::demoStudent + StudentLifecycle::registerStudent,
+     * registered on term 1 of its generation's entry (DemoCalendar::entryFor) and
+     * moved forward period by period (see walkStudent).
+     *
+     * @param  int|null  $untilTerm  Stop on this term (for a status change); null = up to the historic period
      */
     protected function createDemoRegisteredStudent(
         string $scenarioSlug,
@@ -22,17 +30,19 @@ trait CreatesRegisteredStudents
         int $careerId,
         AcademicPeriod $entry,
         int $index,
-        int $currentTerm = 1,
         int $scenarioOffset = 0,
+        ?int $untilTerm = null,
+        bool $delayed = false,
     ): ?StudentProfile {
         $draft = User::factory()->demoStudent($scenarioSlug, $careerCode, $index)->make();
 
         return $this->persistRegisteredStudent(
             $draft,
             $entry,
-            $currentTerm,
             StudentProfileFactory::demoStudentNumber($entry->code, $careerCode, $scenarioOffset, $index),
             $careerId,
+            $untilTerm,
+            $delayed,
         );
     }
 
@@ -43,9 +53,8 @@ trait CreatesRegisteredStudents
         string $email,
         string $firstName,
         string $lastName,
-        AcademicPeriod $entry,
         int $careerId,
-        int $currentTerm = 1,
+        AcademicPeriod $entry,
         ?string $studentNumber = null,
     ): ?StudentProfile {
         $draft = User::factory()->fixedDemo($email, $firstName, $lastName)->make();
@@ -53,10 +62,15 @@ trait CreatesRegisteredStudents
         return $this->persistRegisteredStudent(
             $draft,
             $entry,
-            $currentTerm,
             $studentNumber,
             $careerId,
         );
+    }
+
+    /** Academic period the student's current term is confirmed for. */
+    protected function anchorPeriod(StudentProfile $profile): AcademicPeriod
+    {
+        return AcademicPeriod::query()->findOrFail($profile->term_academic_period_id);
     }
 
     /**
@@ -76,9 +90,10 @@ trait CreatesRegisteredStudents
     private function persistRegisteredStudent(
         User $draft,
         AcademicPeriod $entry,
-        int $currentTerm,
         ?string $studentNumber,
         int $careerId,
+        ?int $untilTerm = null,
+        bool $delayed = false,
     ): ?StudentProfile {
         $user = $this->ensureDemoUser($draft->email, UserRoles::STUDENT, [
             'first_name' => $draft->first_name,
@@ -111,10 +126,55 @@ trait CreatesRegisteredStudents
             return $profile;
         }
 
-        return $this->lifecycle()->registerStudent($profile, null, [
+        $profile = $this->lifecycle()->registerStudent($profile, null, [
             'entry_academic_period_id' => $entry->id,
-            'current_term' => $currentTerm,
-        ])->fresh(['user', 'curriculum.stages']);
+        ]);
+
+        if ($delayed) {
+            CohortAdvanceDemoSeeder::markDelayed($profile->id);
+        }
+
+        return $this->walkStudent($profile, $entry, $untilTerm)->fresh(['user', 'curriculum.stages']);
+    }
+
+    /**
+     * Moves the student one term per academic period, as each period's cohort
+     * advance would, up to $untilTerm or, by default, as far as the historic
+     * period; CohortAdvanceDemoSeeder takes everyone on to the reference period
+     * later. Generations that enter after the historic period stay on term 1 of
+     * their entry until then.
+     */
+    private function walkStudent(StudentProfile $profile, AcademicPeriod $entry, ?int $untilTerm): StudentProfile
+    {
+        $historic = DemoCalendar::historic();
+        $target = $untilTerm === null ? $historic : DemoCalendar::periodOfTerm($entry, $untilTerm);
+
+        if ($target->sequence > $historic->sequence) {
+            throw new RuntimeException(sprintf(
+                'Generation %s reaches term %d in %s, after the historic period %s; status changes must happen by then.',
+                $profile->generation,
+                $untilTerm,
+                $target->code,
+                $historic->code,
+            ));
+        }
+
+        $periods = AcademicPeriod::query()
+            ->where('sequence', '>', $entry->sequence)
+            ->where('sequence', '<=', $target->sequence)
+            ->orderBy('sequence')
+            ->get();
+
+        foreach ($periods as $period) {
+            $profile = $this->lifecycle()->advanceTerm(
+                $profile,
+                (int) $profile->current_term + 1,
+                $period,
+                StudentTermChangeReason::CohortAdvance,
+            );
+        }
+
+        return $profile;
     }
 
     private function persistUnanchoredStudent(User $draft, int $careerId): ?StudentProfile

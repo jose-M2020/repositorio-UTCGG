@@ -3,6 +3,7 @@
 namespace Database\Seeders\Demo;
 
 use Database\Seeders\Demo\Academic\AcademicPeriodsSeeder;
+use Database\Seeders\Demo\Academic\CohortAdvanceDemoSeeder;
 use Database\Seeders\Demo\Academic\DevelopmentCurriculumSeeder;
 use Database\Seeders\Demo\Advisors\AcademicAdvisorCapacitySeeder;
 use Database\Seeders\Demo\Advisors\BusinessAdvisorScenariosSeeder;
@@ -16,7 +17,10 @@ use Database\Seeders\Demo\Users\TeachersPoolSeeder;
 use Illuminate\Database\Seeder;
 
 /**
- * Full local/demo dataset. Never run in production.
+ * Full local/demo dataset, replayed on the calendar (DemoCalendar): students
+ * are seeded up to the historic period, its projects are created and closed,
+ * then the cohort advance brings everyone to the reference period, where the
+ * current projects are created. Never run in production.
  */
 class DemoSuiteSeeder extends Seeder
 {
@@ -44,15 +48,28 @@ class DemoSuiteSeeder extends Seeder
             'defaultCareers' => $careers,
         ]);
 
-        $this->call(ProjectPeriodDemoSeeder::class);
+        // The students stand in the historic period: its projects are created and closed there.
+        $this->call([
+            ProjectPeriodDemoSeeder::class,
+            AcademicAdvisorCapacitySeeder::class,
+            BusinessAdvisorScenariosSeeder::class,
+        ]);
 
         $this->callWith(PeriodEnrollmentsDemoSeeder::class, [
             'profile' => $profile,
+            'historic' => true,
         ]);
 
-        $this->call([
-            AcademicAdvisorCapacitySeeder::class,
-            BusinessAdvisorScenariosSeeder::class,
+        $this->callWith(RepositoriesDemoSeeder::class, [
+            'profile' => $profile,
+            'historic' => true,
+        ]);
+
+        // Cohort advance up to the reference period, then its projects.
+        $this->call(CohortAdvanceDemoSeeder::class);
+
+        $this->callWith(PeriodEnrollmentsDemoSeeder::class, [
+            'profile' => $profile,
         ]);
 
         $this->callWith(RepositoriesDemoSeeder::class, [

@@ -2,20 +2,27 @@
 
 namespace Database\Seeders\Demo\Academic;
 
-use App\Models\AcademicPeriod;
 use App\Services\Academic\AcademicPeriodService;
+use Database\Seeders\Demo\Support\DemoCalendar;
 use Illuminate\Database\Seeder;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Dev-only: consecutive academic periods + mark one as current.
+ * Dev-only: consecutive academic periods from the entry of the oldest demo
+ * generation to one year after the reference period, which is marked as the
+ * current one (see DemoCalendar).
  */
 class AcademicPeriodsSeeder extends Seeder
 {
+    private const LAST_PLAN_TERM = 12;
+
     public function run(AcademicPeriodService $service): void
     {
         try {
-            $service->generate('2022-3', '2027-2');
+            $service->generate(
+                DemoCalendar::firstCode(self::LAST_PLAN_TERM),
+                DemoCalendar::shift(DemoCalendar::referenceCode(), 3),
+            );
         } catch (ValidationException $exception) {
             foreach ($exception->errors() as $messages) {
                 foreach ($messages as $message) {
@@ -24,11 +31,6 @@ class AcademicPeriodsSeeder extends Seeder
             }
         }
 
-        $current = AcademicPeriod::query()->where('code', '2026-3')->first()
-            ?? AcademicPeriod::query()->orderByDesc('starts_at')->first();
-
-        if ($current !== null) {
-            $service->markCurrent($current);
-        }
+        $service->markCurrent(DemoCalendar::reference());
     }
 }

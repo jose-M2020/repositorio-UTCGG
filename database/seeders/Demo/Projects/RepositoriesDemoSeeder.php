@@ -6,7 +6,6 @@ use App\Enums\AcademicStatus;
 use App\Enums\CatalogReviewStatus;
 use App\Enums\ParticipantStatus;
 use App\Enums\ProjectPeriodStatus;
-use App\Enums\StudentTermChangeReason;
 use App\Models\AcademicPeriod;
 use App\Models\BusinessAdvisorAffiliation;
 use App\Models\ProjectPeriod;
@@ -22,6 +21,7 @@ use App\Services\Repositories\RepositoryMemberCareerGuard;
 use App\Services\Repositories\RepositoryPeriodGuard;
 use Database\Seeders\Concerns\ResolvesDemoCatalog;
 use Database\Seeders\Demo\Support\DemoBusinessAdvisorState;
+use Database\Seeders\Demo\Support\DemoCalendar;
 use Database\Seeders\Demo\Support\DemoProfileDefinition;
 use Database\Seeders\Demo\Support\DemoProfiles;
 use Database\Seeders\Demo\Support\DemoProjectSlot;
@@ -39,6 +39,9 @@ use Illuminate\Support\Str;
  * list, through the same services the panel uses: creating, adding team
  * members, assigning academic advisors and attaching business advisors.
  * A broken business rule makes the seed fail instead of saving bad data.
+ * It runs twice (DemoSuiteSeeder): first the closedPeriod definitions in the
+ * historic period, which it then closes, and, after the cohort advance, the
+ * rest in the reference period.
  * Needs a fresh database (`migrate:fresh --seed`); existing demo slugs are skipped.
  */
 class RepositoriesDemoSeeder extends Seeder
@@ -61,27 +64,22 @@ class RepositoriesDemoSeeder extends Seeder
         private readonly SendAdvisorConfirmation $advisorConfirmation,
     ) {}
 
-    public function run(?DemoProfileDefinition $profile = null): void
+    public function run(?DemoProfileDefinition $profile = null, bool $historic = false): void
     {
         $profile ??= DemoProfiles::resolve();
-        $current = $this->currentOrLatestPeriod();
-
-        if ($current === null) {
-            $this->command?->warn('RepositoriesDemoSeeder skipped: no academic period.');
-
-            return;
-        }
+        $academicPeriod = $historic ? DemoCalendar::historic() : DemoCalendar::reference();
 
         // Confirmation emails are "sent" like in the panel, but never leave the machine.
         Mail::fake();
 
-        $previous = ProjectPeriodDemoSeeder::previousOf($current);
-
         foreach ($profile->repositories as $position => $definition) {
+            if ($definition->closedPeriod !== $historic) {
+                continue;
+            }
+
             $careerCodes = $definition->careers === null
                 ? $profile->careerCodes()
                 : array_map(fn ($code): string => $code->value, $definition->careers);
-            $academicPeriodId = $definition->closedPeriod ? $previous?->id : $current->id;
 
             foreach ($this->careerIdsByCodes($careerCodes) as $careerCode => $careerId) {
                 for ($index = 1; $index <= $definition->count; $index++) {
@@ -90,7 +88,7 @@ class RepositoriesDemoSeeder extends Seeder
                         "{$position}|{$definition->slot->value}|{$careerCode}|{$index}",
                         $careerCode,
                         $careerId,
-                        $academicPeriodId,
+                        $academicPeriod->id,
                     );
 
                     if (! $created) {
@@ -100,7 +98,9 @@ class RepositoriesDemoSeeder extends Seeder
             }
         }
 
-        $this->closeHistoricPeriods($current);
+        if ($historic) {
+            $this->closePeriods($academicPeriod);
+        }
     }
 
     /**
@@ -359,42 +359,14 @@ class RepositoriesDemoSeeder extends Seeder
     }
 
     /**
-     * Previous academic periods end closed, as the daily sync would leave them
-     * (PER-R12), and their participants move to the next term, as in a cohort
-     * advance, so their history stays on the plan's term.
+     * The historic project periods end closed, as the daily sync leaves them
+     * once their dates pass (PER-R12).
      */
-    private function closeHistoricPeriods(AcademicPeriod $current): void
+    private function closePeriods(AcademicPeriod $academicPeriod): void
     {
-        $historic = ProjectPeriod::query()
-            ->where('academic_period_id', '!=', $current->id)
+        ProjectPeriod::query()
+            ->where('academic_period_id', $academicPeriod->id)
             ->where('status', ProjectPeriodStatus::Open->value)
-            ->get();
-
-        $director = User::query()->where('email', 'director@example.com')->first();
-
-        foreach ($historic as $period) {
-            $period->update(['status' => ProjectPeriodStatus::Closed->value]);
-
-            User::query()
-                ->whereHas('periodParticipations', fn ($participations) => $participations
-                    ->where('project_period_id', $period->id))
-                ->with('studentProfile')
-                ->get()
-                ->each(function (User $user) use ($current, $director): void {
-                    $profile = $user->studentProfile;
-
-                    if ($profile === null || $profile->current_term === null) {
-                        return;
-                    }
-
-                    $this->lifecycle()->advanceTerm(
-                        $profile,
-                        (int) $profile->current_term + 1,
-                        $current,
-                        StudentTermChangeReason::CohortAdvance,
-                        $director,
-                    );
-                });
-        }
+            ->update(['status' => ProjectPeriodStatus::Closed->value]);
     }
 }

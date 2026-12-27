@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Database\Seeders\Demo\Academic\AcademicPeriodsSeeder;
+use Database\Seeders\Demo\Academic\CohortAdvanceDemoSeeder;
 use Database\Seeders\Demo\Academic\DevelopmentCurriculumSeeder;
 use Database\Seeders\Demo\Advisors\AcademicAdvisorCapacitySeeder;
 use Database\Seeders\Demo\Advisors\BusinessAdvisorScenariosSeeder;
@@ -97,6 +98,7 @@ class DatabaseSeeder extends Seeder
         // $this->call(WithoutAnchorSeeder::class);
         // $this->call(ProjectPeriodDemoSeeder::class);
         // $this->call(PeriodEnrollmentsDemoSeeder::class);
+        // $this->call(CohortAdvanceDemoSeeder::class);
         // $this->call(AcademicAdvisorCapacitySeeder::class);
         // $this->call(BusinessAdvisorScenariosSeeder::class);
         // $this->call(RepositoriesDemoSeeder::class);

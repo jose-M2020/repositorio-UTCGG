@@ -36,7 +36,7 @@ No cubre elegibilidad como asesor académico: ver [07-academic-advisors.md](07-a
 | USR-R7 | Asignación de carrera activa si `ends_at` es null o futuro. |
 | USR-R8 | Un solo `career_director` activo por carrera. |
 | USR-R9 | Asignar director de carrera sincroniza el rol Spatie `career_director`; al cerrar la última asignación se quita el rol. |
-| USR-R10 | Docentes: multi-carrera; carreras omitidas en update se cierran (`ends_at`). |
+| USR-R10 | Docentes: multi-carrera; carreras omitidas en update se cierran (`ends_at`). Quien no puede elegir carrera (sin `users.career.any`) edita los demás datos: las carreras del usuario no cambian. |
 | USR-R11 | Cambio `academic` → no academic marca estudiante `academic_status = graduated`. |
 | USR-R12 | `teacher_profiles.can_be_advisor` (default `true`) controla elegibilidad como asesor académico y verificación BA como teacher. |
 | USR-R13 | Alta de alumno con periodo de ingreso y plan aplicable ejecuta `StudentLifecycle::registerStudent` (generación, plan, etapa `in_progress`, ancla `term_academic_period_id`). |
@@ -86,7 +86,7 @@ sequenceDiagram
 | USR-04 | Usuario en `pending_activation` | Intenta iniciar sesión con email correcto antes de fijar contraseña | Login bloqueado; mensaje flash; no obtiene sesión autenticada | USR-R6 |
 | USR-05 | Gestor con `users.password-link` | Solicita reenvío del enlace de activación/contraseña para un usuario pendiente | Se reenvía el correo de enlace; el usuario sigue en `pending_activation` hasta usarlo | USR-R4 |
 | USR-06 | Gestor | Intenta pasar un usuario de `pending_activation` a `inactive` con el toggle de estado | Operación rechazada; solo se permite alternar `active` ↔ `inactive` | USR-R5 |
-| USR-07 | Director | Actualiza docente omitiendo una de sus dos carreras activas (TIC y ER → solo TIC) | La assignment de ER se cierra con `ends_at`; TIC permanece activa | USR-R10 |
+| USR-07 | Gestor con `users.career.any` | Actualiza docente omitiendo una de sus dos carreras activas (TIC y ER → solo TIC) | La assignment de ER se cierra con `ends_at`; TIC permanece activa | USR-R10 |
 | USR-08 | Gestor | Cambia `user_type` de un alumno de `academic` a `workforce` | Perfil estudiante queda con `academic_status = graduated`; se crea perfil workforce según el alta | USR-R11 |
 | USR-09 | Director | Alta de docente con `can_be_advisor = false`, o acción “Dejar de ser asesor” sobre un docente activo | `teacher_profiles.can_be_advisor` queda en `false`; no se le pueden asignar proyectos nuevos como asesor | USR-R12 |
 | USR-10 | Director con `students.lifecycle` | Egresa etapa de alumno activo en TIC | `student_stage_records` pasa a `graduated`; `academic_status = graduated`; `current_term` no cambia | USR-R15 |
@@ -97,6 +97,8 @@ sequenceDiagram
 | USR-15 | Gestor con `users.index` | Abre el listado con `user_type=workforce` | Solo usuarios `workforce`; el payload incluye `can_be_advisor` del perfil docente | USR-R19 |
 | USR-16 | Gestor con `users.index` | Abre el detalle de un alumno | Ve header + pestañas Resumen, Trayectoria, Proyectos, Cuenta; `?tab=advising` cae a Resumen | USR-R20 |
 | USR-17 | Gestor con `users.index` | Abre el detalle de un docente | Ve pestañas Resumen, Carreras y cargos, Asesorías, Cuenta | USR-R20 |
+| USR-18 | Gestor con `users.edit` | Edita a un alumno, docente o personal | El formulario trae teléfono, matrícula, número de empleado o puesto según el tipo, y los guarda; una matrícula o número de empleado repetido se rechaza, igual que en el alta | USR-R14 |
+| USR-19 | Director de TIC sin `users.career.any` | Edita el nombre de un docente de TIC y MM | Se guarda el nombre; las dos carreras siguen activas | USR-R10 |
 
 ## Referencias
 

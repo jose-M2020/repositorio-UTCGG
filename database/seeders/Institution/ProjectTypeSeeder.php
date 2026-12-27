@@ -23,6 +23,7 @@ class ProjectTypeSeeder extends Seeder
                 'requires_internship_flow' => false,
                 'requires_business_advisor' => false,
                 'requires_academic_advisor' => true,
+                'has_open_team' => false,
             ],
             [
                 'code' => 'internship',
@@ -34,6 +35,7 @@ class ProjectTypeSeeder extends Seeder
                 'requires_internship_flow' => true,
                 'requires_business_advisor' => true,
                 'requires_academic_advisor' => true,
+                'has_open_team' => false,
             ],
             [
                 'code' => 'special_project',
@@ -45,6 +47,7 @@ class ProjectTypeSeeder extends Seeder
                 'requires_internship_flow' => false,
                 'requires_business_advisor' => false,
                 'requires_academic_advisor' => false,
+                'has_open_team' => true,
             ],
         ];
 

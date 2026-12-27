@@ -2,11 +2,14 @@
 
 namespace Database\Seeders\Demo\Users\Students;
 
+use App\Enums\AcademicStatus;
 use Database\Seeders\Concerns\CreatesRegisteredStudents;
+use Database\Seeders\Demo\Support\DemoCalendar;
 use Illuminate\Database\Seeder;
 
 /**
- * Dropped students (academic_status = dropped).
+ * Students dropped (academic_status = dropped) on `status_term`.
+ * `term` picks the generation (its term in the reference period).
  */
 class DroppedSeeder extends Seeder
 {
@@ -17,28 +20,14 @@ class DroppedSeeder extends Seeder
      */
     public function run(array $scenario = []): void
     {
-        $entryCode = is_string($scenario['entry_period'] ?? null) ? $scenario['entry_period'] : '2025-1';
-        $entry = $this->periodByCode($entryCode) ?? $this->currentOrLatestPeriod();
-        $statusPeriodCode = is_string($scenario['status_period'] ?? null) ? $scenario['status_period'] : null;
-        $statusPeriod = ($statusPeriodCode !== null ? $this->periodByCode($statusPeriodCode) : null)
-            ?? $this->currentOrLatestPeriod()
-            ?? $entry;
-
-        if ($entry === null || $statusPeriod === null) {
-            $this->command?->warn('DroppedSeeder skipped: no academic periods.');
-
-            return;
-        }
-
         $careerCodes = is_array($scenario['careers'] ?? null) && $scenario['careers'] !== []
             ? array_values($scenario['careers'])
             : ['TIC'];
         $count = max(0, (int) ($scenario['student_count'] ?? 1));
-        $term = max(1, (int) ($scenario['term'] ?? 2));
+        $entry = DemoCalendar::entryFor(max(1, (int) ($scenario['term'] ?? 6)));
+        $statusTerm = max(1, (int) ($scenario['status_term'] ?? 2));
 
-        $careerIds = $this->careerIdsByCodes($careerCodes);
-
-        foreach ($careerIds as $careerCode => $careerId) {
+        foreach ($this->careerIdsByCodes($careerCodes) as $careerCode => $careerId) {
             for ($i = 1; $i <= $count; $i++) {
                 $profile = $this->createDemoRegisteredStudent(
                     'dropped',
@@ -46,15 +35,15 @@ class DroppedSeeder extends Seeder
                     $careerId,
                     $entry,
                     $i,
-                    currentTerm: $term,
                     scenarioOffset: 500,
+                    untilTerm: $statusTerm,
                 );
 
-                if ($profile === null) {
+                if ($profile === null || $profile->academic_status !== AcademicStatus::Active) {
                     continue;
                 }
 
-                $this->lifecycle()->dropStudent($profile, $statusPeriod, null, 'Demo: baja definitiva');
+                $this->lifecycle()->dropStudent($profile, $this->anchorPeriod($profile), null, 'Demo: baja definitiva');
             }
         }
     }

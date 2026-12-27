@@ -21,7 +21,7 @@ No cubre detalle de organización BA: ver [08-business-advisors-and-companies.md
 
 En estas reglas, **alumno** es el usuario con `user_type = academic` y **personal** es cualquier otro tipo; no depende del nombre de su rol.
 
-Los tipos de proyecto son un catálogo editable en `/project-types`: ninguna regla depende de su nombre o código, solo de su configuración. **Tipo con periodo** es el que tiene `requires_academic_advisor`; **tipo sin periodo**, el que no.
+Los tipos de proyecto son un catálogo editable en `/project-types`: ninguna regla depende de su nombre o código, solo de su configuración. **Tipo con periodo** es el que tiene `requires_academic_advisor`; **tipo sin periodo**, el que no. **Equipo abierto** es el del tipo con `has_open_team`; las dos opciones son independientes.
 
 | ID | Regla |
 |----|-------|
@@ -55,10 +55,10 @@ Los tipos de proyecto son un catálogo editable en `/project-types`: ninguna reg
 | REP-R28 | El personal que crea queda como miembro **responsable**: no cuenta como alumno y un alumno no puede quitarlo del equipo. |
 | REP-R29 | Tras crear, solo un admin cambia tipo, nivel, carrera principal, generación o periodo; para los demás son de solo lectura. |
 | REP-R30 | `lead_user_id` guarda al **alumno titular**: el alumno que crea o el que elige el personal; vacío si el proyecto se creó sin alumno. |
-| REP-R31 | **Equipo abierto** (tipo sin `requires_academic_advisor`): acepta alumnos activos de cualquier carrera, generación y cuatrimestre, sin registrar carreras adicionales. |
+| REP-R31 | **Equipo abierto** (tipo con `has_open_team`): acepta alumnos activos de cualquier carrera, generación y cuatrimestre, sin registrar carreras adicionales. Si el proyecto tiene periodo, siguen necesitando inscripción (REP-R26). |
 | REP-R32 | En un equipo abierto solo el titular, el personal responsable o un admin agregan y quitan miembros, y nadie quita al titular. En los demás proyectos lo hace cualquier miembro; si se quita al titular, `lead_user_id` queda vacío. |
-| REP-R33 | En proyectos con periodo, el equipo es del **mismo cuatrimestre y periodo**: se compara `project_period_participants.term_number` (el cuatrimestre con el que cada alumno se inscribió) con el del titular. No se compara la etiqueta de generación, para que un alumno atrasado trabaje con quienes cursan lo mismo (USR-R18). |
-| REP-R34 | Si un admin cambia el tipo o el periodo, todos los alumnos miembros deben cumplir REP-R18, REP-R26 y REP-R33 en el nuevo; si alguno no cumple, se rechaza y se listan sus nombres. Pasar a un tipo con periodo exige elegirlo. |
+| REP-R33 | En proyectos con periodo y sin equipo abierto, el equipo es del **mismo cuatrimestre y periodo**: se compara `project_period_participants.term_number` (el cuatrimestre con el que cada alumno se inscribió) con el del titular. No se compara la etiqueta de generación, para que un alumno atrasado trabaje con quienes cursan lo mismo (USR-R18). |
+| REP-R34 | Si un admin cambia el tipo o el periodo, todos los alumnos miembros deben cumplir REP-R18, REP-R26 y REP-R33 en el nuevo (con equipo abierto, solo REP-R26); si alguno no cumple, se rechaza y se listan sus nombres. Pasar a un tipo con periodo exige elegirlo. |
 
 ## Flujos
 
@@ -122,13 +122,15 @@ Asesores académicos y empresariales: sección en **gestionar repositorio**, no 
 | REP-30 | Alumno miembro | Cambia la generación desde Configuración | Rechazado; el admin sí puede | REP-R29 |
 | REP-31 | Usuario `academic` con un rol propio que tiene `repositories.create` | Abre el formulario de creación | Lo ve como alumno: sus datos salen de su inscripción | REP-R24 |
 | REP-32 | Alumno | Envía la creación de un tipo sin periodo | Rechazado; se le indica que lo registre un docente o director | REP-R24 |
-| REP-33 | Titular de un proyecto TIC sin periodo | Agrega a un alumno activo de MM y otra generación | Se agrega | REP-R31 REP-R32 |
-| REP-34 | Alumno miembro (no titular) de un proyecto sin periodo | Agrega o quita miembros | Rechazado | REP-R32 |
-| REP-35 | Responsable de un proyecto sin periodo | Quita al titular | Rechazado | REP-R32 |
+| REP-33 | Titular de un proyecto TIC con equipo abierto | Agrega a un alumno activo de MM y otra generación | Se agrega | REP-R31 REP-R32 |
+| REP-34 | Alumno miembro (no titular) de un proyecto con equipo abierto | Agrega o quita miembros | Rechazado | REP-R32 |
+| REP-35 | Responsable de un proyecto con equipo abierto | Quita al titular | Rechazado | REP-R32 |
 | REP-36 | Alumno de 3.º en un proyecto con periodo | Agrega a uno de 9.º inscrito en el mismo periodo | Rechazado, con su nombre; no aparece en el buscador | REP-R33 |
 | REP-37 | Alumno de 3.º en un proyecto con periodo | Agrega a un alumno atrasado de otra generación, inscrito en 3.º en el mismo periodo | Se agrega | REP-R33 |
 | REP-38 | Miembro | Agrega a un alumno con baja temporal | Rechazado; no aparece en el buscador | REP-R20 |
 | REP-39 | Admin | Cambia a un tipo con periodo un proyecto que no lo usaba, con un alumno sin inscripción | Rechazado, con el nombre del alumno | REP-R34 |
+| REP-40 | Titular de un proyecto con periodo y equipo abierto | Agrega a un alumno de otra carrera y cuatrimestre | Se agrega si está inscrito en el periodo y no tiene proyecto en él; si no, se rechaza | REP-R26 REP-R31 |
+| REP-41 | Docente | Crea un proyecto de un tipo sin periodo y sin equipo abierto, con un colaborador de otra carrera | Rechazado, con su nombre | REP-R18 REP-R25 |
 
 ## Referencias
 

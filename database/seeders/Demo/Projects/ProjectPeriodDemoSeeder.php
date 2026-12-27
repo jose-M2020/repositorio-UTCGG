@@ -3,17 +3,17 @@
 namespace Database\Seeders\Demo\Projects;
 
 use App\Enums\ProjectPeriodStatus;
-use App\Models\AcademicPeriod;
 use App\Models\ProjectPeriod;
 use App\Models\User;
 use Database\Seeders\Concerns\ResolvesDemoCatalog;
+use Database\Seeders\Demo\Support\DemoCalendar;
 use Illuminate\Database\Seeder;
 
 /**
- * Dev-only project periods (Integradora and Estadía) for the current academic
- * period and the previous one. The previous ones start open so the demo can
- * enroll and create projects in them; RepositoriesDemoSeeder closes them at
- * the end, leaving a finished history.
+ * Dev-only project periods (Integradora and Estadía) for the reference academic
+ * period and the historic one, a year earlier (DemoCalendar). The historic ones
+ * start open so the demo can enroll and create projects in them;
+ * RepositoriesDemoSeeder closes them afterwards, leaving a finished history.
  */
 class ProjectPeriodDemoSeeder extends Seeder
 {
@@ -23,16 +23,9 @@ class ProjectPeriodDemoSeeder extends Seeder
 
     public function run(): void
     {
-        $current = $this->currentOrLatestPeriod();
         $adminId = User::query()->where('email', 'admin@example.com')->value('id');
 
-        if ($current === null) {
-            $this->command?->warn('ProjectPeriodDemoSeeder skipped: missing academic period.');
-
-            return;
-        }
-
-        foreach (array_filter([$current, self::previousOf($current)]) as $academic) {
+        foreach ([DemoCalendar::reference(), DemoCalendar::historic()] as $academic) {
             foreach (self::PROJECT_TYPE_CODES as $typeCode) {
                 $typeId = $this->projectTypeId($typeCode);
 
@@ -57,13 +50,5 @@ class ProjectPeriodDemoSeeder extends Seeder
                 );
             }
         }
-    }
-
-    public static function previousOf(AcademicPeriod $current): ?AcademicPeriod
-    {
-        return AcademicPeriod::query()
-            ->where('starts_at', '<', $current->starts_at)
-            ->orderByDesc('starts_at')
-            ->first();
     }
 }

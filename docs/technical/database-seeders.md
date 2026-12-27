@@ -22,16 +22,16 @@ Usar siempre las clases en subcarpetas (`Foundation\`, `Institution\`, `Demo\…
 | `director@example.com` | Director |
 | `director.tic@example.com` | Director de carrera TIC |
 | `docente@example.com` | Docente / asesor |
-| `alumno@example.com` | Cuenta fija de ejemplo: alumno activo TIC en term 3, titular de la primera Integradora completa |
+| `alumno@example.com` | Cuenta fija de ejemplo: alumno activo TIC de la generación en 3.º, titular de la primera Integradora completa |
 | `docente.<career>@` / `docente.<career>.2@` / `director.<career>@example.com` | Dos docentes y un director de carrera por cada carrera demo distinta de TIC |
-| `{nombre}.fresh.<career>.<nn>@example.com` | Cohorte fresca (term 1); nombre Faker = slug del correo |
-| `{nombre}.mid.<career>.<nn>@example.com` | Cursando (term 2–5 según perfil) |
-| `{nombre}.engineering.<career>.<nn>@example.com` | Etapa Ingeniería (term 9 y 12) |
-| `{nombre}.boundary.<career>.<nn>@example.com` | Límite de etapa TSU (term 6 → `needs_decision`) |
-| `{nombre}.leave.<career>.<nn>@example.com` | Baja temporal |
-| `{nombre}.dropped.<career>.<nn>@example.com` | Baja |
-| `{nombre}.graduated.<career>.<nn>@example.com` | Egreso de etapa |
-| `{nombre}.titled.<career>.<nn>@example.com` | Titulado |
+| `{nombre}.fresh.<career>.<nn>@example.com` | Generación nueva: admitida en 1.º del ingreso de septiembre siguiente al periodo de referencia; nombre Faker = slug del correo |
+| `{nombre}.mid.<career>.<nn>@example.com` | Generación en 3.º (más sus atrasados, en 2.º) |
+| `{nombre}.engineering.<career>.<nn>@example.com` | Generaciones en 9.º y 12.º (más sus atrasados, en 8.º u 11.º) |
+| `{nombre}.boundary.<career>.<nn>@example.com` | Generación en 6.º, fin de TSU (→ `needs_decision` en el siguiente avance; más sus atrasados, en 5.º) |
+| `{nombre}.leave.<career>.<nn>@example.com` | Baja temporal desde su 3.º (generación en 6.º) |
+| `{nombre}.dropped.<career>.<nn>@example.com` | Baja en su 2.º (generación en 6.º) |
+| `{nombre}.graduated.<career>.<nn>@example.com` | Egresó de TSU en su 6.º y no siguió (generación en 9.º) |
+| `{nombre}.titled.<career>.<nn>@example.com` | Titulado de TSU en su 6.º (generación en 12.º) |
 | `{nombre}.no-anchor.<career>.<nn>@example.com` | Sin `registerStudent` (cuentan en `without_anchor`) |
 
 Identidad de alumnos bulk: `UserFactory::demoStudent()` (Faker `es_ES`, seed estable por escenario/carrera/índice; email alineado al nombre). Perfil: `StudentProfileFactory` (`forCareer`, `numbered`, `withoutAnchor`, `demoStudentNumber`). Los seeders solo orquestan cantidades/periodos y llaman `StudentLifecycle`. Cuenta fija: `UserFactory::fixedDemo()` → `alumno@example.com` (la crea `MidProgressSeeder`).
@@ -55,7 +55,26 @@ Perfiles declarativos en PHP tipado (enums + `readonly` DTOs), sin prompts ni fl
 | `medium` | `TIC`, `G` | Desarrollo local diario |
 | `large` *(default)* | `TIC`, `G`, `MM`, `ER` | Pruebas de Cohort Advance y Cohort Overview |
 
-Cada escenario declara `type` (`DemoScenarioType`), `studentCount`, `entryPeriod`, `statusPeriod`, `term` / `terms`, `careers` opcional y `includeDefaultAccount`.
+Cada escenario declara `type` (`DemoScenarioType`), `studentCount`, `term` / `terms` (cuatri de la generación en el periodo de referencia; de ahí sale su ingreso), `statusTerm` (cuatri en que ocurre la baja, el egreso o la titulación), `delayed` (alumnos extra de esa generación que van un cuatri atrás), `careers` opcional y `includeDefaultAccount`.
+
+## Calendario del demo (`Demo\Support\DemoCalendar`)
+
+Los alumnos ingresan solo en septiembre (`config('academic.default_entry_period_n')` = 3), una generación por año, y avanzan un cuatri por periodo escolar. Por eso cada generación va en 1.º, 4.º, 7.º y 10.º en sep–dic; en 2.º, 5.º, 8.º y 11.º en ene–abr; y en 3.º, 6.º, 9.º y 12.º en may–ago. Integradora (3.º y 9.º) y Estadía (6.º y 12.º) caen en may–ago.
+
+Por eso el demo está "parado" en un **periodo de referencia** de may–ago, que se marca como el actual:
+
+| Pieza | Valor por defecto | Qué es |
+|-------|-------------------|--------|
+| Periodo de referencia | `2026-2` (may–ago 2026), o `DEMO_REFERENCE_PERIOD` en `.env` | Periodo actual del demo; Integradora y Estadía abiertas |
+| Periodo histórico | El mismo cuatrimestre del año anterior (`2025-2`) | Donde quedan los proyectos cerrados |
+| Generaciones | 2025 en 3.º, 2024 en 6.º, 2023 en 9.º, 2022 en 12.º | Ingreso en septiembre de ese año |
+| Generación nueva | 2026, admitida en 1.º de `2026-3` | Empieza cuando el avance de cohorte llega a sep–dic |
+
+Cómo se construye (como pasaría en el panel): cada alumno se registra en 1.º de su ingreso (`StudentLifecycle::registerStudent`) y avanza un cuatri por periodo hasta el periodo histórico (`advanceTerm`, motivo avance de cohorte), donde se aplican las bajas, egresos y titulaciones. Ahí se crean y cierran los proyectos históricos. Después, `CohortAdvanceDemoSeeder` corre el avance de cohorte real (`AdvanceCohortTermService`, un periodo a la vez, "continuar" al final de etapa) hasta el periodo de referencia. A los atrasados se les excluye del último avance y se les confirma, como a los que reprueban (USR-13): misma generación, un cuatri atrás.
+
+- **Cambiar el periodo:** `DEMO_REFERENCE_PERIOD=2027-2` en `.env` y `php artisan migrate:fresh --seed`. Debe ser un periodo de may–ago para que haya alumnos en 3.º, 6.º, 9.º y 12.º; con otro, el seed falla con un mensaje claro.
+- **Llegar al siguiente periodo:** desde el panel, Avance de cohorte → periodo destino `2026-3`. La generación en 6.º pide decidir fin de TSU, y la generación 2026 ya está anclada en `2026-3`, así que se omite sola.
+- **Ojo con el scheduler:** las fechas del periodo de referencia ya pasaron, así que `project-periods:sync-status` (diario, vía `schedule:work`) cerraría sus periodos de proyecto. No corras el scheduler local sobre estos datos.
 
 ## Slots de proyecto (`Demo\Support\DemoProjectSlot`)
 
@@ -73,9 +92,9 @@ Plan demo: TSU 1–6, Ingeniería 7–12.
 
 ## Periodos e inscripciones
 
-- `ProjectPeriodDemoSeeder`: Integradora y Estadía para el periodo escolar actual y el anterior, abiertos, con `enrollment_opens_at` y sin fecha de cierre de inscripción.
-- `PeriodEnrollmentsDemoSeeder` (vía `PeriodEnrollmentService`, siempre alineado al plan): en el periodo anterior inscribe a los alumnos del cuatri del slot que necesitan los casos `closedPeriod`; en el actual, a los demás alumnos activos cuyo cuatri es el de un slot.
-- `RepositoriesDemoSeeder` cierra al final los periodos anteriores y avanza a sus inscritos un cuatri (`StudentLifecycle::advanceTerm`, motivo avance de cohorte), así el histórico queda en el cuatri del plan.
+- `ProjectPeriodDemoSeeder`: Integradora y Estadía para el periodo de referencia y el histórico, abiertos, con `enrollment_opens_at` y sin fecha de cierre de inscripción.
+- `PeriodEnrollmentsDemoSeeder` (vía `PeriodEnrollmentService`, siempre alineado al plan) corre dos veces: con los alumnos en el periodo histórico inscribe ahí a los del cuatri del slot que necesitan los casos `closedPeriod`; tras el avance de cohorte inscribe en el periodo de referencia a todos los alumnos activos cuyo cuatri es el de un slot.
+- `RepositoriesDemoSeeder` también corre dos veces: primero crea los casos `closedPeriod` en el periodo histórico y lo cierra; tras el avance de cohorte, el resto en el periodo de referencia.
 - El caso "enlace vencido" envía la confirmación con fecha de hace 15 días: el enlace de 14 días ya venció y no cuenta para el límite de 3 correos diarios por destinatario.
 
 ## Repositorios demo (`DemoRepositoryDefinition`)
@@ -95,7 +114,7 @@ Se definen en `DemoProfiles` (`repositories:`), con cantidad por carrera. Se cre
 | `businessAdvisor` | `None`, `Pending`, `Confirmed` o `Expired` (enlace vencido) |
 | `cover`, `publicFiles`, `privateFiles` | Portada y PDFs reales en el storage (`Demo/Assets`) |
 | `public` | Requiere portada |
-| `closedPeriod` | Usa el periodo anterior, que queda cerrado |
+| `closedPeriod` | Usa el periodo histórico, que queda cerrado |
 
 Atajo `DemoRepositoryDefinition::complete($slot, $count)`: equipo de 3 en Integradora, asesor académico, asesor empresarial confirmado en Estadía, portada, 2 archivos públicos y 1 privado, público. Las combinaciones imposibles lanzan error al definirlas (público sin portada, equipo en Estadía, sin alumno fuera de Proyecto Especial, etc.).
 
@@ -110,7 +129,7 @@ Casos de todos los perfiles (`DemoProfiles::repositories($scale)`; small y mediu
 | Sin asesor empresarial | Estadía TSU | Pendiente "Asesor empresarial" en el banner |
 | Sin asesor empresarial, con portada | Estadía Ing. | Privado |
 | Especial sin alumno | Especial | Creado por docente; sin generación |
-| Histórico cerrado | Integradora TSU, periodo anterior | Público; periodo cerrado |
+| Histórico cerrado | Integradora TSU, periodo histórico (generación hoy en 6.º, cuando iba en 3.º) | Público; periodo cerrado |
 | Interdisciplinario (solo large) | Integradora TSU TIC + miembro ER | ER en Carreras adicionales |
 
 Si faltan alumnos libres para un caso, avisa y crea los que caben (nunca pone a un alumno en dos proyectos del mismo periodo). Requiere BD limpia: `php artisan migrate:fresh --seed`.
@@ -167,6 +186,10 @@ php artisan db:seed --class="Database\Seeders\Demo\DemoSuiteSeeder"
 
 ```bash
 php artisan db:seed --class="Database\Seeders\Demo\Academic\AcademicPeriodsSeeder"
+```
+
+```bash
+php artisan db:seed --class="Database\Seeders\Demo\Academic\CohortAdvanceDemoSeeder"
 ```
 
 ```bash
@@ -254,9 +277,10 @@ php artisan db:seed --class="Database\Seeders\Demo\Projects\RepositoriesDemoSeed
 3. `Demo\Academic\AcademicPeriodsSeeder`
 4. `Demo\Academic\DevelopmentCurriculumSeeder`
 5. `Demo\Users\StaffAccountsSeeder` → `TeachersPoolSeeder` → `Students\*`
-6. `ProjectPeriodDemoSeeder` → `PeriodEnrollmentsDemoSeeder` → `AcademicAdvisorCapacitySeeder` → `BusinessAdvisorScenariosSeeder` → `RepositoriesDemoSeeder`
+6. `ProjectPeriodDemoSeeder` → `AcademicAdvisorCapacitySeeder` → `BusinessAdvisorScenariosSeeder` → `PeriodEnrollmentsDemoSeeder` (histórico) → `RepositoriesDemoSeeder` (histórico)
+7. `Demo\Academic\CohortAdvanceDemoSeeder` → `PeriodEnrollmentsDemoSeeder` → `RepositoriesDemoSeeder`
 
-Los alumnos demo (salvo `WithoutAnchor`) pasan por `StudentLifecycle::registerStudent` (ancla + plan).
+Los alumnos demo (salvo `WithoutAnchor`) pasan por `StudentLifecycle::registerStudent` (ancla + plan) en 1.º de su ingreso. `DemoSuiteSeeder` ya sigue este orden.
 
 ## Relacionado
 

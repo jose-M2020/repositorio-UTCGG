@@ -27,20 +27,22 @@ CRUD de estos catálogos: en la práctica **admin-only** (permisos no van en def
 | CAT-R6 | `requires_business_advisor = true` exige datos mínimos de asesor empresarial (+ empresa) al sync de organización. |
 | CAT-R7 | `is_team_project = true` → en cobertura de periodo, demanda = # repos (no # inscritos). |
 | CAT-R8 | `requires_term` y `requires_internship_flow` están en catálogo; poco enforcement runtime hoy (ver [99-known-gaps](99-known-gaps.md)). |
+| CAT-R9 | Las reglas leen la configuración **actual** del tipo: cambiarla afecta de inmediato también a los proyectos existentes, sin quitar a nadie de su equipo. El formulario avisa cuántos proyectos usan el tipo. |
 
 ### Semilla actual (referencia)
 
-| `code` | Académico | Empresarial | Team |
-|--------|-----------|-------------|------|
-| `integrative` | sí | no | sí |
-| `internship` | sí | sí | — |
-| `special_project` | no | no | — |
+| `code` | Académico | Empresarial | Team | Equipo abierto |
+|--------|-----------|-------------|------|----------------|
+| `integrative` | sí | no | sí | no |
+| `internship` | sí | sí | — | no |
+| `special_project` | no | no | — | sí |
 
 ### Flags de `project_types`
 
 | Flag | Efecto |
 |------|--------|
-| `requires_academic_advisor` | Exige periodo abierto al crear/actualizar; habilita periodos. Sin él, el proyecto solo lo crea personal y su equipo es abierto (REP-R24, REP-R31) |
+| `requires_academic_advisor` | Exige periodo abierto al crear/actualizar; habilita periodos. Sin él, el proyecto no usa periodo y solo lo crea personal (REP-R24) |
+| `has_open_team` | Equipo abierto: acepta alumnos activos de cualquier carrera y cuatrimestre, y solo el titular o el responsable lo cambian (REP-R31, REP-R32) |
 | `requires_business_advisor` | Exige organización (asesor + empresa) |
 | `is_team_project` | Demanda de cobertura = repositorios |
 | `requires_term` | Flag "se rige por el plan": inscripción fuera de plan exige motivo (enforcement en módulos de inscripción) |

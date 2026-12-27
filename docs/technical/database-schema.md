@@ -284,6 +284,7 @@ Tipos de proyecto (integradora, estadía, especial) y flags de comportamiento.
 | `requires_internship_flow`  | bool default false     |                     | Marca flujo de estadía (poco enforcement hoy)               |
 | `requires_business_advisor` | bool default false     |                     | Exige organización (empresa + asesor externo)               |
 | `requires_academic_advisor` | bool default false     |                     | Exige temporada (`project_periods`) + asesor académico      |
+| `has_open_team`             | bool default false     |                     | Equipo de cualquier carrera y cuatrimestre                  |
 | `sort_order`                | unsigned int default 0 |                     |                                                             |
 | `is_active`                 | bool default true      |                     |                                                             |
 | `created_at` / `updated_at` | timestamps             |                     |                                                             |

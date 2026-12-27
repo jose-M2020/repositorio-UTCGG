@@ -3,10 +3,12 @@
 namespace Database\Seeders\Demo\Users\Students;
 
 use Database\Seeders\Concerns\CreatesRegisteredStudents;
+use Database\Seeders\Demo\Support\DemoCalendar;
 use Illuminate\Database\Seeder;
 
 /**
- * Active students at term 1 with anchor — ready for cohort advance.
+ * The next generation: admitted on term 1 of the September entry that follows
+ * the reference period, so they start when the cohort advance reaches it.
  */
 class FreshCohortSeeder extends Seeder
 {
@@ -17,24 +19,13 @@ class FreshCohortSeeder extends Seeder
      */
     public function run(array $scenario = []): void
     {
-        $entryCode = is_string($scenario['entry_period'] ?? null) ? $scenario['entry_period'] : '2026-3';
-        $entry = $this->periodByCode($entryCode) ?? $this->currentOrLatestPeriod();
-
-        if ($entry === null) {
-            $this->command?->warn('FreshCohortSeeder skipped: no academic periods.');
-
-            return;
-        }
-
         $careerCodes = is_array($scenario['careers'] ?? null) && $scenario['careers'] !== []
             ? array_values($scenario['careers'])
             : ['TIC'];
         $count = max(0, (int) ($scenario['student_count'] ?? 5));
-        $term = max(1, (int) ($scenario['term'] ?? 1));
+        $entry = DemoCalendar::nextEntry();
 
-        $careerIds = $this->careerIdsByCodes($careerCodes);
-
-        foreach ($careerIds as $careerCode => $careerId) {
+        foreach ($this->careerIdsByCodes($careerCodes) as $careerCode => $careerId) {
             for ($i = 1; $i <= $count; $i++) {
                 $this->createDemoRegisteredStudent(
                     'fresh',
@@ -42,7 +33,6 @@ class FreshCohortSeeder extends Seeder
                     $careerId,
                     $entry,
                     $i,
-                    currentTerm: $term,
                     scenarioOffset: 100,
                 );
             }

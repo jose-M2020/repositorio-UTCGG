@@ -2,11 +2,14 @@
 
 namespace Database\Seeders\Demo\Users\Students;
 
+use App\Enums\AcademicStatus;
 use Database\Seeders\Concerns\CreatesRegisteredStudents;
+use Database\Seeders\Demo\Support\DemoCalendar;
 use Illuminate\Database\Seeder;
 
 /**
- * Students on temporary leave (term frozen for cohort advance).
+ * Students on temporary leave since they reached `status_term` (term frozen
+ * for cohort advance). `term` picks the generation (its term in the reference period).
  */
 class TemporaryLeaveSeeder extends Seeder
 {
@@ -17,28 +20,14 @@ class TemporaryLeaveSeeder extends Seeder
      */
     public function run(array $scenario = []): void
     {
-        $entryCode = is_string($scenario['entry_period'] ?? null) ? $scenario['entry_period'] : '2025-2';
-        $entry = $this->periodByCode($entryCode) ?? $this->currentOrLatestPeriod();
-        $statusPeriodCode = is_string($scenario['status_period'] ?? null) ? $scenario['status_period'] : null;
-        $statusPeriod = ($statusPeriodCode !== null ? $this->periodByCode($statusPeriodCode) : null)
-            ?? $this->currentOrLatestPeriod()
-            ?? $entry;
-
-        if ($entry === null || $statusPeriod === null) {
-            $this->command?->warn('TemporaryLeaveSeeder skipped: no academic periods.');
-
-            return;
-        }
-
         $careerCodes = is_array($scenario['careers'] ?? null) && $scenario['careers'] !== []
             ? array_values($scenario['careers'])
             : ['TIC'];
         $count = max(0, (int) ($scenario['student_count'] ?? 1));
-        $term = max(1, (int) ($scenario['term'] ?? 3));
+        $entry = DemoCalendar::entryFor(max(1, (int) ($scenario['term'] ?? 6)));
+        $statusTerm = max(1, (int) ($scenario['status_term'] ?? 3));
 
-        $careerIds = $this->careerIdsByCodes($careerCodes);
-
-        foreach ($careerIds as $careerCode => $careerId) {
+        foreach ($this->careerIdsByCodes($careerCodes) as $careerCode => $careerId) {
             for ($i = 1; $i <= $count; $i++) {
                 $profile = $this->createDemoRegisteredStudent(
                     'leave',
@@ -46,15 +35,15 @@ class TemporaryLeaveSeeder extends Seeder
                     $careerId,
                     $entry,
                     $i,
-                    currentTerm: $term,
                     scenarioOffset: 400,
+                    untilTerm: $statusTerm,
                 );
 
-                if ($profile === null) {
+                if ($profile === null || $profile->academic_status !== AcademicStatus::Active) {
                     continue;
                 }
 
-                $this->lifecycle()->setTemporaryLeave($profile, $statusPeriod, null, 'Demo: baja temporal');
+                $this->lifecycle()->setTemporaryLeave($profile, $this->anchorPeriod($profile), null, 'Demo: baja temporal');
             }
         }
     }

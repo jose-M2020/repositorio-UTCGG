@@ -3,12 +3,15 @@
 namespace Database\Seeders\Demo\Users\Students;
 
 use Database\Seeders\Concerns\CreatesRegisteredStudents;
+use Database\Seeders\Demo\Support\DemoCalendar;
 use Database\Seeders\Demo\Support\DemoProjectSlot;
 use Illuminate\Database\Seeder;
 
 /**
- * Active students mid-plan with anchor. With include_default_account, the
- * fixed alumno@example.com (TIC) is one of them, on the Integradora TSU term.
+ * Active students mid-plan, one generation per term in `terms` (the term each
+ * generation is on in the reference period, see DemoCalendar), plus `delayed`
+ * students of those generations one term behind. With include_default_account,
+ * the fixed alumno@example.com (TIC) is one of them, in the Integradora TSU generation.
  */
 class MidProgressSeeder extends Seeder
 {
@@ -16,10 +19,9 @@ class MidProgressSeeder extends Seeder
 
     protected const SLUG = 'mid';
     protected const SCENARIO_OFFSET = 200;
-    protected const DEFAULT_ENTRY = '2025-1';
 
     /** @var list<int> */
-    protected const DEFAULT_TERMS = [3, 4];
+    protected const DEFAULT_TERMS = [3];
     protected const INCLUDES_DEFAULT_ACCOUNT = true;
 
     /**
@@ -27,21 +29,11 @@ class MidProgressSeeder extends Seeder
      */
     public function run(array $scenario = []): void
     {
-        $entryCode = is_string($scenario['entry_period'] ?? null) ? $scenario['entry_period'] : static::DEFAULT_ENTRY;
-        $entry = $this->periodByCode($entryCode)
-            ?? $this->periodByCode('2024-3')
-            ?? $this->currentOrLatestPeriod();
-
-        if ($entry === null) {
-            $this->command?->warn(static::class.' skipped: no academic periods.');
-
-            return;
-        }
-
         $careerCodes = is_array($scenario['careers'] ?? null) && $scenario['careers'] !== []
             ? array_values($scenario['careers'])
             : ['TIC'];
         $count = max(0, (int) ($scenario['student_count'] ?? 3));
+        $delayed = max(0, (int) ($scenario['delayed'] ?? 0));
         $terms = is_array($scenario['terms'] ?? null) && $scenario['terms'] !== []
             ? array_values(array_map('intval', $scenario['terms']))
             : static::DEFAULT_TERMS;
@@ -55,23 +47,22 @@ class MidProgressSeeder extends Seeder
                     'alumno@example.com',
                     'Alumno',
                     'Alumno',
-                    $entry,
                     $careerId,
-                    currentTerm: (int) DemoProjectSlot::IntegrativeTsu->term(),
+                    DemoCalendar::entryFor((int) DemoProjectSlot::IntegrativeTsu->term()),
                     studentNumber: '2025001',
                 );
                 $created++;
             }
 
-            for ($i = 1; $created < $count; $i++, $created++) {
+            for ($i = 1; $created < $count + $delayed; $i++, $created++) {
                 $this->createDemoRegisteredStudent(
                     static::SLUG,
                     $careerCode,
                     $careerId,
-                    $entry,
+                    DemoCalendar::entryFor(max(1, $terms[($i - 1) % count($terms)])),
                     $i,
-                    currentTerm: max(1, $terms[($i - 1) % count($terms)]),
                     scenarioOffset: static::SCENARIO_OFFSET,
+                    delayed: $created >= $count,
                 );
             }
         }

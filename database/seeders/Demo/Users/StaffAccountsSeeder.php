@@ -8,6 +8,7 @@ use App\Models\CareerAssignment;
 use App\Models\TeacherProfile;
 use App\Support\UserRoles;
 use Database\Seeders\Concerns\ResolvesDemoCatalog;
+use Database\Seeders\Demo\Support\DemoCalendar;
 use Illuminate\Database\Seeder;
 
 /**
@@ -20,7 +21,8 @@ class StaffAccountsSeeder extends Seeder
     public function run(): void
     {
         $ticCareerId = $this->ticCareerId();
-        $startsAt = now()->startOfYear()->toDateString();
+        // Assigned since the historic period, so they can advise its projects (DemoCalendar).
+        $startsAt = DemoCalendar::historic()->starts_at->toDateString();
 
         $this->ensureDemoUser('admin@example.com', UserRoles::ADMIN, [
             'first_name' => 'Admin',
