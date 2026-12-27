@@ -208,6 +208,14 @@ class AdvisorAssignmentService
         }
     }
 
+    /** Same rule as assertActorCanAssign, to offer the action only when it will work. */
+    public function actorCanAssign(User $actor, Repository $repository): bool
+    {
+        return $actor->can(Permissions::ADVISORS_ASSIGN)
+            && ($actor->can(Permissions::USERS_CAREER_ANY)
+                || $actor->managedCareerIds()->contains((int) $repository->career_id));
+    }
+
     private function assertActorCanAssign(User $actor, Repository $repository): void
     {
         if (! $actor->can(Permissions::ADVISORS_ASSIGN)) {

@@ -18,6 +18,7 @@ export type {
   RepositoryFilters,
   RepositoryListItem,
   RepositoryLookups,
+  RepositoryScope,
   RepositoryCareerOption,
   RepositoryAdditionalCareer,
   ReadinessAction,

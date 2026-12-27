@@ -52,10 +52,14 @@ final class Permissions
     public const REPOSITORIES_CREATE = 'repositories.create';
     public const REPOSITORIES_EDIT = 'repositories.edit';
     public const REPOSITORIES_DESTROY = 'repositories.destroy';
+    public const REPOSITORIES_VIEW_ADVISED = 'repositories.view_advised';
+    public const REPOSITORIES_VIEW_CAREER = 'repositories.view_career';
+    public const REPOSITORIES_VIEW_ANY = 'repositories.view_any';
     public const FILES_INDEX = 'files.index';
     public const FILES_CREATE = 'files.create';
     public const FILES_EDIT = 'files.edit';
     public const FILES_DESTROY = 'files.destroy';
+    public const FILES_VIEW_PRIVATE = 'files.view_private';
 
     public const PROJECT_PERIODS_INDEX = 'project_periods.index';
     public const PROJECT_PERIODS_CREATE = 'project_periods.create';
@@ -137,11 +141,15 @@ final class Permissions
             ['name' => self::REPOSITORIES_CREATE, 'description' => 'Crear repositorio', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => 'repositories.create'],
             ['name' => self::REPOSITORIES_EDIT, 'description' => 'Editar repositorio', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => null],
             ['name' => self::REPOSITORIES_DESTROY, 'description' => 'Borrar repositorio', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => null],
+            ['name' => self::REPOSITORIES_VIEW_ADVISED, 'description' => 'Consultar los repositorios que asesora', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => 'repositories.view_advised'],
+            ['name' => self::REPOSITORIES_VIEW_CAREER, 'description' => 'Consultar los repositorios de sus carreras', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => 'repositories.view_career'],
+            ['name' => self::REPOSITORIES_VIEW_ANY, 'description' => 'Consultar todos los repositorios', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => 'repositories.view_any'],
 
             ['name' => self::FILES_INDEX, 'description' => 'Ver archivos', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => null],
             ['name' => self::FILES_CREATE, 'description' => 'Subir archivo', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => null],
             ['name' => self::FILES_EDIT, 'description' => 'Editar archivo', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => null],
             ['name' => self::FILES_DESTROY, 'description' => 'Borrar archivo', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => null],
+            ['name' => self::FILES_VIEW_PRIVATE, 'description' => 'Ver archivos privados de los repositorios que puede consultar', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => null],
 
             ['name' => self::PROJECT_PERIODS_INDEX, 'description' => 'Ver periodos', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => 'project_periods.view'],
             ['name' => self::PROJECT_PERIODS_CREATE, 'description' => 'Crear periodo', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => 'project_periods.create'],
@@ -251,6 +259,8 @@ final class Permissions
                 self::FILES_CREATE,
                 self::FILES_EDIT,
                 self::FILES_DESTROY,
+                self::REPOSITORIES_VIEW_ANY,
+                self::FILES_VIEW_PRIVATE,
                 self::PROJECT_PERIODS_INDEX,
                 self::PROJECT_PERIODS_CREATE,
                 self::PROJECT_PERIODS_EDIT,
@@ -297,6 +307,9 @@ final class Permissions
                 self::FILES_CREATE,
                 self::FILES_EDIT,
                 self::FILES_DESTROY,
+                self::REPOSITORIES_VIEW_ADVISED,
+                self::REPOSITORIES_VIEW_CAREER,
+                self::FILES_VIEW_PRIVATE,
                 self::PROJECT_PERIODS_INDEX,
                 self::ADVISORS_ASSIGN,
                 self::ADVISORS_DISTRIBUTE,
@@ -323,6 +336,8 @@ final class Permissions
                 self::FILES_CREATE,
                 self::FILES_EDIT,
                 self::FILES_DESTROY,
+                self::REPOSITORIES_VIEW_ADVISED,
+                self::REPOSITORIES_VIEW_CAREER,
                 self::ACADEMIC_CALENDAR_VIEW,
                 self::BUSINESS_ADVISORS_SEARCH,
                 self::BUSINESS_ADVISORS_CREATE,

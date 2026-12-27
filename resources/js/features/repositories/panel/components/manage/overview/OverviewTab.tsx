@@ -190,17 +190,19 @@ export const OverviewTab = ({
             <CardDescription>
               Imágenes de portada que se muestran en la página pública.
             </CardDescription>
-            <CardAction>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={onManageImages}
-              >
-                <ImagePlus aria-hidden="true" />
-                Gestionar imágenes
-              </Button>
-            </CardAction>
+            {repository.can_manage ? (
+              <CardAction>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={onManageImages}
+                >
+                  <ImagePlus aria-hidden="true" />
+                  Gestionar imágenes
+                </Button>
+              </CardAction>
+            ) : null}
           </CardHeader>
           <CardContent>
             {images.length > 0 ? (
@@ -225,9 +227,11 @@ export const OverviewTab = ({
                     <ImageIcon />
                   </EmptyMedia>
                   <EmptyTitle>Sin imágenes de portada</EmptyTitle>
-                  <EmptyDescription>
-                    Súbelas desde la pestaña Archivos (PNG, JPG o WebP).
-                  </EmptyDescription>
+                  {repository.can_manage ? (
+                    <EmptyDescription>
+                      Súbelas desde la pestaña Archivos (PNG, JPG o WebP).
+                    </EmptyDescription>
+                  ) : null}
                 </EmptyHeader>
               </Empty>
             )}

@@ -50,10 +50,13 @@ class CatalogAuthorization
     public function canViewContact(User $user, RepositoryBusinessAdvisor $assignment): bool
     {
         $repository = $assignment->repository;
-        if ($repository === null) {
-            return false;
-        }
 
+        return $repository !== null && $this->canViewRepositoryContact($user, $repository);
+    }
+
+    /** Contact data of the company and business advisor of a repository. */
+    public function canViewRepositoryContact(User $user, Repository $repository): bool
+    {
         if ($user->hasRole([UserRoles::ADMIN, UserRoles::DIRECTOR])) {
             return true;
         }

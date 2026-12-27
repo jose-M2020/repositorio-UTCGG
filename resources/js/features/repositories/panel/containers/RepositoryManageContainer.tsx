@@ -47,11 +47,10 @@ export const RepositoryManageContainer = ({
   careerOptions = [],
 }: RepositoryManageContainerProps) => {
   const { flash, auth } = usePage().props;
-  const canAssignAdvisors = Boolean(
-    repository.can_assign_advisors &&
-    auth.abilities[AUTH_ABILITIES.ADVISORS_ASSIGN],
-  );
+  const canManage = Boolean(repository.can_manage);
+  const canAssignAdvisors = Boolean(repository.can_assign_advisors);
   const canAttachBusinessAdvisor = Boolean(
+    canManage &&
     auth.abilities[AUTH_ABILITIES.BUSINESS_ADVISORS_ATTACH],
   );
   const readiness = (repository.readiness ?? []).map((item) => {
@@ -69,9 +68,21 @@ export const RepositoryManageContainer = ({
       return { ...item, action: null };
     }
 
+    if (
+      (item.action === READINESS_ACTIONS.UPLOAD_FILE ||
+        item.action === READINESS_ACTIONS.UPLOAD_IMAGE) &&
+      !canManage
+    ) {
+      return { ...item, action: null };
+    }
+
     return item;
   });
-  const { tab, handleTabChange } = useManageTab(repository.slug);
+  const { tab: requestedTab, handleTabChange } = useManageTab(repository.slug);
+  const tab =
+    requestedTab === MANAGE_TABS.SETTINGS && !canManage
+      ? MANAGE_TABS.OVERVIEW
+      : requestedTab;
   const [advisorSheetMode, setAdvisorSheetMode] =
     useState<AssignAdvisorMode | null>(null);
   const [businessSearchRequest, setBusinessSearchRequest] = useState(false);
@@ -128,11 +139,15 @@ export const RepositoryManageContainer = ({
                 icon: <FolderArchive className="size-4" />,
                 badge: fileCount,
               },
-              {
-                value: MANAGE_TABS.SETTINGS,
-                label: 'Configuración',
-                icon: <Settings2 className="size-4" />,
-              },
+              ...(canManage
+                ? [
+                    {
+                      value: MANAGE_TABS.SETTINGS,
+                      label: 'Configuración',
+                      icon: <Settings2 className="size-4" />,
+                    },
+                  ]
+                : []),
             ]}
           />
         </div>
@@ -199,18 +214,20 @@ export const RepositoryManageContainer = ({
             onUploadKindChange={setUploadKind}
           />
         </div>
-        <div
-          role="tabpanel"
-          hidden={tab !== MANAGE_TABS.SETTINGS}
-          className={cn(tab !== MANAGE_TABS.SETTINGS && 'hidden')}
-        >
-          <SettingsTab
-            repository={repository}
-            lookups={lookups}
-            careerOptions={careerOptions}
-            active={tab === MANAGE_TABS.SETTINGS}
-          />
-        </div>
+        {canManage ? (
+          <div
+            role="tabpanel"
+            hidden={tab !== MANAGE_TABS.SETTINGS}
+            className={cn(tab !== MANAGE_TABS.SETTINGS && 'hidden')}
+          >
+            <SettingsTab
+              repository={repository}
+              lookups={lookups}
+              careerOptions={careerOptions}
+              active={tab === MANAGE_TABS.SETTINGS}
+            />
+          </div>
+        ) : null}
       </div>
     </main>
   );

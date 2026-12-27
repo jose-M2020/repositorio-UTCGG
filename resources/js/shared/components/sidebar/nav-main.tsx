@@ -1,5 +1,9 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ChevronRight, type LucideIcon } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
+import {
+  isNavLinkActive,
+  type NavGroup,
+} from '@/shared/components/sidebar/nav-groups';
 import {
   Collapsible,
   CollapsibleContent,
@@ -16,29 +20,7 @@ import {
   useSidebar,
 } from '@/shared/components/ui/sidebar';
 
-export type NavMainLink = {
-  title: string;
-  url: string;
-  icon: LucideIcon;
-};
-
-export type NavMainGroup = {
-  title: string;
-  icon: LucideIcon;
-  items: NavMainLink[];
-};
-
-const isActivePath = (currentUrl: string, href: string) => {
-  const currentPath = currentUrl.split('?')[0] ?? currentUrl;
-  const linkPath = href.split('?')[0] ?? href;
-
-  return (
-    currentPath === linkPath ||
-    (linkPath !== '/' && currentPath.startsWith(`${linkPath}/`))
-  );
-};
-
-export const NavMain = ({ groups }: { groups: NavMainGroup[] }) => {
+export const NavMain = ({ groups }: { groups: NavGroup[] }) => {
   const { url } = usePage();
   const { isMobile, setOpenMobile } = useSidebar();
 
@@ -57,13 +39,36 @@ export const NavMain = ({ groups }: { groups: NavMainGroup[] }) => {
       <SidebarMenu>
         {groups.map((group) => {
           const GroupIcon = group.icon;
+
+          // Untitled groups are direct links, without a collapsible.
+          if (!group.title || !GroupIcon) {
+            return group.items.map((item) => {
+              const ItemIcon = item.icon;
+
+              return (
+                <SidebarMenuItem key={item.url}>
+                  <SidebarMenuButton
+                    render={<Link href={item.url} />}
+                    tooltip={item.title}
+                    isActive={isNavLinkActive(url, item)}
+                    onClick={handleNavigate}
+                    className="data-active:bg-sidebar-primary/15 data-active:font-medium data-active:text-sidebar-primary"
+                  >
+                    <ItemIcon />
+                    <span>{item.title}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              );
+            });
+          }
+
           const isGroupActive = group.items.some((item) =>
-            isActivePath(url, item.url),
+            isNavLinkActive(url, item),
           );
 
           return (
             <Collapsible
-              key={group.title}
+              key={group.id}
               defaultOpen
               className="group/collapsible"
               render={<SidebarMenuItem />}
@@ -89,7 +94,7 @@ export const NavMain = ({ groups }: { groups: NavMainGroup[] }) => {
                       <SidebarMenuSubItem key={item.url}>
                         <SidebarMenuSubButton
                           render={<Link href={item.url} />}
-                          isActive={isActivePath(url, item.url)}
+                          isActive={isNavLinkActive(url, item)}
                           onClick={handleNavigate}
                           className="data-active:bg-sidebar-primary/15 data-active:font-medium data-active:text-sidebar-primary"
                         >

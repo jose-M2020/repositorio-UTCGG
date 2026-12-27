@@ -14,6 +14,7 @@ No cubre detalle de organización BA: ver [08-business-advisors-and-companies.md
 |-------|---------------|
 | Alumno / docente / gestor | Crea y edita repositorios (con permiso) |
 | Miembro | Gestiona datos, miembros, archivos, organización |
+| Asesor académico, docente o director | Consulta sin modificar, según sus permisos (REP-R35) |
 | Visitante | Consulta solo repositorios públicos |
 | Admin | Bypass de membresía |
 
@@ -59,6 +60,8 @@ Los tipos de proyecto son un catálogo editable en `/project-types`: ninguna reg
 | REP-R32 | En un equipo abierto solo el titular, el personal responsable o un admin agregan y quitan miembros, y nadie quita al titular. En los demás proyectos lo hace cualquier miembro; si se quita al titular, `lead_user_id` queda vacío. |
 | REP-R33 | En proyectos con periodo y sin equipo abierto, el equipo es del **mismo cuatrimestre y periodo**: se compara `project_period_participants.term_number` (el cuatrimestre con el que cada alumno se inscribió) con el del titular. No se compara la etiqueta de generación, para que un alumno atrasado trabaje con quienes cursan lo mismo (USR-R18). |
 | REP-R34 | Si un admin cambia el tipo o el periodo, todos los alumnos miembros deben cumplir REP-R18, REP-R26 y REP-R33 en el nuevo (con equipo abierto, solo REP-R26); si alguno no cumple, se rechaza y se listan sus nombres. Pasar a un tipo con periodo exige elegirlo. |
+| REP-R35 | La lista del panel se filtra con `scope`: `all` (`repositories.view_any`), `mine` (miembro), `advised` (`repositories.view_advised` y al menos una asesoría activa) y `career` (`repositories.view_career` y al menos una carrera vigente). Solo se ofrecen los que aplican; sin `scope`, o con uno no permitido, se usa `all` si lo tiene y si no `mine`. |
+| REP-R36 | Quien consulta sin ser miembro no ve Configuración ni acciones para modificar datos, equipo o archivos. El contacto de la empresa y del asesor empresarial solo lo ven miembros, asesor activo, director de carrera del repo, director y admin. |
 
 ## Flujos
 
@@ -131,6 +134,9 @@ Asesores académicos y empresariales: sección en **gestionar repositorio**, no 
 | REP-39 | Admin | Cambia a un tipo con periodo un proyecto que no lo usaba, con un alumno sin inscripción | Rechazado, con el nombre del alumno | REP-R34 |
 | REP-40 | Titular de un proyecto con periodo y equipo abierto | Agrega a un alumno de otra carrera y cuatrimestre | Se agrega si está inscrito en el periodo y no tiene proyecto en él; si no, se rechaza | REP-R26 REP-R31 |
 | REP-41 | Docente | Crea un proyecto de un tipo sin periodo y sin equipo abierto, con un colaborador de otra carrera | Rechazado, con su nombre | REP-R18 REP-R25 |
+| REP-42 | Director de carrera de TIC y MM | Elige "De mis carreras" en la lista | Ve los repos de TIC y MM, públicos y privados; ninguno de otra carrera | REP-R35 |
+| REP-43 | Docente que no asesora ningún repo | Abre la lista | No se le ofrece "Que asesoro" | REP-R35 |
+| REP-44 | Docente de la carrera, no asesor ni miembro | Abre un repo con empresa asignada | Ve el nombre de la empresa, sin correo, teléfono ni RFC; no hay pestaña Configuración | REP-R36 |
 
 ## Referencias
 

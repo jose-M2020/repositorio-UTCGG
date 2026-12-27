@@ -106,7 +106,9 @@ export const RepositoryHeader = ({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <p className="text-xs font-medium tracking-wide text-primary uppercase">
-            Gestionar repositorio
+            {repository.can_manage
+              ? 'Gestionar repositorio'
+              : 'Consultar repositorio'}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight text-balance text-foreground">
             {repository.title}

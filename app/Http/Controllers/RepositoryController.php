@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ProjectPeriodStatus;
+use App\Enums\RepositoryScope;
 use App\Http\Middleware\AuthorizeMember;
+use App\Http\Middleware\AuthorizeRepositoryViewer;
 use App\Http\Requests\StoreRepositoryRequest;
 use App\Http\Requests\UpdateRepositoryRequest;
 use App\Http\Requests\UpdateRepositoryVisibilityRequest;
@@ -21,6 +23,7 @@ use App\Models\RepositoryBusinessAdvisor;
 use App\Models\RepositoryCareer;
 use App\Models\User;
 use App\Services\Advisors\EligibleAdvisorsQuery;
+use App\Services\Repositories\RepositoryAccess;
 use App\Services\Repositories\RepositoryCreateOptions;
 use App\Services\Repositories\RepositoryCreator;
 use App\Services\Repositories\RepositoryManageView;
@@ -46,7 +49,8 @@ class RepositoryController extends Controller implements HasMiddleware
             new Middleware(Permissions::ability(Permissions::REPOSITORIES_CREATE), only: ['create', 'store']),
             new Middleware(Permissions::ability(Permissions::REPOSITORIES_EDIT), only: ['edit', 'update', 'updateVisibility']),
             new Middleware(Permissions::ability(Permissions::REPOSITORIES_DESTROY), only: ['destroy']),
-            new Middleware(AuthorizeMember::class, only: ['edit', 'update', 'updateVisibility', 'destroy', 'showByUser']),
+            new Middleware(AuthorizeMember::class, only: ['edit', 'update', 'updateVisibility', 'destroy']),
+            new Middleware(AuthorizeRepositoryViewer::class, only: ['showByUser']),
         ];
     }
 
@@ -215,16 +219,17 @@ class RepositoryController extends Controller implements HasMiddleware
         ]);
     }
 
-    public function mine(Request $request): Response
+    public function mine(Request $request, RepositoryAccess $access): Response
     {
         $user = $request->user();
-
-        $repositories = $user->hasRole('admin')
-            ? Repository::query()->latest()->paginate(15)
-            : $user->repositories()->latest()->paginate(15);
+        $scopes = $access->scopesFor($user);
+        $requested = $request->enum('scope', RepositoryScope::class);
+        $scope = in_array($requested, $scopes, true) ? $requested : $scopes[0];
 
         return Inertia::render('panel/repositories/mine', [
-            'repositories' => $repositories,
+            'repositories' => $access->query($user, $scope)->latest()->paginate(15)->withQueryString(),
+            'scope' => $scope->value,
+            'scopes' => array_column($scopes, 'value'),
         ]);
     }
 
@@ -232,10 +237,16 @@ class RepositoryController extends Controller implements HasMiddleware
         Repository $repository,
         EligibleAdvisorsQuery $eligibleAdvisorsQuery,
         RepositoryManageView $manageView,
+        RepositoryAccess $access,
     ): Response {
+        $canViewPrivateFiles = $access->canViewPrivateFiles(request()->user(), $repository);
+
         $repository->load([
             'users.studentProfile.career:id,name',
-            'files',
+            'files' => fn ($query) => $query->when(
+                ! $canViewPrivateFiles,
+                fn ($files) => $files->where('is_public', true),
+            ),
             'activeAdvisor.advisor:id,first_name,last_name,second_last_name,email',
             'activeCoAdvisors.advisor:id,first_name,last_name,second_last_name,email',
             'advisors' => fn ($query) => $query->latest('assigned_at')->with('advisor:id,first_name,last_name,second_last_name,email'),

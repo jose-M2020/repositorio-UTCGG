@@ -12,6 +12,7 @@ No cubre metadatos del repositorio ni visibilidad del proyecto: ver [05-reposito
 | Actor | Qué hace aquí |
 |-------|---------------|
 | Miembro / admin | Sube, edita, borra documentos e imágenes |
+| Asesor académico / director | Consulta y descarga, incluidos los privados (FILE-R4) |
 | Visitante | Solo ve/descarga archivos con `is_public = true` en repos públicos |
 
 ## Reglas de negocio
@@ -21,7 +22,7 @@ No cubre metadatos del repositorio ni visibilidad del proyecto: ver [05-reposito
 | FILE-R1 | Subir/editar/borrar documentos e imágenes exige miembro del repo (o admin) + permisos `files.*`. |
 | FILE-R2 | Archivos nuevos suelen nacer privados; el miembro puede marcar `is_public`. |
 | FILE-R3 | En show público solo se listan archivos con `is_public = true`. |
-| FILE-R4 | Descarga de archivo privado: admin o miembro. |
+| FILE-R4 | Ver y descargar un archivo privado: admin, miembro, asesor académico activo con `repositories.view_advised`, o quien puede consultar el repo (AUTH-R8) y tiene `files.view_private`. Los demás que lo consultan solo ven los públicos. |
 | FILE-R5 | `document_path` de cartas/aceptación de asesores empresariales se trata como privado (URL firmada temporal cuando se exponga). |
 | FILE-R6 | Imágenes viven en JSON `repositories.images` (paths); eliminar por índice actualiza ese JSON. |
 | FILE-R7 | Una carga exige al menos un documento **o** una imagen; las imágenes de portada se pueden subir solas. Portadas: **mínimo 1 y máximo 5 por repositorio** (cuentan las que ya tiene); PNG, JPG o WebP (sin SVG); hasta 5 MB c/u; entre 800×450 y 6000×6000 px. La primera es la portada. |
@@ -43,6 +44,7 @@ No cubre metadatos del repositorio ni visibilidad del proyecto: ver [05-reposito
 | FILE-10 | Miembro | Sube una imagen de 400×300 px o un SVG | Rechazado con error por imagen | FILE-R7 |
 | FILE-11 | Miembro | Intenta hacer público un repo privado sin imágenes | Rechazado; sigue privado hasta que suba una portada | FILE-R8 |
 | FILE-12 | Miembro | Intenta quitar la única imagen de un repo público | Rechazado; la imagen se conserva | FILE-R8 |
+| FILE-13 | Docente de la carrera, sin asesorar el repo ni ser miembro | Abre Archivos de un repo con 1 documento público y 2 privados | Ve solo el público; descargar un privado por URL responde **403** | FILE-R4 |
 
 ## Referencias
 

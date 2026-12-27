@@ -7,31 +7,49 @@ use App\Models\AdvisorPeriodCapacity;
 use App\Models\Repository;
 use App\Models\RepositoryAdvisor;
 use App\Models\User;
+use App\Services\Advisors\AdvisorAssignmentService;
 use App\Services\Advisors\AdvisorCapacityResolver;
-use App\Support\Permissions;
+use App\Services\BusinessAdvisors\CatalogAuthorization;
 use App\Support\UserRoles;
 
 class RepositoryManageView
 {
     public function __construct(
         private readonly AdvisorCapacityResolver $capacities,
+        private readonly AdvisorAssignmentService $assignments,
+        private readonly CatalogAuthorization $catalog,
+        private readonly RepositoryAccess $access,
     ) {}
 
     /**
      * @param  array<string, mixed>  $payload
      * @return array<string, mixed>
      */
-    public function decorate(Repository $repository, array $payload, ?User $user): array
+    public function decorate(Repository $repository, array $payload, User $user): array
     {
         $loads = $this->capacityByUserId($repository);
+        $canManage = $this->access->canManage($user, $repository);
+        $canManageAdvisors = $this->assignments->actorCanAssign($user, $repository);
+        $canViewContact = $this->catalog->canViewRepositoryContact($user, $repository);
 
-        $payload['can_assign_advisors'] = $user?->can(Permissions::ADVISORS_ASSIGN) === true
+        $payload['can_manage'] = $canManage;
+        $payload['can_view_private_files'] = $this->access->canViewPrivateFiles($user, $repository);
+        $payload['can_view_contact'] = $canViewContact;
+        $payload['can_manage_advisors'] = $canManageAdvisors;
+        $payload['can_assign_advisors'] = $canManageAdvisors
             && $repository->period?->status === ProjectPeriodStatus::Open;
-        $payload['can_edit_academic'] = $user?->hasRole(UserRoles::ADMIN) === true;
-        $payload['can_remove_responsible'] = $user !== null && RepositoryOriginResolver::canRemoveResponsible($user);
+        $payload['can_edit_academic'] = $user->hasRole(UserRoles::ADMIN);
+        $payload['can_remove_responsible'] = $canManage && RepositoryOriginResolver::canRemoveResponsible($user);
         $payload['has_open_team'] = $repository->hasOpenTeam();
-        $payload['can_manage_team'] = $user !== null && $repository->teamCanBeManagedBy($user);
+        $payload['can_manage_team'] = $canManage && $repository->teamCanBeManagedBy($user);
         $payload['max_co_advisors'] = (int) config('projects.max_co_advisors');
+
+        // Private files are left out, so the total would not match the list.
+        $payload['files_count'] = count($payload['files']);
+
+        if (! $canViewContact) {
+            $payload = $this->withoutContact($payload);
+        }
 
         if (is_array($payload['active_advisor'] ?? null)) {
             $payload['active_advisor'] = $this->withLoad($payload['active_advisor'], $loads);
@@ -42,6 +60,31 @@ class RepositoryManageView
             fn (array $row): array => $this->withLoad($row, $loads),
             is_array($coAdvisors) ? $coAdvisors : [],
         );
+
+        return $payload;
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    private function withoutContact(array $payload): array
+    {
+        if (is_array($payload['company'] ?? null)) {
+            $payload['company'] = array_intersect_key(
+                $payload['company'],
+                array_flip(['id', 'name', 'status', 'status_label', 'sector']),
+            );
+        }
+
+        if (is_array($payload['business_advisor'] ?? null)) {
+            $payload['business_advisor'] = [
+                ...$payload['business_advisor'],
+                'email' => null,
+                'phone' => null,
+                'notes' => null,
+            ];
+        }
 
         return $payload;
     }

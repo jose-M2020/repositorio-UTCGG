@@ -183,6 +183,12 @@ export type Repository = {
   curriculum?: RepositoryCurriculum | null;
   files_count?: number;
   readiness?: ReadinessItem[];
+  /** Members and admins; everyone else only consults the project. */
+  can_manage?: boolean;
+  can_view_private_files?: boolean;
+  can_view_contact?: boolean;
+  /** Within the advisor assignment scope, whatever the period status. */
+  can_manage_advisors?: boolean;
   can_assign_advisors?: boolean;
   max_co_advisors?: number;
   created_at?: string | null;
@@ -221,6 +227,17 @@ export type RepositoryListItem = {
   cover_url?: string;
   users?: RepositoryMember[];
 };
+
+/** Mirrors App\Enums\RepositoryScope. */
+export const REPOSITORY_SCOPES = {
+  MINE: 'mine',
+  ADVISED: 'advised',
+  CAREER: 'career',
+  ALL: 'all',
+} as const;
+
+export type RepositoryScope =
+  (typeof REPOSITORY_SCOPES)[keyof typeof REPOSITORY_SCOPES];
 
 export type RepositoryFilters = {
   query: string;

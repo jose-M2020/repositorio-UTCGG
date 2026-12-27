@@ -20,6 +20,8 @@ export const FilesTab = ({
       images={repository.images}
       imageUrls={repository.image_urls}
       isPublic={repository.is_public}
+      canManage={Boolean(repository.can_manage)}
+      canViewPrivate={Boolean(repository.can_view_private_files)}
       uploadKind={uploadKind}
       onUploadKindChange={onUploadKindChange}
     />

@@ -42,6 +42,7 @@ export const BusinessAdvisorCard = ({
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [releaseOpen, setReleaseOpen] = useState(false);
   const canAttach = Boolean(
+    repository.can_manage &&
     auth.abilities[AUTH_ABILITIES.BUSINESS_ADVISORS_ATTACH],
   );
   const canSearch = Boolean(
@@ -51,6 +52,7 @@ export const BusinessAdvisorCard = ({
     auth.abilities[AUTH_ABILITIES.BUSINESS_ADVISORS_CREATE],
   );
   const canViewContact = Boolean(
+    repository.can_view_contact &&
     auth.abilities[AUTH_ABILITIES.BUSINESS_ADVISORS_VIEW_CONTACT],
   );
   const advisor = repository.business_advisor;

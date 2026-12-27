@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
+import { cn } from 'cn';
 import {
   Download,
   Eye,
@@ -62,6 +63,9 @@ type RepositoryFilesPanelProps = {
   images: string[];
   imageUrls?: string[];
   isPublic: boolean;
+  canManage: boolean;
+  /** Without it, the list only brings public files. */
+  canViewPrivate: boolean;
   /** Which upload dialog is open; controlled from outside when given. */
   uploadKind?: UploadKind | null;
   onUploadKindChange?: (kind: UploadKind | null) => void;
@@ -89,6 +93,8 @@ export const RepositoryFilesPanel = ({
   images,
   imageUrls = [],
   isPublic,
+  canManage,
+  canViewPrivate,
   uploadKind,
   onUploadKindChange,
 }: RepositoryFilesPanelProps) => {
@@ -120,18 +126,24 @@ export const RepositoryFilesPanel = ({
             {files.length === 1 ? '1 documento' : `${files.length} documentos`}
             <span className="text-muted-foreground">
               {' '}
-              · {publicCount} públicos · {privateCount} privados
+              {canViewPrivate
+                ? `· ${publicCount} públicos · ${privateCount} privados`
+                : '· solo se muestran los públicos'}
             </span>
           </p>
-          <p className="text-xs text-muted-foreground">
-            Los archivos nuevos se suben como privados. PDF, DOC, DOCX, ZIP o
-            RAR (hasta 5 por carga, 20 MB c/u).
-          </p>
+          {canManage ? (
+            <p className="text-xs text-muted-foreground">
+              Los archivos nuevos se suben como privados. PDF, DOC, DOCX, ZIP o
+              RAR (hasta 5 por carga, 20 MB c/u).
+            </p>
+          ) : null}
         </div>
-        <Button type="button" onClick={() => setOpenKind('files')}>
-          <Upload aria-hidden="true" />
-          Subir archivo
-        </Button>
+        {canManage ? (
+          <Button type="button" onClick={() => setOpenKind('files')}>
+            <Upload aria-hidden="true" />
+            Subir archivo
+          </Button>
+        ) : null}
       </div>
 
       <Card>
@@ -149,20 +161,24 @@ export const RepositoryFilesPanel = ({
                   <FileText />
                 </EmptyMedia>
                 <EmptyTitle>No hay documentos cargados</EmptyTitle>
-                <EmptyDescription>
-                  Sube al menos un documento para completar el repositorio.
-                </EmptyDescription>
+                {canManage ? (
+                  <EmptyDescription>
+                    Sube al menos un documento para completar el repositorio.
+                  </EmptyDescription>
+                ) : null}
               </EmptyHeader>
-              <EmptyContent>
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => setOpenKind('files')}
-                >
-                  <Upload aria-hidden="true" />
-                  Subir archivo
-                </Button>
-              </EmptyContent>
+              {canManage ? (
+                <EmptyContent>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => setOpenKind('files')}
+                  >
+                    <Upload aria-hidden="true" />
+                    Subir archivo
+                  </Button>
+                </EmptyContent>
+              ) : null}
             </Empty>
           ) : (
             <ul className="divide-y divide-border rounded-lg border border-border">
@@ -215,19 +231,21 @@ export const RepositoryFilesPanel = ({
                           Vista previa
                         </Button>
                       ) : null}
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleToggleVisibility(file)}
-                      >
-                        {file.is_public ? (
-                          <Lock aria-hidden="true" />
-                        ) : (
-                          <Globe aria-hidden="true" />
-                        )}
-                        {file.is_public ? 'Hacer privado' : 'Hacer público'}
-                      </Button>
+                      {canManage ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleToggleVisibility(file)}
+                        >
+                          {file.is_public ? (
+                            <Lock aria-hidden="true" />
+                          ) : (
+                            <Globe aria-hidden="true" />
+                          )}
+                          {file.is_public ? 'Hacer privado' : 'Hacer público'}
+                        </Button>
+                      ) : null}
                       <Button
                         size="icon-sm"
                         variant="ghost"
@@ -245,7 +263,11 @@ export const RepositoryFilesPanel = ({
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className="min-h-11 min-w-11 md:min-h-8 md:min-w-8"
+                            className={cn(
+                              'min-h-11 min-w-11 md:min-h-8 md:min-w-8',
+                              // Every action is already visible from md up.
+                              !canManage && 'md:hidden',
+                            )}
                             aria-label={`Más acciones de ${file.original_name}`}
                           />
                         }
@@ -267,19 +289,25 @@ export const RepositoryFilesPanel = ({
                             Vista previa
                           </DropdownMenuItem>
                         ) : null}
-                        <DropdownMenuItem
-                          className="md:hidden"
-                          onClick={() => handleToggleVisibility(file)}
-                        >
-                          {file.is_public ? 'Hacer privado' : 'Hacer público'}
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator className="md:hidden" />
-                        <DropdownMenuItem
-                          variant="destructive"
-                          onClick={() => setDeleteTarget(file)}
-                        >
-                          Eliminar
-                        </DropdownMenuItem>
+                        {canManage ? (
+                          <>
+                            <DropdownMenuItem
+                              className="md:hidden"
+                              onClick={() => handleToggleVisibility(file)}
+                            >
+                              {file.is_public
+                                ? 'Hacer privado'
+                                : 'Hacer público'}
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator className="md:hidden" />
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onClick={() => setDeleteTarget(file)}
+                            >
+                              Eliminar
+                            </DropdownMenuItem>
+                          </>
+                        ) : null}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </li>
@@ -302,35 +330,37 @@ export const RepositoryFilesPanel = ({
             Se muestran en la galería del resumen y en la página pública. PNG,
             JPG, SVG o WebP (5 MB c/u).
           </CardDescription>
-          <CardAction>
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <span
-                    className="inline-flex"
-                    tabIndex={remainingImages === 0 ? 0 : -1}
-                  />
-                }
-              >
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={remainingImages === 0}
-                  aria-label="Agregar imágenes de portada"
-                  onClick={() => setOpenKind('images')}
+          {canManage ? (
+            <CardAction>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <span
+                      className="inline-flex"
+                      tabIndex={remainingImages === 0 ? 0 : -1}
+                    />
+                  }
                 >
-                  <Plus aria-hidden="true" />
-                  Agregar
-                </Button>
-              </TooltipTrigger>
-              {remainingImages === 0 ? (
-                <TooltipContent>
-                  Ya tiene las {MAX_COVER_IMAGES} imágenes permitidas. Quita una
-                  para agregar otra.
-                </TooltipContent>
-              ) : null}
-            </Tooltip>
-          </CardAction>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={remainingImages === 0}
+                    aria-label="Agregar imágenes de portada"
+                    onClick={() => setOpenKind('images')}
+                  >
+                    <Plus aria-hidden="true" />
+                    Agregar
+                  </Button>
+                </TooltipTrigger>
+                {remainingImages === 0 ? (
+                  <TooltipContent>
+                    Ya tiene las {MAX_COVER_IMAGES} imágenes permitidas. Quita una
+                    para agregar otra.
+                  </TooltipContent>
+                ) : null}
+              </Tooltip>
+            </CardAction>
+          ) : null}
         </CardHeader>
         <CardContent>
           {images.length === 0 ? (
@@ -340,10 +370,12 @@ export const RepositoryFilesPanel = ({
                   <ImageIcon />
                 </EmptyMedia>
                 <EmptyTitle>Sin imágenes de portada</EmptyTitle>
-                <EmptyDescription>
-                  Agrega al menos una para poder hacer público el repositorio.
-                  La primera será la portada.
-                </EmptyDescription>
+                {canManage ? (
+                  <EmptyDescription>
+                    Agrega al menos una para poder hacer público el repositorio.
+                    La primera será la portada.
+                  </EmptyDescription>
+                ) : null}
               </EmptyHeader>
             </Empty>
           ) : (
@@ -362,7 +394,7 @@ export const RepositoryFilesPanel = ({
                     <span className="text-xs text-muted-foreground">
                       {index === 0 ? 'Portada' : `Imagen ${index + 1}`}
                     </span>
-                    {coverLocked ? (
+                    {!canManage ? null : coverLocked ? (
                       <span className="text-xs text-muted-foreground">
                         Requerida al ser público
                       </span>
@@ -407,21 +439,25 @@ export const RepositoryFilesPanel = ({
         </DialogContent>
       </Dialog>
 
-      <UploadFilesDialog
-        slug={slug}
-        kind="files"
-        maxFiles={5}
-        open={openKind === 'files'}
-        onOpenChange={(open) => setOpenKind(open ? 'files' : null)}
-      />
+      {canManage ? (
+        <UploadFilesDialog
+          slug={slug}
+          kind="files"
+          maxFiles={5}
+          open={openKind === 'files'}
+          onOpenChange={(open) => setOpenKind(open ? 'files' : null)}
+        />
+      ) : null}
 
-      <UploadFilesDialog
-        slug={slug}
-        kind="images"
-        maxFiles={remainingImages}
-        open={openKind === 'images'}
-        onOpenChange={(open) => setOpenKind(open ? 'images' : null)}
-      />
+      {canManage ? (
+        <UploadFilesDialog
+          slug={slug}
+          kind="images"
+          maxFiles={remainingImages}
+          open={openKind === 'images'}
+          onOpenChange={(open) => setOpenKind(open ? 'images' : null)}
+        />
+      ) : null}
 
       <ConfirmSubmitDialog
         open={deleteTarget !== null}

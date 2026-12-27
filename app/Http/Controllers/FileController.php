@@ -7,6 +7,7 @@ use App\Http\Requests\StoreRepositoryFilesRequest;
 use App\Http\Requests\UpdateRepositoryFileRequest;
 use App\Models\File;
 use App\Models\Repository;
+use App\Services\Repositories\RepositoryAccess;
 use App\Support\Permissions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response as HttpResponse;
@@ -121,14 +122,13 @@ class FileController extends Controller implements HasMiddleware
         return $this->redirectToFiles($repository, 'La imagen se ha eliminado exitosamente.');
     }
 
-    public function download(File $file): StreamedResponse|HttpResponse
+    public function download(File $file, RepositoryAccess $access): StreamedResponse|HttpResponse
     {
         $user = auth()->user();
         $repository = $file->repository()->firstOrFail();
 
         $canAccess = $file->is_public
-            || $user?->hasRole('admin')
-            || ($user && $repository->users()->whereKey($user->id)->exists());
+            || ($user && $access->canViewPrivateFiles($user, $repository));
 
         abort_unless($canAccess, 403);
 

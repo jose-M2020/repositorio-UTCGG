@@ -151,7 +151,7 @@ export const AcademicAdvisorCard = ({
   const { auth } = usePage().props;
   const [releaseTarget, setReleaseTarget] =
     useState<RepositoryAdvisorSummary | null>(null);
-  const canAssign = Boolean(auth.abilities[AUTH_ABILITIES.ADVISORS_ASSIGN]);
+  const canAssign = Boolean(repository.can_manage_advisors);
   const canOverride = Boolean(
     auth.abilities[AUTH_ABILITIES.ADVISORS_OVERRIDE_CAPACITY],
   );
