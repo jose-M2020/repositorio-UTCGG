@@ -8,8 +8,11 @@ export type ProjectTypeItem = {
   requires_internship_flow: boolean;
   requires_business_advisor: boolean;
   requires_academic_advisor: boolean;
+  has_open_team: boolean;
   sort_order: number;
   is_active: boolean;
+  /** Projects that already use the type. */
+  repositories_count: number;
 };
 
 export type ProjectTypeFormValues = {
@@ -22,6 +25,7 @@ export type ProjectTypeFormValues = {
   requires_internship_flow: boolean;
   requires_business_advisor: boolean;
   requires_academic_advisor: boolean;
+  has_open_team: boolean;
   sort_order: number;
 };
 

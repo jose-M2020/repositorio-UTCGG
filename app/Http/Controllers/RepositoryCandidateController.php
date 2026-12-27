@@ -31,19 +31,20 @@ class RepositoryCandidateController extends Controller implements HasMiddleware
             'query' => ['nullable', 'string', 'max:255'],
             'project_period_id' => ['nullable', 'integer'],
             'career' => ['nullable', 'string', 'max:80'],
-            // Collaborators of a project with an open team: any career (REP-R31).
-            'any_career' => ['nullable', 'boolean'],
+            // Collaborators of a project with an open team: any career and term.
+            'open_team' => ['nullable', 'boolean'],
             'lead_user_id' => ['nullable', 'integer'],
             'per_page' => ['nullable', 'integer', 'between:1,50'],
         ]);
 
         $actor = $request->user();
-        $scope = $actor->isAcademicUser() || $request->boolean('any_career')
+        $openTeam = $request->boolean('open_team');
+        $scope = $actor->isAcademicUser() || $openTeam
             ? null
             : $originResolver->careerScope($actor);
         $periodId = filled($filters['project_period_id'] ?? null) ? (int) $filters['project_period_id'] : null;
         $leadId = $actor->isAcademicUser() ? $actor->id : ($filters['lead_user_id'] ?? null);
-        $term = $periodId !== null && $leadId !== null
+        $term = ! $openTeam && $periodId !== null && $leadId !== null
             ? $periodGuard->termOf($periodId, (int) $leadId)
             : null;
         $search = trim((string) ($filters['query'] ?? ''));

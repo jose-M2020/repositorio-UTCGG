@@ -8,9 +8,9 @@ export type CandidateFilters = {
   /** Only users enrolled in the period that have no project in it. */
   periodId?: number | null;
   career?: string | null;
-  /** The project type has no periods: any career can collaborate. */
-  anyCareer?: boolean;
-  /** Not offered again; the others must be on the same term. */
+  /** The project type has an open team: any career and term. */
+  openTeam?: boolean;
+  /** Not offered again; unless the team is open, the others share the term. */
   leadId?: number | null;
 };
 
@@ -28,13 +28,13 @@ type CandidatePickerProps = {
 const candidatesUrl = ({
   periodId,
   career,
-  anyCareer,
+  openTeam,
   leadId,
 }: CandidateFilters) =>
   candidatesIndex.url({
     query: {
       ...(periodId ? { project_period_id: periodId } : {}),
-      ...(anyCareer ? { any_career: 1 } : career ? { career } : {}),
+      ...(openTeam ? { open_team: 1 } : career ? { career } : {}),
       ...(leadId ? { lead_user_id: leadId } : {}),
     },
   });

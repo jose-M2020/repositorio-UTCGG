@@ -28,19 +28,9 @@ class UpdateUserRequest extends FormRequest
         $needsCareer = ($userType === UserType::Academic || $userType === UserType::Workforce)
             || UserRoles::requiresCareer($role);
 
-        $lockedCode = $authUser?->careerCode();
-        $lockedCareerId = $authUser?->managedCareerIds()->first()
-            ?? $authUser?->primaryCareer()?->id;
-
-        if (
-            $needsCareer
-            && ! UserRoles::canSelectCareer($authUser)
-            && $lockedCode
-        ) {
-            $this->merge([
-                'career' => $lockedCode,
-                'career_id' => $lockedCareerId,
-            ]);
+        // Who can't choose careers edits the rest: the user keeps their careers.
+        if ($needsCareer && ! UserRoles::canSelectCareer($authUser)) {
+            $this->replace($this->except(['career', 'career_id', 'careers']));
         }
 
         if (! $needsCareer) {
@@ -66,8 +56,7 @@ class UpdateUserRequest extends FormRequest
         $role = (string) ($user->getRoleNames()->first() ?? '');
         $needsCareer = in_array($userType, [UserType::Academic->value, UserType::Workforce->value], true)
             || UserRoles::requiresCareer($role);
-        $careerRequired = $needsCareer
-            && (UserRoles::canSelectCareer($authUser) || UserRoles::isCareerScoped($authUser));
+        $careerRequired = $needsCareer && UserRoles::canSelectCareer($authUser);
 
         return [
             'first_name' => ['required', 'string', 'max:255'],
@@ -81,6 +70,7 @@ class UpdateUserRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
             'phone' => ['nullable', 'string', 'max:20'],
+            ...$this->profileRules($user),
             'career' => [
                 Rule::requiredIf($careerRequired && ! $this->filled('career_id') && ! $this->filled('careers')),
                 'nullable',
@@ -109,6 +99,37 @@ class UpdateUserRequest extends FormRequest
             'careers.*.starts_at' => ['nullable', 'date'],
             'careers.*.ends_at' => ['nullable', 'date', 'after_or_equal:careers.*.starts_at'],
         ];
+    }
+
+    /**
+     * Profile fields the edit form shows for each user type.
+     *
+     * @return array<string, mixed>
+     */
+    private function profileRules(User $user): array
+    {
+        return match ($user->user_type) {
+            UserType::Academic => [
+                'student_number' => [
+                    'nullable',
+                    'string',
+                    'max:20',
+                    Rule::unique('student_profiles', 'student_number')->ignore($user->id, 'user_id'),
+                ],
+            ],
+            UserType::Workforce => [
+                'employee_number' => [
+                    'nullable',
+                    'string',
+                    'max:20',
+                    Rule::unique('teacher_profiles', 'employee_number')->ignore($user->id, 'user_id'),
+                ],
+            ],
+            UserType::Staff => [
+                'job_title' => ['sometimes', 'required', 'string', 'max:255'],
+            ],
+            default => [],
+        };
     }
 
     private function mergePrimaryCareerFromCareers(): void

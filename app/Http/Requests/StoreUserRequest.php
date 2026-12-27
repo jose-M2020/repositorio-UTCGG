@@ -166,6 +166,10 @@ class StoreUserRequest extends FormRequest
                 'nullable',
                 'string',
                 'max:20',
+                Rule::unique(
+                    $userType === UserType::Staff->value ? 'staff_profiles' : 'teacher_profiles',
+                    'employee_number',
+                ),
             ],
             'can_be_advisor' => [
                 'nullable',

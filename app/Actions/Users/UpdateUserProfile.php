@@ -19,7 +19,6 @@ final class UpdateUserProfile
         User $user,
         string $firstName,
         string $lastName,
-        ?string $secondLastName,
         string $email,
         ?string $careerCode,
         ?array $profile = null,
@@ -27,7 +26,6 @@ final class UpdateUserProfile
         return $this->provisioning->update($actor, $user, [
             'first_name' => $firstName,
             'last_name' => $lastName,
-            'second_last_name' => $secondLastName,
             'email' => $email,
             'career' => $careerCode,
             ...($profile ?? []),

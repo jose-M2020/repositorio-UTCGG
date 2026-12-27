@@ -17,6 +17,7 @@ import {
   teamDrawerClassName,
   teamDrawerFooterClassName,
 } from '../../../constants/teamDrawer';
+import { teamEligibility } from '../../../utils/teamEligibility';
 import { MAX_MEMBERS_PER_BATCH, StudentPicker } from './members/StudentPicker';
 
 type AddMembersSheetProps = {
@@ -59,9 +60,17 @@ export const AddMembersSheet = ({
               <SheetHeader className="px-6 pr-14">
                 <SheetTitle>Agregar alumnos</SheetTitle>
                 <SheetDescription>
+                  {teamEligibility({
+                    openTeam: repository.has_open_team,
+                    hasPeriod: repository.project_period_id != null,
+                    careers: allowedCareers(repository),
+                  })}
+                  {repository.project_period_id != null
+                    ? ', que aún no tienen un proyecto en él.'
+                    : ', que aún no están en el equipo.'}
                   {repository.has_open_team
-                    ? 'Alumnos activos de cualquier carrera y generación que aún no están en el equipo.'
-                    : `Alumnos de ${allowedCareers(repository)}, del mismo cuatrimestre y periodo, que aún no están en un proyecto. Para sumar otra carrera, agrégala en Configuración.`}
+                    ? null
+                    : ' Para sumar otra carrera, agrégala en Configuración.'}
                 </SheetDescription>
                 <p className="text-xs font-medium text-primary tabular-nums">
                   {selectedIds.length} de {MAX_MEMBERS_PER_BATCH} seleccionados

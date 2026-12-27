@@ -68,10 +68,13 @@ class RepositoryPeriodGuard
         return $this->firstTerm($periodId, [$userId]);
     }
 
-    /** Term of the team in its period: the lead's, or any other member's. */
+    /**
+     * Term of the team in its period: the lead's, or any other member's.
+     * Null when the project has no period or accepts any term (open team).
+     */
     public function teamTerm(Repository $repository): ?int
     {
-        if ($repository->project_period_id === null) {
+        if ($repository->project_period_id === null || $repository->hasOpenTeam()) {
             return null;
         }
 

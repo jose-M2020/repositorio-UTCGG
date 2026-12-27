@@ -493,7 +493,7 @@ class RepositoryController extends Controller implements HasMiddleware
         $repository->loadMissing([
             'career:id,code,name',
             'repositoryCareers.career:id,code,name',
-            'projectType:id,code,name,requires_academic_advisor,requires_business_advisor',
+            'projectType:id,code,name,requires_academic_advisor,requires_business_advisor,has_open_team',
             'educationLevel:id,code,name',
             'period.academicPeriod',
             'academicPeriod',

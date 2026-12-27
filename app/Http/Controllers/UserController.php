@@ -93,9 +93,10 @@ class UserController extends Controller implements HasMiddleware
         $users = User::query()
             ->with('roles:id,name')
             ->with([
-                'studentProfile:id,user_id,career_id,generation,current_term,academic_status',
+                'studentProfile:id,user_id,career_id,student_number,generation,current_term,academic_status',
                 'studentProfile.career:id,code',
-                'teacherProfile:id,user_id,can_be_advisor',
+                'teacherProfile:id,user_id,employee_number,can_be_advisor',
+                'staffProfile:id,user_id,job_title',
                 'activeCareerAssignments.career:id,code',
             ])
             ->latest('id')
@@ -150,7 +151,7 @@ class UserController extends Controller implements HasMiddleware
                     $query->whereYear('created_at', now()->year);
                 }
             })
-            ->paginate(10, ['id', 'first_name', 'last_name', 'second_last_name', 'email', 'user_type', 'status', 'created_at'])
+            ->paginate(10, ['id', 'first_name', 'last_name', 'second_last_name', 'email', 'phone', 'user_type', 'status', 'created_at'])
             ->withQueryString()
             ->through(fn (User $user): array => [
                 'id' => $user->id,
@@ -158,6 +159,10 @@ class UserController extends Controller implements HasMiddleware
                 'last_name' => $user->last_name,
                 'second_last_name' => $user->second_last_name,
                 'email' => $user->email,
+                'phone' => $user->phone,
+                'student_number' => $user->studentProfile?->student_number,
+                'employee_number' => $user->teacherProfile?->employee_number,
+                'job_title' => $user->staffProfile?->job_title,
                 'user_type' => $user->user_type?->value,
                 'career' => $this->careerCodesForDisplay($user),
                 'career_ids' => $this->careerIdsForForm($user),
@@ -345,7 +350,6 @@ class UserController extends Controller implements HasMiddleware
             $user,
             $request->string('first_name')->toString(),
             $request->string('last_name')->toString(),
-            $request->filled('second_last_name') ? $request->string('second_last_name')->toString() : null,
             $request->string('email')->toString(),
             $request->input('career'),
             $validated,

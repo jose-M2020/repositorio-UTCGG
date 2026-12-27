@@ -23,6 +23,10 @@ export type UserListItem = {
   last_name: string;
   second_last_name: string | null;
   email: string;
+  phone?: string | null;
+  student_number?: string | null;
+  employee_number?: string | null;
+  job_title?: string | null;
   user_type?: UserType | null;
   career: string | null;
   career_ids?: number[];

@@ -154,6 +154,10 @@ class UpdateRepositoryRequest extends FormRequest
                 return;
             }
 
+            if ($typeChanges) {
+                $this->ensureTeamFitsCareers($validator, $repository, $projectType);
+            }
+
             if (! $projectType?->requires_academic_advisor) {
                 return;
             }
@@ -184,16 +188,39 @@ class UpdateRepositoryRequest extends FormRequest
                 return;
             }
 
-            $this->ensureTeamFitsPeriod($validator, $repository, $period);
+            $this->ensureTeamFitsPeriod($validator, $repository, $period, $projectType);
         });
     }
 
-    /**
-     * REP-R34: with another type or period, the academic members must still
-     * follow the team rules: career, enrollment and same term.
-     */
-    private function ensureTeamFitsPeriod(Validator $validator, Repository $repository, ProjectPeriod $period): void
+    /** REP-R34: leaving an open team, every academic member needs an allowed career. */
+    private function ensureTeamFitsCareers(Validator $validator, Repository $repository, ProjectType $targetType): void
     {
+        // A new main career is already checked in ensureMainCareerKeepsTeam.
+        if (! $repository->hasOpenTeam() || $targetType->has_open_team || $this->changesCareer($repository)) {
+            return;
+        }
+
+        $outside = app(RepositoryMemberCareerGuard::class)
+            ->membersOutside($repository, $repository->memberCareerIds());
+
+        if ($outside !== []) {
+            $validator->errors()->add('project_type', sprintf(
+                'Hay alumnos de otra carrera en el equipo: %s. Agrega su carrera como adicional o quítalos primero.',
+                implode(', ', $outside),
+            ));
+        }
+    }
+
+    /**
+     * REP-R34: in another period, the academic members need an enrollment, no
+     * other project and, unless the team is open, the same term.
+     */
+    private function ensureTeamFitsPeriod(
+        Validator $validator,
+        Repository $repository,
+        ProjectPeriod $period,
+        ProjectType $targetType,
+    ): void {
         if ((int) $period->id === (int) $repository->project_period_id) {
             return;
         }
@@ -208,19 +235,6 @@ class UpdateRepositoryRequest extends FormRequest
             return;
         }
 
-        // A new main career is already checked in ensureMainCareerKeepsTeam.
-        if ($repository->hasOpenTeam() && ! $this->changesCareer($repository)) {
-            $outside = app(RepositoryMemberCareerGuard::class)
-                ->membersOutside($repository, $repository->memberCareerIds());
-
-            if ($outside !== []) {
-                $validator->errors()->add('project_type', sprintf(
-                    'Hay alumnos de otra carrera en el equipo: %s. Agrega su carrera como adicional o quítalos primero.',
-                    implode(', ', $outside),
-                ));
-            }
-        }
-
         $periodGuard = app(RepositoryPeriodGuard::class);
         $leadId = in_array((int) $repository->lead_user_id, $memberIds, true)
             ? (int) $repository->lead_user_id
@@ -231,7 +245,7 @@ class UpdateRepositoryRequest extends FormRequest
                 (int) $period->id,
                 $memberIds,
                 'project_period_id',
-                $periodGuard->termOf((int) $period->id, $leadId),
+                $targetType->has_open_team ? null : $periodGuard->termOf((int) $period->id, $leadId),
             );
         } catch (ValidationException $exception) {
             $validator->errors()->merge($exception->errors());
@@ -284,8 +298,7 @@ class UpdateRepositoryRequest extends FormRequest
             $problems = [];
 
             // An open team has no career rule (REP-R31).
-            $targetType = $this->targetType($repository);
-            $outside = $targetType !== null && ! $targetType->requires_academic_advisor
+            $outside = $this->targetType($repository)?->has_open_team
                 ? []
                 : $guard->membersOutside($repository, [(int) $careerId, ...$additionalIds]);
             if ($outside !== []) {

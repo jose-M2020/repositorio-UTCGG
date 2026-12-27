@@ -17,8 +17,8 @@ import {
 } from '../../constants/repositoryCreateSteps';
 import { EMPTY_STAFF_PROJECT } from '../../constants/staffProject';
 import {
+  hasOpenTeam,
   needsLead,
-  requiresPeriod,
   staffProjectErrors,
 } from '../../utils/staffProject';
 import { RepositoryCreateStepInformation } from './RepositoryCreateStepInformation';
@@ -75,13 +75,14 @@ export const RepositoryCreateForm = ({
     ? {
         periodId: ownProject.project_period_id,
         career: ownProject.career,
+        openTeam: ownProject.has_open_team,
       }
     : {
         periodId: Number(staffProject.periodId) || null,
         career: staffCareer,
-        anyCareer:
+        openTeam:
           options.mode === REPOSITORY_CREATE_MODES.STAFF &&
-          !requiresPeriod(staffProject, options),
+          hasOpenTeam(staffProject, options),
         leadId: staffProject.lead?.id,
       };
 

@@ -3,6 +3,7 @@ import { Badge } from '@/shared/components/ui';
 import { formatUserName } from '@/shared/lib';
 import type { RepositoryFormErrors } from '../../../shared/types';
 import type { RepositoryCandidate } from '../../types/api';
+import { teamEligibility } from '../../utils/teamEligibility';
 import { CandidatePicker, type CandidateFilters } from './CandidatePicker';
 import { RepositoryCreateStep } from './RepositoryCreateStep';
 
@@ -33,11 +34,11 @@ export const RepositoryCreateStepMembers = ({
   return (
     <RepositoryCreateStep
       title="Colaboradores"
-      description={
-        filters.anyCareer
-          ? 'Opcional. Alumnos activos de cualquier carrera y generación.'
-          : 'Opcional. Alumnos de la misma carrera y cuatrimestre, inscritos en el periodo y sin proyecto.'
-      }
+      description={`Opcional. ${teamEligibility({
+        openTeam: filters.openTeam,
+        hasPeriod: Boolean(filters.periodId),
+        careers: 'la misma carrera',
+      })}.`}
       isActive={isActive}
     >
       {lead ? (

@@ -32,6 +32,7 @@ class ProjectTypeController extends Controller implements HasMiddleware
     public function index(): Response
     {
         $projectTypes = ProjectType::query()
+            ->withCount('repositories')
             ->ordered()
             ->paginate(12)
             ->through(fn (ProjectType $projectType): array => $this->serializeProjectType($projectType));
@@ -99,6 +100,7 @@ class ProjectTypeController extends Controller implements HasMiddleware
             'requires_internship_flow' => (bool) ($validated['requires_internship_flow'] ?? false),
             'requires_business_advisor' => (bool) ($validated['requires_business_advisor'] ?? false),
             'requires_academic_advisor' => (bool) ($validated['requires_academic_advisor'] ?? false),
+            'has_open_team' => (bool) ($validated['has_open_team'] ?? false),
             'sort_order' => (int) $validated['sort_order'],
             'is_active' => true,
         ];
@@ -119,6 +121,7 @@ class ProjectTypeController extends Controller implements HasMiddleware
             'requires_internship_flow' => (bool) ($validated['requires_internship_flow'] ?? false),
             'requires_business_advisor' => (bool) ($validated['requires_business_advisor'] ?? false),
             'requires_academic_advisor' => (bool) ($validated['requires_academic_advisor'] ?? false),
+            'has_open_team' => (bool) ($validated['has_open_team'] ?? false),
             'sort_order' => (int) $validated['sort_order'],
         ];
     }
@@ -138,8 +141,10 @@ class ProjectTypeController extends Controller implements HasMiddleware
             'requires_internship_flow' => $projectType->requires_internship_flow,
             'requires_business_advisor' => $projectType->requires_business_advisor,
             'requires_academic_advisor' => $projectType->requires_academic_advisor,
+            'has_open_team' => $projectType->has_open_team,
             'sort_order' => $projectType->sort_order,
             'is_active' => $projectType->is_active,
+            'repositories_count' => (int) $projectType->repositories_count,
         ];
     }
 }

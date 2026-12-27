@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $requires_internship_flow
  * @property bool $requires_business_advisor
  * @property bool $requires_academic_advisor
+ * @property bool $has_open_team
  * @property int $sort_order
  * @property bool $is_active
  */
@@ -31,6 +32,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'requires_internship_flow',
     'requires_business_advisor',
     'requires_academic_advisor',
+    'has_open_team',
     'sort_order',
     'is_active',
 ])]
@@ -47,6 +49,7 @@ class ProjectType extends Model
             'requires_internship_flow' => 'boolean',
             'requires_business_advisor' => 'boolean',
             'requires_academic_advisor' => 'boolean',
+            'has_open_team' => 'boolean',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];
@@ -55,6 +58,11 @@ class ProjectType extends Model
     public function periods(): HasMany
     {
         return $this->hasMany(ProjectPeriod::class);
+    }
+
+    public function repositories(): HasMany
+    {
+        return $this->hasMany(Repository::class);
     }
 
     public function scopeActive(Builder $query): Builder

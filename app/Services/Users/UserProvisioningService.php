@@ -78,9 +78,9 @@ final class UserProvisioningService
             $user->update([
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'],
-                'second_last_name' => $data['second_last_name'] ?? null,
+                'second_last_name' => array_key_exists('second_last_name', $data) ? $data['second_last_name'] : $user->second_last_name,
                 'email' => $data['email'],
-                'phone' => $data['phone'] ?? $user->phone,
+                'phone' => array_key_exists('phone', $data) ? $data['phone'] : $user->phone,
                 'user_type' => $userType,
             ]);
 
@@ -248,7 +248,8 @@ final class UserProvisioningService
             return;
         }
 
-        $careerId = $this->resolveCareerId($data);
+        $profileExists = $user->studentProfile()->exists();
+        $careerId = $this->resolveCareerId($data, required: ! $profileExists);
 
         $payload = [
             'student_number' => $data['student_number'] ?? null,
@@ -267,7 +268,11 @@ final class UserProvisioningService
 
         $profile = StudentProfile::query()->updateOrCreate(
             ['user_id' => $user->id],
-            $this->profileValues($user->studentProfile()->exists(), $payload, ['career_id' => $careerId, ...$data]),
+            $this->profileValues(
+                $profileExists,
+                $payload,
+                $careerId === null ? $data : ['career_id' => $careerId, ...$data],
+            ),
         );
 
         if ($createOnly && $profile->curriculum_id === null) {
@@ -345,7 +350,7 @@ final class UserProvisioningService
 
     /**
      * A new profile takes every value. Editing a user only sends some fields, so
-     * an existing profile only changes those and keeps the rest (USR-R14).
+     * an existing profile only changes those and keeps the rest.
      *
      * @param  array<string, mixed>  $payload
      * @param  array<string, mixed>  $sent

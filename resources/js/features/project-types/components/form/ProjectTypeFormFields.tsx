@@ -5,19 +5,22 @@ import {
   TextareaField,
   fieldDescribedBy,
 } from '@/shared/components/form';
-import { Input } from '@/shared/components/ui';
+import { Alert, AlertDescription, Input } from '@/shared/components/ui';
 import type { ProjectTypeFormErrors, ProjectTypeFormValues } from '../../types';
 
 type ProjectTypeFormFieldsProps = {
   errors: ProjectTypeFormErrors;
   defaults?: ProjectTypeFormValues;
   isEdit?: boolean;
+  /** Projects that already use the type; changing its rules affects them. */
+  repositoriesCount?: number;
 };
 
 export const ProjectTypeFormFields = ({
   errors,
   defaults,
   isEdit = false,
+  repositoriesCount = 0,
 }: ProjectTypeFormFieldsProps) => {
   const codeHint = isEdit
     ? 'El codigo no se puede cambiar despues de crear el tipo.'
@@ -83,12 +86,24 @@ export const ProjectTypeFormFields = ({
         />
       </div>
 
+      {repositoriesCount > 0 ? (
+        <Alert>
+          <AlertDescription>
+            {repositoriesCount === 1
+              ? 'Ya hay 1 proyecto de este tipo.'
+              : `Ya hay ${repositoriesCount} proyectos de este tipo.`}{' '}
+            Si cambias estas opciones, las nuevas reglas se aplican de inmediato
+            también a ellos. Nadie sale de los equipos actuales.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
       <div className="grid gap-3 sm:grid-cols-2">
         <CheckboxField
           id="is_team_project"
           name="is_team_project"
           label="Proyecto en equipo"
-          description="Permite registrar el proyecto con varios integrantes asignados."
+          description="Para calcular los asesores que hacen falta en un periodo, cuenta proyectos en lugar de alumnos."
           defaultChecked={defaults?.is_team_project}
           error={errors.is_team_project}
         />
@@ -96,7 +111,7 @@ export const ProjectTypeFormFields = ({
           id="requires_term"
           name="requires_term"
           label="Se rige por el plan"
-          description="Inscribir fuera del plan de estudios exige motivo; false permite inscripción libre (p. ej. proyecto especial)."
+          description="Inscribir a un alumno fuera de su plan de estudios exige un motivo. Si se desactiva, la inscripción es libre."
           defaultChecked={defaults?.requires_term}
           error={errors.requires_term}
         />
@@ -119,10 +134,18 @@ export const ProjectTypeFormFields = ({
         <CheckboxField
           id="requires_academic_advisor"
           name="requires_academic_advisor"
-          label="Asesor academico"
-          description="El tipo se rige por periodos y exige un asesor academico."
+          label="Asesor académico y periodo"
+          description="Exige un asesor académico y un periodo con alumnos inscritos. Si se desactiva, el proyecto no usa periodo y los alumnos no pueden crearlo: lo registra un docente o director."
           defaultChecked={defaults?.requires_academic_advisor}
           error={errors.requires_academic_advisor}
+        />
+        <CheckboxField
+          id="has_open_team"
+          name="has_open_team"
+          label="Equipo abierto"
+          description="Acepta alumnos activos de cualquier carrera y cuatrimestre; si usa periodo, deben estar inscritos en él. Solo el alumno titular o el responsable cambian el equipo."
+          defaultChecked={defaults?.has_open_team}
+          error={errors.has_open_team}
         />
       </div>
     </div>

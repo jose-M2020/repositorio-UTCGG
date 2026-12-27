@@ -13,6 +13,7 @@ import {
 } from '@/shared/components/ui';
 import type { Repository, RepositoryMember } from '../../../../shared/types';
 import { createMembersColumns } from '../../../columns/members';
+import { teamEligibility } from '../../../utils/teamEligibility';
 import { AddMembersSheet } from './AddMembersSheet';
 
 type MembersCardProps = {
@@ -34,9 +35,14 @@ export const MembersCard = ({ repository }: MembersCardProps) => {
           </Badge>
         </CardTitle>
         <CardDescription>
+          {`${teamEligibility({
+            openTeam: repository.has_open_team,
+            hasPeriod: repository.project_period_id != null,
+            careers: 'la carrera del repositorio o de sus carreras adicionales',
+          })}.`}
           {repository.has_open_team
-            ? 'Alumnos activos de cualquier carrera y generación. Solo el titular o el responsable cambian el equipo.'
-            : 'Solo alumnos de la carrera del repositorio o de sus carreras adicionales, del mismo cuatrimestre y periodo.'}
+            ? ' Solo el titular o el responsable cambian el equipo.'
+            : null}
         </CardDescription>
         {repository.can_manage_team ? (
           <CardAction>

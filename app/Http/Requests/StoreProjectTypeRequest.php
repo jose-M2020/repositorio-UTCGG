@@ -25,6 +25,7 @@ class StoreProjectTypeRequest extends FormRequest
             'requires_internship_flow' => ['nullable', 'boolean'],
             'requires_business_advisor' => ['nullable', 'boolean'],
             'requires_academic_advisor' => ['nullable', 'boolean'],
+            'has_open_team' => ['nullable', 'boolean'],
             'sort_order' => ['required', 'integer', 'min:0'],
         ];
     }

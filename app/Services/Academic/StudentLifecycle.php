@@ -57,7 +57,8 @@ final class StudentLifecycle
         return DB::transaction(function () use ($profile, $curriculum, $entry, $options, $changedBy): StudentProfile {
             $curriculum->loadMissing('stages');
 
-            $currentTerm = $this->resolveStartTerm($curriculum, $options);
+            $entryTerm = $this->resolveEntryTerm($curriculum, $options);
+            $currentTerm = ! empty($options['current_term']) ? (int) $options['current_term'] : $entryTerm;
             $stage = $this->stageForTerm($curriculum, $currentTerm);
 
             if ($stage === null) {
@@ -66,17 +67,24 @@ final class StudentLifecycle
                 ]);
             }
 
+            if ($currentTerm < $entryTerm) {
+                throw ValidationException::withMessages([
+                    'current_term' => 'El cuatrimestre actual no puede ser anterior al de ingreso.',
+                ]);
+            }
+
+            $anchor = $this->resolveInitialAnchor($entry, $entryTerm, $currentTerm);
             $fromTerm = $profile->current_term;
             $fromCurriculumId = $profile->curriculum_id;
 
             $profile->fill([
                 'curriculum_id' => $curriculum->id,
                 'entry_academic_period_id' => $entry->id,
-                'term_academic_period_id' => $entry->id,
+                'term_academic_period_id' => $anchor->id,
                 'current_term' => $currentTerm,
                 'education_level_id' => $stage->education_level_id,
-                'admission_year' => $admissionYear = (int) AcademicPeriod::parseCode($entry->code)[0],
-                'generation' => $this->computeGeneration($entry, $currentTerm, $curriculum),
+                'admission_year' => (int) AcademicPeriod::parseCode($entry->code)[0],
+                'generation' => $this->computeGeneration($entry, $entryTerm, $curriculum),
                 'academic_status' => AcademicStatus::Active,
             ]);
 
@@ -107,7 +115,7 @@ final class StudentLifecycle
                     $profile,
                     $fromTerm,
                     $currentTerm,
-                    $entry,
+                    $anchor,
                     StudentTermChangeReason::Manual,
                     $fromCurriculumId,
                     $curriculum->id,
@@ -491,6 +499,11 @@ final class StudentLifecycle
             ->first();
     }
 
+    /**
+     * "{entry year}-{year the plan ends}". $startTerm is the term the student
+     * started on in $entry (1, or the first term of the stage they entered
+     * directly), never the term they are on today.
+     */
     public function computeGeneration(AcademicPeriod $entry, int $startTerm, Curriculum $curriculum): string
     {
         $parsed = AcademicPeriod::parseCode($entry->code);
@@ -605,14 +618,13 @@ final class StudentLifecycle
     }
 
     /**
-     * @param  array{
-     *     current_term?: int|null,
-     *     education_level_id?: int|null,
-     * }  $options
+     * Term the student started on in the entry period: the first term of the
+     * stage they entered (education level), else the first term of the plan.
+     *
+     * @param  array{education_level_id?: int|null}  $options
      */
-    private function resolveStartTerm(Curriculum $curriculum, array $options): int
+    private function resolveEntryTerm(Curriculum $curriculum, array $options): int
     {
-        // Resolve starting term: stage by education level -> explicit term -> default term 1.
         if (! empty($options['education_level_id'])) {
             $stage = $curriculum->stages
                 ->firstWhere('education_level_id', (int) $options['education_level_id']);
@@ -622,11 +634,23 @@ final class StudentLifecycle
             }
         }
 
-        if (! empty($options['current_term'])) {
-            return (int) $options['current_term'];
+        return (int) ($curriculum->stages->min('first_term_number') ?? 1);
+    }
+
+    /**
+     * Academic period the current term is confirmed for (USR-R18): the entry
+     * period when the student is still on the term they entered on; otherwise
+     * the current period, when it comes after the entry.
+     */
+    private function resolveInitialAnchor(AcademicPeriod $entry, int $entryTerm, int $currentTerm): AcademicPeriod
+    {
+        if ($currentTerm === $entryTerm) {
+            return $entry;
         }
 
-        return 1;
+        $current = AcademicPeriod::query()->current()->first();
+
+        return $current !== null && $current->sequence > $entry->sequence ? $current : $entry;
     }
 
     private function inProgressStageRecord(StudentProfile $profile, CurriculumStage $stage): ?StudentStageRecord
@@ -672,4 +696,4 @@ final class StudentLifecycle
             'changed_by' => $changedBy?->id,
         ]);
     }
-}
+}

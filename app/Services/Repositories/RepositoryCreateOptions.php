@@ -119,6 +119,7 @@ class RepositoryCreateOptions
             'key' => "period-{$period->id}",
             'project_type' => $type->code,
             'project_type_name' => $type->name,
+            'has_open_team' => $type->has_open_team,
             'project_period_id' => $period->id,
             'period_name' => $period->academicPeriod?->name,
             'career' => $career?->code,
@@ -144,6 +145,7 @@ class RepositoryCreateOptions
                     'code' => $type->code,
                     'name' => $type->name,
                     'requires_period' => $type->requires_academic_advisor,
+                    'has_open_team' => $type->has_open_team,
                 ])
                 ->values()
                 ->all(),

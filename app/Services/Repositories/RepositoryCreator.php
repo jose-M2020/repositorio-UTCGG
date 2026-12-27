@@ -30,6 +30,13 @@ class RepositoryCreator
                 array_filter([$leadId, $actor->id]),
             )));
 
+            $repository = Repository::query()->make([
+                ...$attributes,
+                ...$origin->attributes(),
+                'is_public' => false,
+                'created_by' => $actor->fullName(),
+            ]);
+
             if ($origin->projectPeriodId !== null) {
                 $leadKey = $actor->isAcademicUser()
                     ? RepositoryOriginResolver::PROJECT_ERROR
@@ -39,16 +46,11 @@ class RepositoryCreator
                     $origin->projectPeriodId,
                     $collaboratorIds,
                     'member_ids',
-                    $origin->termNumber,
+                    $repository->hasOpenTeam() ? null : $origin->termNumber,
                 );
             }
 
-            $repository = Repository::query()->create([
-                ...$attributes,
-                ...$origin->attributes(),
-                'is_public' => false,
-                'created_by' => $actor->fullName(),
-            ]);
+            $repository->save();
 
             $this->careerGuard->assertEligibleMembers($repository, $collaboratorIds, 'member_ids');
 

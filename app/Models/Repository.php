@@ -95,12 +95,12 @@ class Repository extends Model
     }
 
     /**
-     * Project types configured without project periods accept active academic
-     * users of any career and term (REP-R31).
+     * Project types with an open team accept active academic users of any
+     * career and term.
      */
     public function hasOpenTeam(): bool
     {
-        return $this->projectType !== null && ! $this->projectType->requires_academic_advisor;
+        return (bool) $this->projectType?->has_open_team;
     }
 
     /**

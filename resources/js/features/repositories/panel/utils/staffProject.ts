@@ -2,12 +2,18 @@ import type { RepositoryFormErrors } from '../../shared/types';
 import type { StaffCreateOptions } from '../types/api';
 import type { StaffProject } from '../types/staffProject';
 
+const projectTypeOf = (project: StaffProject, options: StaffCreateOptions) =>
+  options.project_types.find((type) => type.code === project.projectType);
+
 export const requiresPeriod = (
   project: StaffProject,
   options: StaffCreateOptions,
-): boolean =>
-  options.project_types.find((type) => type.code === project.projectType)
-    ?.requires_period ?? false;
+): boolean => projectTypeOf(project, options)?.requires_period ?? false;
+
+export const hasOpenTeam = (
+  project: StaffProject,
+  options: StaffCreateOptions,
+): boolean => projectTypeOf(project, options)?.has_open_team ?? false;
 
 export const needsLead = (
   project: StaffProject,

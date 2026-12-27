@@ -12,6 +12,7 @@ export type RepositoryProjectOption = {
   key: string;
   project_type: string;
   project_type_name: string;
+  has_open_team: boolean;
   project_period_id: number;
   period_name: string | null;
   career: string | null;
@@ -32,6 +33,7 @@ export type StaffCreateOptions = {
     code: string;
     name: string;
     requires_period: boolean;
+    has_open_team: boolean;
   }>;
   periods: Array<{ id: number; name: string; project_type: string }>;
   careers: Record<string, string>;

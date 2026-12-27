@@ -73,11 +73,13 @@ export const ProjectTypeFormDialog = (props: ProjectTypeFormDialogProps) => {
                           projectType.requires_business_advisor,
                         requires_academic_advisor:
                           projectType.requires_academic_advisor,
+                        has_open_team: projectType.has_open_team,
                         sort_order: projectType.sort_order,
                       }
                     : undefined
                 }
                 isEdit={isEdit}
+                repositoriesCount={projectType?.repositories_count}
               />
               <DialogFooter>
                 <DialogClose
