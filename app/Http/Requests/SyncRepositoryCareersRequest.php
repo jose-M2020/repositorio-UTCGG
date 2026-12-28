@@ -36,7 +36,7 @@ class SyncRepositoryCareersRequest extends FormRequest
             if ((int) $repository->career_id === $careerId) {
                 $validator->errors()->add(
                     'career_id',
-                    'La carrera principal del repositorio no puede agregarse como carrera adicional.',
+                    'La carrera principal del proyecto no puede agregarse como carrera adicional.',
                 );
             }
         });

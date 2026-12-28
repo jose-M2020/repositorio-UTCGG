@@ -23,7 +23,7 @@ export const AcademicSummarySection = ({
     <SettingsSection
       id="academic"
       title="Ficha académica"
-      description="Se tomó al crear el repositorio. Si hay un error, pide la corrección al administrador."
+      description="Se tomó al crear el proyecto. Si hay un error, pide la corrección al administrador."
     >
       <CardContent>
         <dl className="grid gap-4 sm:grid-cols-2">

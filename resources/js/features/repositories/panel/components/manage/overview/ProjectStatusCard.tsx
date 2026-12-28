@@ -74,7 +74,7 @@ export const ProjectStatusCard = ({
       <CardHeader>
         <CardTitle>Estado y preparación</CardTitle>
         <CardDescription>
-          Lo que necesita el repositorio para estar completo.
+          Lo que necesita el proyecto para estar completo.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

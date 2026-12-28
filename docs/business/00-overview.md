@@ -6,7 +6,7 @@
 
 ## Capacidades principales
 
-1. **Catálogo público** (Open Access) de repositorios públicos.
+1. **Catálogo público** (Open Access) de proyectos públicos.
 2. **Panel privado** para miembros: editar proyecto, miembros, archivos, organización.
 3. **Administración** de usuarios, roles, catálogos institucionales.
 4. **Periodos** con inscripción, capacidad y asignación de asesores académicos.
@@ -19,9 +19,9 @@
 | Administrador | `admin` | Todo (bypass `Gate::before`) |
 | Director | `director` | Usuarios amplios, periodos, asesores, fusión/auditoría BA |
 | Director de carrera | `career_director` | Usuarios de su carrera, asignar/distribuir asesores, verificar BA |
-| Docente | `teacher` | Repos, archivos; verificar BA si es asesor académico activo |
-| Alumno | `student` | Crear/editar repos propios, adjuntar organización |
-| Visitante | — | Solo repos públicos (sin contacto de asesor empresarial) |
+| Docente | `teacher` | Proyectos, archivos; verificar BA si es asesor académico activo |
+| Alumno | `student` | Crear/editar proyectos propios, adjuntar organización |
+| Visitante | — | Solo proyectos públicos (sin contacto de asesor empresarial) |
 | Asesor empresarial externo | — | No es usuario; confirma por correo firmado |
 
 Detalle de permisos: [02-roles-and-permissions.md](02-roles-and-permissions.md).

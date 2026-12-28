@@ -188,7 +188,7 @@ export const SummaryTab = ({
                     value={summary.current_activity.project_type}
                   />
                   <Definition
-                    label="Repositorio"
+                    label="Proyecto"
                     value={
                       summary.current_activity.repository ? (
                         <Link
@@ -200,7 +200,7 @@ export const SummaryTab = ({
                           {summary.current_activity.repository.title}
                         </Link>
                       ) : (
-                        'Sin repositorio ligado'
+                        'Sin proyecto ligado'
                       )
                     }
                   />

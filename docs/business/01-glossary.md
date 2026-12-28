@@ -4,8 +4,9 @@ Términos usados en **dos o más** módulos. Términos de un solo módulo van en
 
 | Término | Significado |
 |---------|-------------|
-| **Repositorio** | Proyecto académico registrado en el sistema (`repositories`). |
-| **Miembro** | Usuario en la pivot `repository_user` con acceso de gestión al repo. |
+| **Proyecto** | Trabajo académico registrado en el sistema (integradora, estadía, proyecto especial). En el código y la base de datos se llama `repository` (`repositories`). |
+| **Repositorio** | La plataforma completa, Repositorio UTCGG, que reúne los proyectos. En la interfaz no se usa para nombrar un proyecto. |
+| **Miembro** | Usuario en la pivot `repository_user` con acceso de gestión al proyecto. |
 | **Catálogo institucional** | Carreras, tipos de proyecto y niveles educativos activos. |
 | **Periodo escolar** | Ventana del calendario institucional (`academic_periods`) con fechas reales y `sequence` (ej. Sep–Dic 2025). |
 | **Cuatrimestre del plan (`current_term`)** | Número del plan de estudios en el que está el alumno (1…N): “está en 4.º cuatrimestre”, no el nombre del periodo escolar. |
@@ -20,7 +21,7 @@ Términos usados en **dos o más** módulos. Términos de un solo módulo van en
 | **Asesor académico** | Docente (`users` + `teacher_profiles`) asignado vía `repository_advisors`. |
 | **Asesor empresarial** | Persona externa (no usuario) en catálogo `business_advisors`. |
 | **Afiliación** | Vínculo persona↔empresa en el tiempo (`business_advisor_affiliations`), con contacto. |
-| **Asignación BA** | Fila en `repository_business_advisors`: vínculo al repo + **snapshot**. |
+| **Asignación BA** | Fila en `repository_business_advisors`: vínculo al proyecto + **snapshot**. |
 | **Snapshot** | JSON inmutable de cómo se capturó el asesor/empresa en ese proyecto. |
 | **Capacidad** | Tope de proyectos que un asesor académico puede llevar en un periodo. |
 | **Carga (load)** | Conteo de asignaciones académicas activas (`released_at` null) del asesor en el periodo. |

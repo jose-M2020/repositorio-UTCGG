@@ -28,7 +28,7 @@ export const RepositoryListEmpty = ({
           {hasFilters ? <SearchX /> : <FolderKanban />}
         </EmptyMedia>
         <EmptyTitle>
-          {hasFilters ? 'Ningún repositorio coincide' : title}
+          {hasFilters ? 'Ningún proyecto coincide' : title}
         </EmptyTitle>
         {hasFilters ? (
           <EmptyDescription>

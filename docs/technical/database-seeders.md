@@ -8,7 +8,7 @@ Cómo poblar la BD por capas. **Código = fuente de verdad** bajo `database/seed
 |------|---------|--------------|-----------|
 | Foundation | `Foundation/` | Sí | Roles y permisos Spatie |
 | Institution | `Institution/` | Opcional | Catálogos administrables (carreras, tipos de proyecto, niveles) |
-| Demo | `Demo/` | **Nunca** | Periodos, plan TIC, usuarios, lifecycle, repos, asesores |
+| Demo | `Demo/` | **Nunca** | Periodos, plan TIC, usuarios, lifecycle, proyectos, asesores |
 
 Orquestador: `Database\Seeders\DatabaseSeeder` (presets A/B/C comentables).
 
@@ -78,7 +78,7 @@ Cómo se construye (como pasaría en el panel): cada alumno se registra en 1.º 
 
 ## Slots de proyecto (`Demo\Support\DemoProjectSlot`)
 
-Única fuente de las combinaciones tipo / nivel / cuatrimestre. De aquí salen los requisitos del plan demo (`DevelopmentCurriculumSeeder`), las inscripciones a periodos y los repositorios. Una combinación que no está aquí (p. ej. Estadía en 5º) no se puede definir.
+Única fuente de las combinaciones tipo / nivel / cuatrimestre. De aquí salen los requisitos del plan demo (`DevelopmentCurriculumSeeder`), las inscripciones a periodos y los proyectos. Una combinación que no está aquí (p. ej. Estadía en 5º) no se puede definir.
 
 | Slot | Tipo | Nivel | Cuatri |
 |------|------|-------|--------|
@@ -97,7 +97,7 @@ Plan demo: TSU 1–6, Ingeniería 7–12.
 - `RepositoriesDemoSeeder` también corre dos veces: primero crea los casos `closedPeriod` en el periodo histórico y lo cierra; tras el avance de cohorte, el resto en el periodo de referencia.
 - El caso "enlace vencido" envía la confirmación con fecha de hace 15 días: el enlace de 14 días ya venció y no cuenta para el límite de 3 correos diarios por destinatario.
 
-## Repositorios demo (`DemoRepositoryDefinition`)
+## Proyectos demo (`DemoRepositoryDefinition`)
 
 Se definen en `DemoProfiles` (`repositories:`), con cantidad por carrera. Se crean con los servicios del panel (`RepositoryCreator`, alta de miembros con sus guards, `AdvisorAssignmentService`, `AttachBusinessAdvisor`); si una regla falla, el seed falla. El contenido (título, descripción, palabras clave) sale de `RepositoryFactory::demo($seedKey)`, estable entre re-seeds.
 
@@ -248,7 +248,7 @@ php artisan db:seed --class="Database\Seeders\Demo\Users\Students\TitledSeeder"
 php artisan db:seed --class="Database\Seeders\Demo\Users\Students\WithoutAnchorSeeder"
 ```
 
-### Demo — periodos de proyecto, repos, asesores
+### Demo — periodos de proyecto, proyectos, asesores
 
 ```bash
 php artisan db:seed --class="Database\Seeders\Demo\Projects\ProjectPeriodDemoSeeder"

@@ -45,8 +45,8 @@ class StoreRepositoryFilesRequest extends FormRequest
 
             if ($incoming > 0 && $incoming > $remaining) {
                 $validator->errors()->add('images', $remaining > 0
-                    ? "El repositorio admite máximo {$max} imágenes; puedes agregar {$remaining} más."
-                    : "El repositorio ya tiene las {$max} imágenes permitidas. Quita una para agregar otra.");
+                    ? "El proyecto admite máximo {$max} imágenes; puedes agregar {$remaining} más."
+                    : "El proyecto ya tiene las {$max} imágenes permitidas. Quita una para agregar otra.");
             }
         });
     }

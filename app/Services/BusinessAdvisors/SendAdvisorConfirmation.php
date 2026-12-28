@@ -129,7 +129,7 @@ class SendAdvisorConfirmation
 
         if ((int) Cache::get($repoKey, 0) >= 5) {
             throw ValidationException::withMessages([
-                'business_advisor' => 'Se alcanzo el limite de reenvios de confirmacion para este repositorio.',
+                'business_advisor' => 'Se alcanzo el limite de reenvios de confirmacion para este proyecto.',
             ]);
         }
     }

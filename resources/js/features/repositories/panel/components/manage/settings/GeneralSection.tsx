@@ -32,7 +32,7 @@ export const GeneralSection = ({ repository }: GeneralSectionProps) => {
     <SettingsSection
       id="general"
       title="General"
-      description="Cómo se presenta el proyecto en el catálogo. Si el repositorio es público, los cambios se ven de inmediato."
+      description="Cómo se presenta el proyecto en el catálogo. Si es público, los cambios se ven de inmediato."
     >
       <SettingsFormBody
         onSubmit={handleSubmit}
@@ -49,13 +49,13 @@ export const GeneralSection = ({ repository }: GeneralSectionProps) => {
         <InputField
           id="settings-title"
           name="title"
-          label="Nombre del repositorio"
+          label="Nombre del proyecto"
           required
           maxLength={255}
           value={form.data.title}
           onChange={(event) => form.setData('title', event.target.value)}
           error={form.errors.title}
-          hint="Cambiar el nombre también actualiza la dirección (URL) del repositorio."
+          hint="Cambiar el nombre también actualiza la dirección (URL) del proyecto."
         />
         <TextareaField
           id="settings-description"

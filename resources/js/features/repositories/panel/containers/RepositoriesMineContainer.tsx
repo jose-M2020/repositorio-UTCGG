@@ -46,7 +46,7 @@ export const RepositoriesMineContainer = ({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
               <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-                {hasScopes ? 'Repositorios' : 'Mis repositorios'}
+                {hasScopes ? 'Proyectos' : 'Mis proyectos'}
               </h1>
               <p className="text-sm text-muted-foreground">
                 {REPOSITORY_SCOPE_COPY[scope].description}
@@ -59,7 +59,7 @@ export const RepositoriesMineContainer = ({
                 render={<Link href={create.url()} />}
               >
                 <Plus aria-hidden="true" />
-                Nuevo repositorio
+                Nuevo proyecto
               </Button>
             ) : null}
           </div>
@@ -71,7 +71,7 @@ export const RepositoriesMineContainer = ({
               onValueChange={(next) =>
                 router.get(mine.url({ query: { scope: next } }))
               }
-              aria-label="Repositorios que puedes consultar"
+              aria-label="Proyectos que puedes consultar"
               items={scopes.map(({ value, total }) => ({
                 value,
                 label: REPOSITORY_SCOPE_COPY[value].label,

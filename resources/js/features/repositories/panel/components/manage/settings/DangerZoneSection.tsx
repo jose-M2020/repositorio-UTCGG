@@ -41,7 +41,7 @@ export const DangerZoneSection = ({ repository }: DangerZoneSectionProps) => {
               className="min-h-11"
               disabled={processing || !nameMatches}
             >
-              Eliminar repositorio
+              Eliminar proyecto
             </Button>
           )}
         </Form>

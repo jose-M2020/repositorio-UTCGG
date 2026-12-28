@@ -11,7 +11,7 @@ type PageProps = {
 const RepositoriesCreatePage = ({ options }: PageProps) => {
   return (
     <>
-      <Head title="Nuevo repositorio" />
+      <Head title="Nuevo proyecto" />
       <RepositoryCreateContainer options={options} />
     </>
   );

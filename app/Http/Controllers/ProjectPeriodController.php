@@ -240,7 +240,7 @@ class ProjectPeriodController extends Controller implements HasMiddleware
         if ($projectPeriod->repositories()->exists() || $projectPeriod->advisorAssignments()->exists()) {
             return redirect()
                 ->route('project_periods.index')
-                ->with('error', 'No se puede eliminar un periodo con repositorios o asignaciones.');
+                ->with('error', 'No se puede eliminar un periodo con proyectos o asignaciones.');
         }
 
         $projectPeriod->delete();

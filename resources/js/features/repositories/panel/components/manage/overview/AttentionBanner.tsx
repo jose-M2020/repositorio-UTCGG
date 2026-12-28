@@ -15,7 +15,7 @@ type AttentionBannerProps = {
 
 export const READINESS_COPY: Record<ReadinessItem['key'], string> = {
   [READINESS_KEYS.PERIOD]:
-    'Este repositorio no tiene periodo de proyecto asignado.',
+    'Este proyecto no tiene periodo asignado.',
   [READINESS_KEYS.ACADEMIC_ADVISOR]:
     'Falta el asesor académico, requerido para este tipo de proyecto.',
   [READINESS_KEYS.BUSINESS_ADVISOR]:

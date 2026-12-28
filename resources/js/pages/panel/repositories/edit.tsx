@@ -13,7 +13,7 @@ type PageProps = {
 const RepositoriesEditPage = ({ repository, lookups }: PageProps) => {
   return (
     <>
-      <Head title="Editar repositorio" />
+      <Head title="Editar proyecto" />
       <RepositoryEditContainer repository={repository} lookups={lookups} />
     </>
   );

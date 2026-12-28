@@ -35,7 +35,7 @@ class RepositoryCreateOptions
             : ['mode' => self::MODE_STAFF, ...$this->staffOptions($user)];
     }
 
-    /** Whether to offer "Crear repositorio": academic users need an available project. */
+    /** Whether to offer "Crear proyecto": academic users need an available project. */
     public function canCreate(User $user): bool
     {
         if (! $user->can(Permissions::REPOSITORIES_CREATE)) {

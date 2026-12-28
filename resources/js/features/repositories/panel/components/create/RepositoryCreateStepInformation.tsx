@@ -13,14 +13,14 @@ export const RepositoryCreateStepInformation = ({
   isActive,
 }: RepositoryCreateStepInformationProps) => (
   <RepositoryCreateStep
-    title="Información del repositorio"
+    title="Información del proyecto"
     description="Define el nombre, la descripción y las palabras clave."
     isActive={isActive}
   >
     <InputField
       id="title"
       name="title"
-      label="Nombre del repositorio"
+      label="Nombre del proyecto"
       required
       maxLength={255}
       error={errors.title}

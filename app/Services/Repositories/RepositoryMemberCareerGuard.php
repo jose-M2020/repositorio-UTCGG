@@ -56,7 +56,7 @@ class RepositoryMemberCareerGuard
             if (! in_array((int) $memberCareerId, $allowedCareerIds, true)) {
                 throw ValidationException::withMessages([
                     $errorKey => sprintf(
-                        '%s pertenece a una carrera no autorizada en este repositorio. Agrega la carrera en ajustes.',
+                        '%s pertenece a una carrera no autorizada en este proyecto. Agrega la carrera en ajustes.',
                         $user->fullName(),
                     ),
                 ]);

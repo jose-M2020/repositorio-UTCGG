@@ -38,7 +38,7 @@ class UpdateRepositoryVisibilityRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'visibility.required' => 'Indica si el repositorio es público o privado.',
+            'visibility.required' => 'Indica si el proyecto es público o privado.',
             'visibility.in' => 'La visibilidad debe ser pública o privada.',
         ];
     }

@@ -150,7 +150,7 @@ export const RepositoryFilesPanel = ({
         <CardHeader>
           <CardTitle>Documentos</CardTitle>
           <CardDescription>
-            Entregables y documentación académica del repositorio.
+            Entregables y documentación académica del proyecto.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -163,7 +163,7 @@ export const RepositoryFilesPanel = ({
                 <EmptyTitle>No hay documentos cargados</EmptyTitle>
                 {canManage ? (
                   <EmptyDescription>
-                    Sube al menos un documento para completar el repositorio.
+                    Sube al menos un documento para completar el proyecto.
                   </EmptyDescription>
                 ) : null}
               </EmptyHeader>
@@ -372,7 +372,7 @@ export const RepositoryFilesPanel = ({
                 <EmptyTitle>Sin imágenes de portada</EmptyTitle>
                 {canManage ? (
                   <EmptyDescription>
-                    Agrega al menos una para poder hacer público el repositorio.
+                    Agrega al menos una para poder hacer público el proyecto.
                     La primera será la portada.
                   </EmptyDescription>
                 ) : null}

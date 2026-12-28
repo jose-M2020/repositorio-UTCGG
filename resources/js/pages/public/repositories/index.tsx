@@ -19,7 +19,7 @@ const RepositoriesIndexPage = ({
 }: PageProps) => {
   return (
     <>
-      <Head title="Repositorios" />
+      <Head title="Proyectos" />
       <RepositoriesIndexContainer
         repositories={repositories}
         filters={filters}

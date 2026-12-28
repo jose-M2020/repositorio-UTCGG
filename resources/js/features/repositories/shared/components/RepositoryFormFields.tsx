@@ -46,7 +46,7 @@ export const RepositoryFormFields = ({
       <InputField
         id="title"
         name="title"
-        label="Nombre del repositorio"
+        label="Nombre del proyecto"
         required
         defaultValue={defaults?.title}
         error={errors.title}
@@ -132,7 +132,7 @@ export const RepositoryFormFields = ({
       {showsAdvisorNote ? (
         <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
           Los asesores academicos y empresariales se gestionan desde el panel
-          del repositorio (buscar, registrar o actualizar afiliacion).
+          del proyecto (buscar, registrar o actualizar afiliacion).
         </p>
       ) : null}
 

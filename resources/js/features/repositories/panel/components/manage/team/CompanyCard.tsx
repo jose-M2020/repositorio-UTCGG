@@ -33,7 +33,7 @@ export const CompanyCard = ({ repository }: CompanyCardProps) => {
           <Building2 className="size-4 text-primary" aria-hidden="true" />
           {name}
         </CardTitle>
-        <CardDescription>Empresa vinculada al repositorio.</CardDescription>
+        <CardDescription>Empresa vinculada al proyecto.</CardDescription>
         {status ? (
           <CardAction>
             <Badge variant="outline">{status}</Badge>

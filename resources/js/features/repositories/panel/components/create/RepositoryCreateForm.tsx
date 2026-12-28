@@ -32,7 +32,7 @@ type RepositoryCreateFormProps = {
 };
 
 const REQUIRED_INFORMATION: Record<string, string> = {
-  title: 'Escribe el nombre del repositorio.',
+  title: 'Escribe el nombre del proyecto.',
   description: 'Escribe la descripción.',
   keywords: 'Agrega al menos una palabra clave.',
 };

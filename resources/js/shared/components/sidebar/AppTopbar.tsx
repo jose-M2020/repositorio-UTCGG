@@ -63,7 +63,7 @@ export const AppTopbar = ({ links }: { links: NavLink[] }) => {
             className="hidden sm:inline-flex"
           >
             <Compass aria-hidden="true" />
-            Explorar repositorios
+            Explorar proyectos
           </Button>
         </nav>
         <DropdownMenu>

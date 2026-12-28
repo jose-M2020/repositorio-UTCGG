@@ -17,7 +17,7 @@ export const RepositoryCreateStepNav = ({
   return (
     <nav
       className="sticky top-0 z-10 flex shrink-0 gap-2 self-start overflow-x-auto border-b border-border bg-muted/20 p-4 md:sticky md:top-0 md:h-full md:flex-col md:self-stretch md:overflow-y-auto md:border-r md:border-b-0"
-      aria-label="Pasos para crear repositorio"
+      aria-label="Pasos para crear proyecto"
     >
       {steps.map((step, index) => {
         const isActive = index === currentIndex;

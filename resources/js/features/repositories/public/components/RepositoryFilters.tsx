@@ -131,7 +131,7 @@ export const RepositoryFilters = ({
               name="query"
               placeholder="Buscar..."
               defaultValue={filters.query}
-              aria-label="Buscar repositorios"
+              aria-label="Buscar proyectos"
             />
             <select
               name="search_field"

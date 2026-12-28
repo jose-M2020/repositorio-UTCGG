@@ -20,7 +20,7 @@ export const RepositoryEditContainer = ({
     <main className="page-container space-y-6 py-8">
       <header>
         <h1 className="text-2xl font-semibold text-primary">
-          Editar repositorio
+          Editar proyecto
         </h1>
         <p className="text-sm text-muted-foreground">{repository.title}</p>
       </header>

@@ -159,7 +159,7 @@ export const OverviewTab = ({
             <CardHeader>
               <CardTitle>Ficha académica</CardTitle>
               <CardDescription>
-                Adscripción curricular y periodo del repositorio.
+                Adscripción curricular y periodo del proyecto.
               </CardDescription>
             </CardHeader>
             <CardContent>

@@ -41,7 +41,7 @@ export const RepositoryListToolbar = ({
   return (
     <div
       role="search"
-      aria-label="Buscar y filtrar repositorios"
+      aria-label="Buscar y filtrar proyectos"
       className="flex flex-col gap-2 lg:flex-row lg:items-center"
     >
       <InputGroup className="h-9 bg-card lg:max-w-sm">

@@ -37,7 +37,7 @@ export const FileUploadContainer = ({
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold">Subir archivos</h1>
         <p className="text-sm text-muted-foreground">
-          Repositorio: {repository.title}
+          Proyecto: {repository.title}
         </p>
       </header>
 
@@ -98,7 +98,7 @@ export const FileUploadContainer = ({
       <p className="text-xs text-muted-foreground">
         Tambien puedes volver a{' '}
         <Link href={mine.url()} className="underline underline-offset-2">
-          mis repositorios
+          mis proyectos
         </Link>
         .
       </p>

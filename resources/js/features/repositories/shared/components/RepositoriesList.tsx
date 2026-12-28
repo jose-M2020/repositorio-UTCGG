@@ -22,7 +22,7 @@ export const RepositoriesList = ({
   if (repositories.data.length === 0) {
     return (
       <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-        No hay repositorios para mostrar.
+        No hay proyectos para mostrar.
       </p>
     );
   }

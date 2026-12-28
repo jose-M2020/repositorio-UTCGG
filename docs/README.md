@@ -14,7 +14,7 @@ Plantilla de módulo: [_templates/module.md](_templates/module.md).
 | Roles, permisos y capas de auth | [business/02-roles-and-permissions.md](business/02-roles-and-permissions.md) |
 | Usuarios, perfiles, activación, carreras | [business/03-users-and-profiles.md](business/03-users-and-profiles.md) |
 | Carreras, tipos de proyecto, niveles | [business/04-catalogs.md](business/04-catalogs.md) |
-| Repositorios, visibilidad, miembros | [business/05-repositories.md](business/05-repositories.md) |
+| Proyectos, visibilidad, miembros | [business/05-repositories.md](business/05-repositories.md) |
 | Periodos de proyecto | [business/06-project-periods.md](business/06-project-periods.md) |
 | Asesores académicos (cupos, elegibilidad, reparto) | [business/07-academic-advisors.md](business/07-academic-advisors.md) |
 | Empresas y asesores empresariales | [business/08-business-advisors-and-companies.md](business/08-business-advisors-and-companies.md) |
@@ -44,7 +44,7 @@ Periodos escolares (calendario institucional)
     │
 Periodos de proyecto ── inscritos / capacidad asesores
     │
-Repositorio ── miembros, archivos, periodo
+Proyecto ── miembros, archivos, periodo
     ├── Asesor académico (usuario docente)     → repository_advisors
     └── Organización
             ├── Empresa (catálogo)             → companies

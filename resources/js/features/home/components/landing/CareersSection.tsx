@@ -25,7 +25,7 @@ export const CareersSection = ({ careers }: CareersSectionProps) => {
                 },
               })}
               className="group relative block min-h-44 overflow-hidden rounded-xl"
-              aria-label={`Ver repositorios de ${career.name}`}
+              aria-label={`Ver proyectos de ${career.name}`}
             >
               <img
                 src={career.image}

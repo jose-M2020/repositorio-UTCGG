@@ -1,10 +1,10 @@
-# Repositorios
+# Proyectos
 
 > Prefijo de IDs: `REP` · Estado: vigente
 
 ## Resumen
 
-Proyecto académico con metadatos, miembros, archivos, periodo opcional y organización opcional.
+Trabajo académico con metadatos, miembros, archivos, periodo opcional y organización opcional.
 No cubre detalle de periodos/asesores académicos: ver [06-project-periods.md](06-project-periods.md) y [07-academic-advisors.md](07-academic-advisors.md).
 No cubre detalle de organización BA: ver [08-business-advisors-and-companies.md](08-business-advisors-and-companies.md).
 
@@ -12,10 +12,10 @@ No cubre detalle de organización BA: ver [08-business-advisors-and-companies.md
 
 | Actor | Qué hace aquí |
 |-------|---------------|
-| Alumno / docente / gestor | Crea y edita repositorios (con permiso) |
+| Alumno / docente / gestor | Crea y edita proyectos (con permiso) |
 | Miembro | Gestiona datos, miembros, archivos, organización |
 | Asesor académico, docente o director | Consulta sin modificar, según sus permisos (REP-R35) |
-| Visitante | Consulta solo repositorios públicos |
+| Visitante | Consulta solo proyectos públicos |
 | Admin | Bypass de membresía |
 
 ## Reglas de negocio
@@ -27,9 +27,9 @@ Los tipos de proyecto son un catálogo editable en `/project-types`: ninguna reg
 | ID | Regla |
 |----|-------|
 | REP-R1 | `visibility = public` → `is_public = true` y aparece en índice público. |
-| REP-R2 | Guest / no autorizado ante repo privado recibe **404**. |
+| REP-R2 | Guest / no autorizado ante proyecto privado recibe **404**. |
 | REP-R3 | Show público: solo archivos `is_public`; relacionados = misma carrera, públicos, máx. 6; sin asesor empresarial ni contactos. |
-| REP-R4 | Crear exige `repositories.create`, título, descripción y palabras clave. Los datos académicos no se capturan salvo en REP-R25. Todo repositorio nace **privado**. |
+| REP-R4 | Crear exige `repositories.create`, título, descripción y palabras clave. Los datos académicos no se capturan salvo en REP-R25. Todo proyecto nace **privado**. |
 | REP-R5 | Si el tipo tiene `requires_academic_advisor`, `project_period_id` obligatorio y periodo `open` del mismo tipo, con un alumno inscrito (`enrolled`). |
 | REP-R6 | `requires_business_advisor` **no** bloquea el create; el BA se adjunta después desde gestión (ver [08](08-business-advisors-and-companies.md)). |
 | REP-R7 | `member_ids` al crear: máximo **8**, distintos, solo alumnos activos que cumplan las reglas del equipo (REP-R18, REP-R26, REP-R33; o REP-R31); el creador siempre se agrega. |
@@ -41,18 +41,18 @@ Los tipos de proyecto son un catálogo editable en `/project-types`: ninguna reg
 | REP-R13 | Si el update dispara sync de BA, attach usa `send_confirmation = false`. Agregar miembros en settings solo permite alumnos (`user_type = academic`). |
 | REP-R14 | Con `project_period_id`, `academic_period_id` debe coincidir con el del periodo de proyecto (asignación/validación al guardar). |
 | REP-R15 | Al crear con periodo, copia `curriculum_requirement_id` y `term_number` de la inscripción del alumno del proyecto, si existen. |
-| REP-R16 | Si `curriculum_requirement_id` está presente, debe pertenecer a un plan de la carrera principal del repositorio. |
+| REP-R16 | Si `curriculum_requirement_id` está presente, debe pertenecer a un plan de la carrera principal del proyecto. |
 | REP-R17 | `education_level_id` en alta con periodo: nivel de la etapa del requisito si aplica; si no, nivel del alumno del proyecto. |
 | REP-R18 | `repository_careers` no puede repetir `repositories.career_id`. Colaboradores de otra carrera requieren esa carrera en `repository_careers`. Las carreras adicionales solo amplían a los **alumnos** colaboradores; los asesores académicos siguen limitados a la carrera principal (ADV-R6). |
-| REP-R19 | El update acepta payload **parcial** (guardado por sección en Configuración): solo se validan y guardan los campos enviados; los no enviados conservan su valor actual. La regla de periodo/tipo (incl. REP-R10) solo se evalúa si se envía `project_type` o `project_period_id` (el que falte se toma del repositorio). Enviar `project_period_id` vacío/null sí lo limpia. |
-| REP-R20 | Buscador de alumnos del equipo (`users.search` con `{repository}`): solo devuelve alumnos con `academic_status = active` cuya carrera (`student_profiles.career_id`) es la principal o una de `repository_careers` (cualquiera en REP-R31), que aún no son miembros y, si el repositorio tiene periodo, que cumplen REP-R26 y REP-R33. Al agregar se aplican las mismas reglas. |
+| REP-R19 | El update acepta payload **parcial** (guardado por sección en Configuración): solo se validan y guardan los campos enviados; los no enviados conservan su valor actual. La regla de periodo/tipo (incl. REP-R10) solo se evalúa si se envía `project_type` o `project_period_id` (el que falte se toma del proyecto). Enviar `project_period_id` vacío/null sí lo limpia. |
+| REP-R20 | Buscador de alumnos del equipo (`users.search` con `{repository}`): solo devuelve alumnos con `academic_status = active` cuya carrera (`student_profiles.career_id`) es la principal o una de `repository_careers` (cualquiera en REP-R31), que aún no son miembros y, si el proyecto tiene periodo, que cumplen REP-R26 y REP-R33. Al agregar se aplican las mismas reglas. |
 | REP-R21 | Cambiar la carrera principal (`career` en update): no puede ser una de `repository_careers` (primero se quita de adicionales), y todos los alumnos miembros deben seguir en una carrera permitida (nueva principal o adicionales). Si alguno quedaría fuera, el cambio se rechaza y se listan sus nombres. Además, cada asesor académico **activo** (primary y co-asesores; el historial no cuenta) debe tener una asignación de carrera vigente en la nueva principal; si no, se rechaza y se listan sus nombres. Nadie se quita automáticamente. |
 | REP-R22 | Quitar una carrera adicional: se rechaza si algún alumno miembro quedaría fuera de las carreras restantes (principal + otras adicionales); se listan sus nombres y primero hay que quitarlos del equipo. |
 | REP-R23 | Tipo, carrera, nivel, generación y periodo se copian **una vez** al crear: con periodo, de la inscripción y el perfil del alumno; sin periodo, de su perfil. El alumno debe tener `academic_status = active`. Si su carrera cambió después de inscribirse, hay que actualizar la inscripción antes de crear. |
-| REP-R24 | Un alumno solo crea proyectos con periodo, a partir de su inscripción; es suyo y se ignora cualquier dato académico que envíe. Los tipos sin `requires_academic_advisor` no usan periodo y solo los crea personal: crearlos es la autorización. Al alumno sin proyecto disponible no se le ofrece "Crear repositorio". Si crea personal, elige tipo, periodo (si aplica) y alumno; con asignación de carrera vigente y sin `users.career.any`, solo alumnos de sus carreras. |
+| REP-R24 | Un alumno solo crea proyectos con periodo, a partir de su inscripción; es suyo y se ignora cualquier dato académico que envíe. Los tipos sin `requires_academic_advisor` no usan periodo y solo los crea personal: crearlos es la autorización. Al alumno sin proyecto disponible no se le ofrece "Crear proyecto". Si crea personal, elige tipo, periodo (si aplica) y alumno; con asignación de carrera vigente y sin `users.career.any`, solo alumnos de sus carreras. |
 | REP-R25 | Sin alumno solo se puede crear un tipo sin `requires_academic_advisor`. Captura la carrera (activa; limitada a las suyas como en REP-R24) y, opcional, el nivel; la generación queda vacía. |
 | REP-R26 | Un alumno tiene como máximo **un proyecto por periodo de proyecto**. Alumno y colaboradores deben tener inscripción `enrolled` en ese periodo, al crear y al agregar desde Equipo. No aplica a proyectos sin periodo. |
-| REP-R27 | La creación es todo o nada: si falla una regla del alumno o de un colaborador, no se guarda el repositorio. |
+| REP-R27 | La creación es todo o nada: si falla una regla del alumno o de un colaborador, no se guarda el proyecto. |
 | REP-R28 | El personal que crea queda como miembro **responsable**: no cuenta como alumno y un alumno no puede quitarlo del equipo. |
 | REP-R29 | Tras crear, solo un admin cambia tipo, nivel, carrera principal, generación o periodo; para los demás son de solo lectura. |
 | REP-R30 | `lead_user_id` guarda al **alumno titular**: el alumno que crea o el que elige el personal; vacío si el proyecto se creó sin alumno. |
@@ -61,7 +61,7 @@ Los tipos de proyecto son un catálogo editable en `/project-types`: ninguna reg
 | REP-R33 | En proyectos con periodo y sin equipo abierto, el equipo es del **mismo cuatrimestre y periodo**: se compara `project_period_participants.term_number` (el cuatrimestre con el que cada alumno se inscribió) con el del titular. No se compara la etiqueta de generación, para que un alumno atrasado trabaje con quienes cursan lo mismo (USR-R18). |
 | REP-R34 | Si un admin cambia el tipo o el periodo, todos los alumnos miembros deben cumplir REP-R18, REP-R26 y REP-R33 en el nuevo (con equipo abierto, solo REP-R26); si alguno no cumple, se rechaza y se listan sus nombres. Pasar a un tipo con periodo exige elegirlo. |
 | REP-R35 | La lista del panel se filtra con `scope`: `all` (`repositories.view_any`), `mine` (miembro), `advised` (`repositories.view_advised` y al menos una asesoría activa) y `career` (`repositories.view_career` y al menos una carrera vigente). Solo se ofrecen los que aplican; sin `scope`, o con uno no permitido, se usa `all` si lo tiene y si no `mine`. |
-| REP-R36 | Quien consulta sin ser miembro no ve Configuración ni acciones para modificar datos, equipo o archivos. El contacto de la empresa y del asesor empresarial solo lo ven miembros, asesor activo, director de carrera del repo, director y admin. |
+| REP-R36 | Quien consulta sin ser miembro no ve Configuración ni acciones para modificar datos, equipo o archivos. El contacto de la empresa y del asesor empresarial solo lo ven miembros, asesor activo, director de carrera del proyecto, director y admin. |
 | REP-R37 | La lista del panel busca en título, palabras clave y nombre de los miembros (cada palabra debe coincidir en alguno) y filtra por carrera principal, tipo, nivel y visibilidad, siempre dentro del alcance elegido. Los filtros solo ofrecen valores presentes en ese alcance; cambiar de alcance los reinicia. Ordena por última actualización, 15 por página. |
 
 ## Flujos
@@ -88,37 +88,37 @@ flowchart TD
 
 "Siguiente" valida el paso actual; un error del servidor abre el paso donde está el campo.
 
-Asesores académicos y empresariales: sección en **gestionar repositorio**, no en el create.
+Asesores académicos y empresariales: sección en **gestionar proyecto**, no en el create.
 
 ## Escenarios
 
 | ID | Actor | Situación | Resultado esperado | Regla |
 |----|-------|-----------|--------------------|-------|
-| REP-01 | Visitante | Entra al índice público de repositorios | Solo aparecen repos con `is_public = true`; los privados no listan | REP-R1 |
-| REP-02 | Visitante | Abre por slug un repo con `is_public = false` | Respuesta **404** | REP-R2 |
-| REP-03 | Visitante | Abre un repo público que tiene 3 archivos públicos y 2 privados, más un asesor empresarial adjunto | Ve solo los 3 archivos públicos y metadatos del proyecto; **no** ve asesor empresarial ni contactos; relacionados ≤ 6 de la misma carrera | REP-R3 |
-| REP-04 | Alumno | Crea repo tipo `integrative` sin `project_period_id`, o con periodo `draft`/`closed` | Validación falla: exige periodo `open` del mismo tipo | REP-R5 |
-| REP-05 | Alumno | Crea repo tipo `integrative` con periodo `open` correcto, sin BA | Repo creado; creador queda en `repository_user`; **no** se asigna asesor académico ni empresarial automáticamente | REP-R5 |
-| REP-06 | Alumno | Crea repo tipo con `requires_business_advisor` sin empresa/asesor | Repo creado OK; BA pendiente de adjuntar en gestión | REP-R6 |
-| REP-07 | Docente autenticado con permiso de edición, **no** miembro del repo | Envía update del repositorio | **403** | REP-R9 |
-| REP-08 | Creador | En el wizard envía 9 alumnos en `member_ids` | Validación falla (`max:8`); no se crea el repo | REP-R7 |
+| REP-01 | Visitante | Entra al índice público de proyectos | Solo aparecen proyectos con `is_public = true`; los privados no listan | REP-R1 |
+| REP-02 | Visitante | Abre por slug un proyecto con `is_public = false` | Respuesta **404** | REP-R2 |
+| REP-03 | Visitante | Abre un proyecto público que tiene 3 archivos públicos y 2 privados, más un asesor empresarial adjunto | Ve solo los 3 archivos públicos y metadatos del proyecto; **no** ve asesor empresarial ni contactos; relacionados ≤ 6 de la misma carrera | REP-R3 |
+| REP-04 | Alumno | Crea proyecto tipo `integrative` sin `project_period_id`, o con periodo `draft`/`closed` | Validación falla: exige periodo `open` del mismo tipo | REP-R5 |
+| REP-05 | Alumno | Crea proyecto tipo `integrative` con periodo `open` correcto, sin BA | Proyecto creado; creador queda en `repository_user`; **no** se asigna asesor académico ni empresarial automáticamente | REP-R5 |
+| REP-06 | Alumno | Crea proyecto tipo con `requires_business_advisor` sin empresa/asesor | Proyecto creado OK; BA pendiente de adjuntar en gestión | REP-R6 |
+| REP-07 | Docente autenticado con permiso de edición, **no** miembro del proyecto | Envía update del proyecto | **403** | REP-R9 |
+| REP-08 | Creador | En el wizard envía 9 alumnos en `member_ids` | Validación falla (`max:8`); no se crea el proyecto | REP-R7 |
 | REP-09 | Miembro | Intenta cambiar `project_period_id` mientras hay un `repository_advisors` primary activo (`released_at` null) | Cambio de periodo rechazado | REP-R10 |
 | REP-10 | Miembro | Update de visibilidad **sin** claves `company`/`business_advisor` | Solo cambia visibilidad; no toca BA ni empresa | REP-R12 |
 | REP-11 | Miembro | Intenta agregar un docente como colaborador en settings | Validación falla: solo alumnos | REP-R13 |
-| REP-12 | Miembro | Agrega en `repository_careers` la misma carrera que `career_id` del repo | Alta rechazada | REP-R18 |
-| REP-13 | Alumno | Crea repo ligado a periodo tras inscribirse según plan | `academic_period_id` y snapshots de plan alineados al periodo/participante | REP-R14 REP-R15 |
+| REP-12 | Miembro | Agrega en `repository_careers` la misma carrera que `career_id` del proyecto | Alta rechazada | REP-R18 |
+| REP-13 | Alumno | Crea proyecto ligado a periodo tras inscribirse según plan | `academic_period_id` y snapshots de plan alineados al periodo/participante | REP-R14 REP-R15 |
 | REP-14 | Miembro | En Configuración guarda solo la sección General (título, descripción, keywords) | Se actualizan esos campos; carrera, tipo, nivel, periodo, generación y visibilidad no cambian | REP-R19 |
-| REP-15 | Miembro | Repo TIC con ER en `repository_careers`; busca alumnos para el equipo | Ve alumnos TIC y ER que no son miembros; no ve alumnos de MM, docentes ni miembros actuales. Agregar un alumno de MM se rechaza | REP-R18 REP-R20 |
-| REP-16 | Admin | Repo TIC con ER adicional; cambia la carrera principal a ER | Rechazado: primero debe quitar ER de adicionales | REP-R21 |
-| REP-17 | Admin | Repo TIC con un alumno TIC en el equipo; cambia la principal a MM | Rechazado, con el nombre del alumno que quedaría fuera | REP-R21 |
-| REP-18 | Admin | Repo TIC con ER adicional y solo alumnos ER; cambia la principal a MM | Se guarda: todos siguen en una carrera permitida | REP-R21 |
-| REP-19 | Admin | Repo TIC con co-asesor activo solo de TIC; cambia la principal a MM | Rechazado, con el nombre del asesor | REP-R21 ADV-R6 |
-| REP-20 | Admin | Repo TIC con asesor activo de TIC y MM (y uno liberado de otra carrera); cambia la principal a MM | Se guarda: el asesor activo también es de MM y el historial no cuenta | REP-R21 |
-| REP-21 | Miembro | Repo TIC con ER adicional y un alumno ER; quita ER | Rechazado, con el nombre del alumno; ER sigue como adicional | REP-R22 |
-| REP-22 | Miembro | Repo TIC con ER adicional y solo alumnos TIC; quita ER | Se quita ER | REP-R22 |
+| REP-15 | Miembro | Proyecto TIC con ER en `repository_careers`; busca alumnos para el equipo | Ve alumnos TIC y ER que no son miembros; no ve alumnos de MM, docentes ni miembros actuales. Agregar un alumno de MM se rechaza | REP-R18 REP-R20 |
+| REP-16 | Admin | Proyecto TIC con ER adicional; cambia la carrera principal a ER | Rechazado: primero debe quitar ER de adicionales | REP-R21 |
+| REP-17 | Admin | Proyecto TIC con un alumno TIC en el equipo; cambia la principal a MM | Rechazado, con el nombre del alumno que quedaría fuera | REP-R21 |
+| REP-18 | Admin | Proyecto TIC con ER adicional y solo alumnos ER; cambia la principal a MM | Se guarda: todos siguen en una carrera permitida | REP-R21 |
+| REP-19 | Admin | Proyecto TIC con co-asesor activo solo de TIC; cambia la principal a MM | Rechazado, con el nombre del asesor | REP-R21 ADV-R6 |
+| REP-20 | Admin | Proyecto TIC con asesor activo de TIC y MM (y uno liberado de otra carrera); cambia la principal a MM | Se guarda: el asesor activo también es de MM y el historial no cuenta | REP-R21 |
+| REP-21 | Miembro | Proyecto TIC con ER adicional y un alumno ER; quita ER | Rechazado, con el nombre del alumno; ER sigue como adicional | REP-R22 |
+| REP-22 | Miembro | Proyecto TIC con ER adicional y solo alumnos TIC; quita ER | Se quita ER | REP-R22 |
 | REP-23 | Alumno | Inscrito en un periodo `open`; crea y envía además otra carrera y `visibility = public` | Se crea privado, con los datos de su inscripción; lo enviado se ignora | REP-R23 REP-R24 |
 | REP-24 | Alumno | Ya tiene un proyecto en el periodo e intenta crear otro | Rechazado | REP-R26 |
-| REP-25 | Alumno | Crea con un colaborador no inscrito en el periodo o de otra carrera | Rechazado, con su nombre; no se crea el repo | REP-R26 REP-R27 |
+| REP-25 | Alumno | Crea con un colaborador no inscrito en el periodo o de otra carrera | Rechazado, con su nombre; no se crea el proyecto | REP-R26 REP-R27 |
 | REP-26 | Docente de TIC | Crea un proyecto con periodo eligiendo el periodo y alumno TIC inscrito | Se crea con los datos del alumno; el docente queda como responsable | REP-R24 REP-R28 |
 | REP-27 | Docente de TIC | Proyecto de un tipo sin periodo, sin alumno y con carrera MM | Rechazado; con TIC se crea, sin generación | REP-R25 |
 | REP-28 | Admin | Proyecto de un tipo sin periodo, sin alumno y con cualquier carrera activa | Se crea | REP-R25 |
@@ -135,11 +135,11 @@ Asesores académicos y empresariales: sección en **gestionar repositorio**, no 
 | REP-39 | Admin | Cambia a un tipo con periodo un proyecto que no lo usaba, con un alumno sin inscripción | Rechazado, con el nombre del alumno | REP-R34 |
 | REP-40 | Titular de un proyecto con periodo y equipo abierto | Agrega a un alumno de otra carrera y cuatrimestre | Se agrega si está inscrito en el periodo y no tiene proyecto en él; si no, se rechaza | REP-R26 REP-R31 |
 | REP-41 | Docente | Crea un proyecto de un tipo sin periodo y sin equipo abierto, con un colaborador de otra carrera | Rechazado, con su nombre | REP-R18 REP-R25 |
-| REP-42 | Director de carrera de TIC y MM | Elige "De mis carreras" en la lista | Ve los repos de TIC y MM, públicos y privados; ninguno de otra carrera | REP-R35 |
-| REP-43 | Docente que no asesora ningún repo | Abre la lista | No se le ofrece "Que asesoro" | REP-R35 |
-| REP-44 | Docente de la carrera, no asesor ni miembro | Abre un repo con empresa asignada | Ve el nombre de la empresa, sin correo, teléfono ni RFC; no hay pestaña Configuración | REP-R36 |
-| REP-45 | Docente en "Que asesoro" | Busca el nombre de un alumno | Solo ve los repos que asesora donde ese alumno es miembro | REP-R37 |
-| REP-46 | Director | Lista con un repo cuyo tipo exige asesor académico y no lo tiene | La fila muestra "Sin asesor académico" | REP-R37 |
+| REP-42 | Director de carrera de TIC y MM | Elige "De mis carreras" en la lista | Ve los proyectos de TIC y MM, públicos y privados; ninguno de otra carrera | REP-R35 |
+| REP-43 | Docente que no asesora ningún proyecto | Abre la lista | No se le ofrece "Que asesoro" | REP-R35 |
+| REP-44 | Docente de la carrera, no asesor ni miembro | Abre un proyecto con empresa asignada | Ve el nombre de la empresa, sin correo, teléfono ni RFC; no hay pestaña Configuración | REP-R36 |
+| REP-45 | Docente en "Que asesoro" | Busca el nombre de un alumno | Solo ve los proyectos que asesora donde ese alumno es miembro | REP-R37 |
+| REP-46 | Director | Lista con un proyecto cuyo tipo exige asesor académico y no lo tiene | La fila muestra "Sin asesor académico" | REP-R37 |
 
 ## Referencias
 

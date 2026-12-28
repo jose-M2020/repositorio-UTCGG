@@ -30,7 +30,7 @@ class RepositoryCareer extends Model
                 && (int) $link->career_id === (int) $repository->career_id
             ) {
                 throw ValidationException::withMessages([
-                    'career_id' => 'La carrera principal del repositorio no puede repetirse en carreras adicionales.',
+                    'career_id' => 'La carrera principal del proyecto no puede repetirse en carreras adicionales.',
                 ]);
             }
         });

@@ -28,10 +28,10 @@ export const RepositoryCreateContainer = ({
     <main className="page-container space-y-6 py-8">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Crear nuevo repositorio
+          Crear nuevo proyecto
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          El repositorio se crea privado. Los asesores se agregan después desde
+          El proyecto se crea privado. Los asesores se agregan después desde
           la gestión del proyecto.
         </p>
       </header>
@@ -48,7 +48,7 @@ export const RepositoryCreateContainer = ({
       ) : (
         <Empty className="border border-border bg-card">
           <EmptyHeader>
-            <EmptyTitle>No puedes crear un repositorio por ahora</EmptyTitle>
+            <EmptyTitle>No puedes crear un proyecto por ahora</EmptyTitle>
             {notices.map((notice) => (
               <EmptyDescription key={notice}>{notice}</EmptyDescription>
             ))}

@@ -38,7 +38,7 @@ export const MembersCard = ({ repository }: MembersCardProps) => {
           {`${teamEligibility({
             openTeam: repository.has_open_team,
             hasPeriod: repository.project_period_id != null,
-            careers: 'la carrera del repositorio o de sus carreras adicionales',
+            careers: 'la carrera del proyecto o de sus carreras adicionales',
           })}.`}
           {repository.has_open_team
             ? ' Solo el titular o el responsable cambian el equipo.'

@@ -24,7 +24,7 @@ export const RepositoryHighlights = ({
 
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Aún no hay repositorios públicos para mostrar.
+          Aún no hay proyectos públicos para mostrar.
         </p>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">

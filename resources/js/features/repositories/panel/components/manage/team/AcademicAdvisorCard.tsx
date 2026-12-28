@@ -222,7 +222,7 @@ export const AcademicAdvisorCard = ({
         <CardAction className="flex flex-wrap items-center justify-end gap-1">
           <HistoryDialog
             title="Historial de asesores académicos"
-            description="Asignaciones del repositorio, incluidas las liberadas."
+            description="Asignaciones del proyecto, incluidas las liberadas."
             data={history}
             columns={createAdvisorHistoryColumns()}
           />
@@ -232,7 +232,7 @@ export const AcademicAdvisorCard = ({
       <CardContent className="space-y-3">
         {!repository.project_period_id ? (
           <p className="text-sm text-muted-foreground">
-            Repositorio sin periodo (legado). No se pueden asignar asesores.
+            Proyecto sin periodo (legado). No se pueden asignar asesores.
           </p>
         ) : null}
 
@@ -287,7 +287,7 @@ export const AcademicAdvisorCard = ({
         }}
         form={release.form([repository.slug, releaseTarget?.id ?? 0])}
         title={`¿Liberar a ${releaseName}?`}
-        description="La asignación queda en el historial. El docente deja de estar activo en este repositorio."
+        description="La asignación queda en el historial. El docente deja de estar activo en este proyecto."
         confirmLabel="Liberar"
       />
 

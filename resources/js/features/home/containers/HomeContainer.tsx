@@ -27,7 +27,7 @@ export const HomeContainer = ({
       />
       <RepositoryHighlights
         title="Añadido recientemente"
-        description="Los últimos repositorios publicados para consulta abierta."
+        description="Los últimos proyectos publicados para consulta abierta."
         items={latest}
       />
     </>

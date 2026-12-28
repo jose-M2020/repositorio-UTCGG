@@ -37,7 +37,7 @@ export const RepositoryListPagination = ({
 
   return (
     <nav
-      aria-label="Paginación de repositorios"
+      aria-label="Paginación de proyectos"
       className="flex flex-wrap items-center justify-between gap-3"
     >
       <p className="text-sm text-muted-foreground tabular-nums">

@@ -120,7 +120,7 @@ export const RepositoryManageContainer = ({
           <OverflowTabs
             value={tab}
             onValueChange={handleTabChange}
-            aria-label="Secciones del repositorio"
+            aria-label="Secciones del proyecto"
             overflowLabel="Más"
             items={[
               {

@@ -174,7 +174,7 @@ class RepositoryController extends Controller implements HasMiddleware
 
         return redirect()
             ->route('repositories.account.show', $repository)
-            ->with('status', 'Repositorio creado exitosamente.');
+            ->with('status', 'Proyecto creado exitosamente.');
     }
 
     public function show(Repository $repository): Response
@@ -393,7 +393,7 @@ class RepositoryController extends Controller implements HasMiddleware
 
         return redirect()
             ->route('repositories.account.show', $parameters)
-            ->with('status', 'Repositorio actualizado exitosamente.');
+            ->with('status', 'Proyecto actualizado exitosamente.');
     }
 
     public function destroy(Repository $repository): RedirectResponse
@@ -402,7 +402,7 @@ class RepositoryController extends Controller implements HasMiddleware
 
         return redirect()
             ->route('repositories.mine')
-            ->with('status', 'Repositorio eliminado exitosamente.');
+            ->with('status', 'Proyecto eliminado exitosamente.');
     }
 
     private function uniqueSlug(string $nombre, ?int $ignoreId = null): string

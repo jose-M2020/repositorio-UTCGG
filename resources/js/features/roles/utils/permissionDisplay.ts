@@ -13,7 +13,7 @@ const MODULE_LABELS: Record<string, string> = {
   careers: 'Carreras',
   project_types: 'Tipos de proyecto',
   education_levels: 'Niveles educativos',
-  repositories: 'Repositorios',
+  repositories: 'Proyectos',
   files: 'Archivos',
 };
 

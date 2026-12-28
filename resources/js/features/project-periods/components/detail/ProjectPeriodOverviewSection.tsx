@@ -56,7 +56,7 @@ export const ProjectPeriodOverviewSection = ({
           value={String(period.effective_default_capacity)}
         />
         <DetailItem
-          label="Inscritos / repositorios"
+          label="Inscritos / proyectos"
           value={`${period.participants_count ?? 0} / ${period.repositories_count ?? 0}`}
         />
       </dl>

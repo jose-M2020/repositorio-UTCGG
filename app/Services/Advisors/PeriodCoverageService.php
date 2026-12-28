@@ -140,7 +140,7 @@ class PeriodCoverageService
 
         $withoutAdvisor = collect($byCareer)->sum('without_advisor');
         if ($withoutAdvisor > 0) {
-            $alerts[] = sprintf('Hay %d repositorios sin asesor academico.', $withoutAdvisor);
+            $alerts[] = sprintf('Hay %d proyectos sin asesor academico.', $withoutAdvisor);
         }
 
         return [

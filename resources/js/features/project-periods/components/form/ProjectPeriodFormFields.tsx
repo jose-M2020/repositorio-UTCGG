@@ -55,7 +55,7 @@ export const ProjectPeriodFormFields = ({
         disabled={academicPeriodLocked}
         hint={
           academicPeriodLocked
-            ? 'No se puede cambiar porque ya hay repositorios en este periodo.'
+            ? 'No se puede cambiar porque ya hay proyectos en este periodo.'
             : undefined
         }
         defaultValue={defaults?.academic_period_id?.toString() ?? ''}

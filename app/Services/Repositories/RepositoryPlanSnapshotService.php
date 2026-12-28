@@ -52,7 +52,7 @@ class RepositoryPlanSnapshotService
             && (int) $repository->academic_period_id !== (int) $period->academic_period_id
         ) {
             throw ValidationException::withMessages([
-                'project_period_id' => 'El periodo escolar del repositorio debe coincidir con el del periodo de proyecto.',
+                'project_period_id' => 'El periodo escolar del proyecto debe coincidir con el del periodo de proyecto.',
             ]);
         }
 
@@ -74,7 +74,7 @@ class RepositoryPlanSnapshotService
             || (int) $requirement->curriculum?->career_id !== (int) $repository->career_id
         ) {
             throw ValidationException::withMessages([
-                'curriculum_requirement_id' => 'El requisito del plan no corresponde a la carrera del repositorio.',
+                'curriculum_requirement_id' => 'El requisito del plan no corresponde a la carrera del proyecto.',
             ]);
         }
     }

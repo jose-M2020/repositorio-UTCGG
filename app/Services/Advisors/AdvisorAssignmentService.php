@@ -34,7 +34,7 @@ class AdvisorAssignmentService
 
             if ($period === null) {
                 throw ValidationException::withMessages([
-                    'advisor' => 'El repositorio no pertenece a un periodo de proyecto.',
+                    'advisor' => 'El proyecto no pertenece a ningún periodo.',
                 ]);
             }
 
@@ -159,7 +159,7 @@ class AdvisorAssignmentService
 
         if ($alreadyActive) {
             throw ValidationException::withMessages([
-                'advisor' => 'Este docente ya esta asignado de forma activa a este repositorio.',
+                'advisor' => 'Este docente ya esta asignado de forma activa a este proyecto.',
             ]);
         }
 
@@ -173,7 +173,7 @@ class AdvisorAssignmentService
 
             if ($activePrimary !== null) {
                 throw ValidationException::withMessages([
-                    'advisor' => 'El repositorio ya tiene un asesor principal activo. Usa reasignar.',
+                    'advisor' => 'El proyecto ya tiene un asesor principal activo. Usa reasignar.',
                 ]);
             }
 
@@ -203,7 +203,7 @@ class AdvisorAssignmentService
 
         if ($activeCoCount >= $maxCoAdvisors) {
             throw ValidationException::withMessages([
-                'advisor' => "El repositorio ya tiene el maximo de {$maxCoAdvisors} co-asesores activos.",
+                'advisor' => "El proyecto ya tiene el maximo de {$maxCoAdvisors} co-asesores activos.",
             ]);
         }
     }

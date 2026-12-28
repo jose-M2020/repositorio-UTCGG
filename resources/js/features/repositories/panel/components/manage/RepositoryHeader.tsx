@@ -107,8 +107,8 @@ export const RepositoryHeader = ({
         <div className="min-w-0 space-y-1">
           <p className="text-xs font-medium tracking-wide text-primary uppercase">
             {repository.can_manage
-              ? 'Gestionar repositorio'
-              : 'Consultar repositorio'}
+              ? 'Gestionar proyecto'
+              : 'Consultar proyecto'}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight text-balance text-foreground">
             {repository.title}

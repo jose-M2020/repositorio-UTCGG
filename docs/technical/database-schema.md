@@ -17,8 +17,8 @@ Convención de tablas de campos: **Notas** = tipo técnico / FK / constraints. *
 | [Catálogos institucionales](#catálogos-institucionales)                 | Carreras, tipos de proyecto, niveles                       |
 | [Plan académico](#plan-académico)                                       | Curricula, etapas, requisitos, avance del alumno           |
 | [Periodos](#periodos)                                                   | Periodo escolar, temporada de proyecto, inscripción, cupos |
-| [Repositorios](#repositorios)                                           | Proyectos, miembros, carreras adicionales, archivos        |
-| [Asesores académicos](#asesores-académicos)                             | Asignación docente ↔ repositorio                           |
+| [Proyectos](#proyectos)                                                 | Proyectos, miembros, carreras adicionales, archivos        |
+| [Asesores académicos](#asesores-académicos)                             | Asignación docente ↔ proyecto                              |
 | [Empresas y asesores empresariales](#empresas-y-asesores-empresariales) | Catálogo externo, afiliaciones, snapshot, ARCO, auditoría  |
 | [Autorización (Spatie)](#autorización-spatie)                           | Roles y permisos                                           |
 | [Infraestructura Laravel](#infraestructura-laravel)                     | Sesiones, colas, cache                                     |
@@ -279,7 +279,7 @@ Tipos de proyecto (integradora, estadía, especial) y flags de comportamiento.
 | `id`                        | bigint PK              |                     |                                                             |
 | `code`                      | string(40) unique      | p.ej. `integrative` |                                                             |
 | `name` / `description`      | string / text nullable |                     |                                                             |
-| `is_team_project`           | bool default false     |                     | En cobertura de periodo, demanda = # repos (no # inscritos) |
+| `is_team_project`           | bool default false     |                     | En cobertura de periodo, demanda = # proyectos (no # inscritos) |
 | `requires_term`             | bool default false     |                     | Se rige por el plan: inscripción fuera de plan exige motivo |
 | `requires_internship_flow`  | bool default false     |                     | Marca flujo de estadía (poco enforcement hoy)               |
 | `requires_business_advisor` | bool default false     |                     | Exige organización (empresa + asesor externo)               |
@@ -470,7 +470,7 @@ Temporada operativa por tipo de proyecto dentro de un periodo escolar (`draft` �
 | `name`                                         | string nullable            |                                          | Alias opcional; la UI usa `display_name` = tipo · periodo escolar                            |
 | `starts_at` / `ends_at`                        | date nullable              |                                          | Override de fechas del periodo escolar (p. ej. estadía que se extiende)                      |
 | `enrollment_opens_at` / `enrollment_closes_at` | date nullable              |                                          | Ventana de inscripción (puede abrir antes del periodo); la apertura alimenta el sync de `status`; después del cierre no se inscriben alumnos (PER-R19) |
-| `status`                                       | string(32) default `draft` |                                          | Controla si se puede inscribir / ligar repos                                                 |
+| `status`                                       | string(32) default `draft` |                                          | Controla si se puede inscribir / ligar proyectos                                                 |
 | `advisor_default_capacity`                     | smallint nullable          |                                          | Cupo por defecto de asesores en esta temporada                                               |
 | `created_by`                                   | FK → users nullable        | nullOnDelete                             |                                                                                              |
 | `created_at` / `updated_at`                    | timestamps                 |                                          |                                                                                              |
@@ -532,7 +532,7 @@ Unique: `(project_period_id, user_id)`.
 
 
 
-## Repositorios
+## Proyectos
 
 
 
@@ -588,7 +588,7 @@ Unique: `(repository_id, career_id)`.
 
 ### `repository_user`
 
-Miembros del repositorio (acceso de gestión).
+Miembros del proyecto (acceso de gestión).
 
 
 | Campo                       | Tipo              | Notas   | Propósito |
@@ -607,7 +607,7 @@ Unique: `(user_id, repository_id)`.
 
 ### `files`
 
-Archivos adjuntos a un repositorio (storage/S3).
+Archivos adjuntos a un proyecto (storage/S3).
 
 
 | Campo                       | Tipo               | Notas      | Propósito                   |
@@ -867,11 +867,11 @@ Detalle de matriz: [02-roles-and-permissions.md](../business/02-roles-and-permis
 ## Notas de integridad
 
 - Catalog FKs (`career_id`, `project_type_id`, `education_level_id`, curricula/periodos escolares) usan **restrictOnDelete**.
-- Pivots y archivos usan **cascadeOnDelete** con su repositorio/usuario.
+- Pivots y archivos usan **cascadeOnDelete** con su proyecto/usuario.
 - `companies.address_id`, `repositories.company_id` y `repository_business_advisors.company_id` usan **nullOnDelete**.
 - Catálogo empresarial: FKs de assignment a persona/afiliación = **restrictOnDelete**; merge targets y `created_by`/`verified_by`/`handled_by` = **nullOnDelete**.
 - Asesor académico (`repository_advisors`) ≠ asesor empresarial (`repository_business_advisors`).
-- `repositories.project_period_id` nullable: repositorios previos a periodos quedan sin temporada.
+- `repositories.project_period_id` nullable: proyectos previos a periodos quedan sin temporada.
 - Soft deletes solo en `users`.
 - `student_term_changes` y `business_advisor_audit_logs` no tienen `updated_at`.
 

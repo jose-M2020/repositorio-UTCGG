@@ -51,7 +51,7 @@ export const BusinessAdvisorDetailsSheet = ({
             {presentText(advisor.full_name) ?? 'Asesor empresarial'}
           </SheetTitle>
           <SheetDescription>
-            Asesor empresarial del repositorio.
+            Asesor empresarial del proyecto.
           </SheetDescription>
         </SheetHeader>
         <div className={teamDrawerBodyClassName}>

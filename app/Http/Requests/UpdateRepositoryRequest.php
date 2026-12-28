@@ -144,7 +144,7 @@ class UpdateRepositoryRequest extends FormRequest
             ) {
                 $validator->errors()->add(
                     'project_period_id',
-                    'No puedes cambiar el periodo mientras el repositorio tenga un asesor activo.',
+                    'No puedes cambiar el periodo mientras el proyecto tenga un asesor activo.',
                 );
 
                 return;

@@ -18,7 +18,7 @@ export const ProjectPeriodDistributionSection = ({
   return (
     <SectionCard
       title="Reparto automático"
-      description="Propón y confirma la asignación de asesores a repositorios."
+      description="Propón y confirma la asignación de asesores a proyectos."
       actions={
         <Button type="button" variant="outline" onClick={onPropose}>
           Proponer reparto

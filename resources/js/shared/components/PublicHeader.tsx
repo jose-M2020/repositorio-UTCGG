@@ -39,7 +39,7 @@ export const PublicHeader = () => {
         >
           <SurfaceNavLink href={home.url()}>Inicio</SurfaceNavLink>
           <SurfaceNavLink href={repositories.url()}>
-            Repositorios
+            Proyectos
           </SurfaceNavLink>
           <SurfaceNavLink href={about.url()}>Acerca</SurfaceNavLink>
           <SurfaceNavLink href={privacyNotice.url()}>Privacidad</SurfaceNavLink>
@@ -81,7 +81,7 @@ export const PublicHeader = () => {
           Inicio
         </SurfaceNavLink>
         <SurfaceNavLink href={repositories.url()} onNavigate={handleCloseMenu}>
-          Repositorios
+          Proyectos
         </SurfaceNavLink>
         <SurfaceNavLink href={about.url()} onNavigate={handleCloseMenu}>
           Acerca

@@ -32,7 +32,7 @@ export const RepositoryListSection = ({
   const hasFilters = Object.values(filters).some((value) => value !== '');
 
   return (
-    <section aria-label="Listado de repositorios" className="space-y-4">
+    <section aria-label="Listado de proyectos" className="space-y-4">
       {/* Nothing to narrow down with a single project. */}
       {scopeTotal > 1 || hasFilters ? (
         <RepositoryListToolbar
@@ -52,7 +52,7 @@ export const RepositoryListSection = ({
           hasFilters ? 'text-sm text-muted-foreground tabular-nums' : 'sr-only'
         }
       >
-        {repositories.total} de {scopeTotal} repositorios
+        {repositories.total} de {scopeTotal} proyectos
       </p>
 
       {repositories.data.length > 0 ? (

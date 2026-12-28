@@ -10,21 +10,21 @@ export const REPOSITORY_SCOPE_COPY: Record<RepositoryScope, ScopeCopy> = {
   [REPOSITORY_SCOPES.ALL]: {
     label: 'Todos',
     description: 'Todos los proyectos de la universidad.',
-    emptyTitle: 'Todavía no hay repositorios',
+    emptyTitle: 'Todavía no hay proyectos',
   },
   [REPOSITORY_SCOPES.MINE]: {
-    label: 'Mis repositorios',
+    label: 'Mis proyectos',
     description: 'Proyectos académicos donde participas.',
-    emptyTitle: 'Todavía no participas en un repositorio',
+    emptyTitle: 'Todavía no participas en un proyecto',
   },
   [REPOSITORY_SCOPES.ADVISED]: {
     label: 'Que asesoro',
     description: 'Proyectos donde eres asesor académico activo.',
-    emptyTitle: 'No asesoras ningún repositorio',
+    emptyTitle: 'No asesoras ningún proyecto',
   },
   [REPOSITORY_SCOPES.CAREER]: {
     label: 'De mis carreras',
     description: 'Proyectos de las carreras a las que perteneces.',
-    emptyTitle: 'Tus carreras todavía no tienen repositorios',
+    emptyTitle: 'Tus carreras todavía no tienen proyectos',
   },
 };

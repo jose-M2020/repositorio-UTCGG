@@ -123,7 +123,7 @@ export const BusinessAdvisorCard = ({
         <CardAction className="flex flex-wrap items-center justify-end gap-1">
           <HistoryDialog
             title="Historial de asesores empresariales"
-            description="Asignaciones del repositorio, incluidas las liberadas."
+            description="Asignaciones del proyecto, incluidas las liberadas."
             data={repository.business_advisor_history ?? []}
             columns={createBusinessAdvisorHistoryColumns()}
           />
@@ -181,7 +181,7 @@ export const BusinessAdvisorCard = ({
           onOpenChange={setReleaseOpen}
           form={destroyAssignment.form([repository.slug, assignmentId])}
           title={`¿Liberar a ${advisorName}?`}
-          description="La asignación queda en el historial. El asesor empresarial deja de estar activo en este repositorio."
+          description="La asignación queda en el historial. El asesor empresarial deja de estar activo en este proyecto."
           confirmLabel="Liberar"
         />
       ) : null}

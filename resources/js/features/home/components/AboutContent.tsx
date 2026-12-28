@@ -19,7 +19,7 @@ export const AboutContent = () => {
 
         <div className="space-y-4 text-base leading-relaxed text-foreground">
           <p>
-            Los repositorios académicos de la UTCGG son una plataforma digital
+            El Repositorio Digital de la UTCGG es una plataforma en línea
             que proporciona acceso abierto en texto completo a diversos recursos
             de información académica, como proyectos de estadía, integradora y
             proyectos especiales.

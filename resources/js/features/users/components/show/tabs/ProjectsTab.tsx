@@ -40,11 +40,11 @@ export const ProjectsTab = ({ projects, loading }: ProjectsTabProps) => {
       </section>
 
       <section className="space-y-3 rounded-xl border border-border bg-card p-6">
-        <h2 className="text-base font-semibold">Repositorios</h2>
+        <h2 className="text-base font-semibold">Proyectos</h2>
         <DataTable
           columns={repositoriesColumns}
           data={projects.repositories}
-          emptyText="No se encontró ningún repositorio."
+          emptyText="No se encontró ningún proyecto."
           pagination={false}
           tableOptions={{
             getRowId: (row) => String(row.id),

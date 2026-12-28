@@ -79,8 +79,8 @@ export const VisibilitySection = ({ repository }: VisibilitySectionProps) => {
               </p>
               <p className="text-sm text-muted-foreground">
                 {repository.is_public
-                  ? 'Cualquiera puede ver la página del repositorio.'
-                  : 'Solo los miembros pueden ver el repositorio.'}
+                  ? 'Cualquiera puede ver la página del proyecto.'
+                  : 'Solo los miembros pueden ver el proyecto.'}
               </p>
               {needsCover ? (
                 <p className="text-sm text-destructive">
@@ -94,7 +94,7 @@ export const VisibilitySection = ({ repository }: VisibilitySectionProps) => {
             checked={repository.is_public}
             disabled={needsCover}
             onCheckedChange={handleChange}
-            aria-label="Visibilidad pública del repositorio"
+            aria-label="Visibilidad pública del proyecto"
           />
         </div>
       </CardContent>
@@ -111,8 +111,8 @@ export const VisibilitySection = ({ repository }: VisibilitySectionProps) => {
           <AlertDialogHeader>
             <AlertDialogTitle>
               {pending === 'public'
-                ? '¿Hacer público este repositorio?'
-                : '¿Hacer privado este repositorio?'}
+                ? '¿Hacer público este proyecto?'
+                : '¿Hacer privado este proyecto?'}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {pending === 'public'

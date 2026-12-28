@@ -107,7 +107,7 @@ class FileController extends Controller implements HasMiddleware
 
         if ($repository->is_public && count($images) === 1) {
             return back()->withErrors([
-                'images' => 'Un repositorio público necesita al menos una imagen de portada.',
+                'images' => 'Un proyecto público necesita al menos una imagen de portada.',
             ]);
         }
 

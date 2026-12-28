@@ -8,12 +8,12 @@ const columnHelper = createDataTableColumnHelper<AdvisingAssignmentRow>();
 export const createAdvisingAssignmentsColumns = () => [
   columnHelper.display({
     id: 'repository',
-    header: 'Repositorio',
+    header: 'Proyecto',
     size: 240,
     cell: ({ row }) => {
       const repository = row.original.repository;
       if (!repository) {
-        return 'Repositorio';
+        return 'Proyecto';
       }
 
       return (

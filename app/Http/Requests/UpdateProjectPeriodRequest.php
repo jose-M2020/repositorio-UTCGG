@@ -54,7 +54,7 @@ class UpdateProjectPeriodRequest extends FormRequest
             ) {
                 $validator->errors()->add(
                     'academic_period_id',
-                    'No puedes cambiar el periodo escolar porque ya hay repositorios en este periodo.',
+                    'No puedes cambiar el periodo escolar porque ya hay proyectos en este periodo.',
                 );
             }
         });

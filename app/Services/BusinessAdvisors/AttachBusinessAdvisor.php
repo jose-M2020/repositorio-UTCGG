@@ -49,7 +49,7 @@ class AttachBusinessAdvisor
 
             if ($activeCount >= $max) {
                 throw ValidationException::withMessages([
-                    'business_advisor' => "El repositorio ya tiene el maximo de {$max} asesores empresariales activos.",
+                    'business_advisor' => "El proyecto ya tiene el maximo de {$max} asesores empresariales activos.",
                 ]);
             }
 
@@ -63,7 +63,7 @@ class AttachBusinessAdvisor
 
             if ($alreadyActive) {
                 throw ValidationException::withMessages([
-                    'business_advisor' => 'Este asesor empresarial ya esta activo en el repositorio.',
+                    'business_advisor' => 'Este asesor empresarial ya esta activo en el proyecto.',
                 ]);
             }
 

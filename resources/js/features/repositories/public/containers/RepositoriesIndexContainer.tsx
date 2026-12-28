@@ -21,7 +21,7 @@ export const RepositoriesIndexContainer = ({
     <main className="page-container flex-1 space-y-6 py-8">
       <header className="space-y-1">
         <h1 className="text-3xl font-semibold tracking-tight text-primary">
-          Repositorios
+          Proyectos
         </h1>
         <p className="text-sm text-muted-foreground">
           Catálogo público de proyectos.

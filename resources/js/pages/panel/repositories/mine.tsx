@@ -8,7 +8,7 @@ const RepositoriesMinePage = (props: RepositoriesMineContainerProps) => {
   return (
     <>
       <Head
-        title={props.scopes.length > 1 ? 'Repositorios' : 'Mis repositorios'}
+        title={props.scopes.length > 1 ? 'Proyectos' : 'Mis proyectos'}
       />
       <RepositoriesMineContainer {...props} />
     </>
