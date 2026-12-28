@@ -28,6 +28,7 @@ use App\Services\Repositories\RepositoryCreateOptions;
 use App\Services\Repositories\RepositoryCreator;
 use App\Services\Repositories\RepositoryManageView;
 use App\Services\Repositories\RepositoryOrganizationService;
+use App\Services\Repositories\RepositoryPanelList;
 use App\Services\Repositories\RepositoryReadiness;
 use App\Support\Media;
 use App\Support\Permissions;
@@ -219,17 +220,26 @@ class RepositoryController extends Controller implements HasMiddleware
         ]);
     }
 
-    public function mine(Request $request, RepositoryAccess $access): Response
+    public function mine(Request $request, RepositoryAccess $access, RepositoryPanelList $list): Response
     {
         $user = $request->user();
         $scopes = $access->scopesFor($user);
         $requested = $request->enum('scope', RepositoryScope::class);
         $scope = in_array($requested, $scopes, true) ? $requested : $scopes[0];
+        $filters = [
+            'search' => $request->string('search')->trim()->toString(),
+            'career' => $request->string('career')->toString(),
+            'project_type' => $request->string('project_type')->toString(),
+            'education_level' => $request->string('education_level')->toString(),
+            'visibility' => $request->string('visibility')->toString(),
+        ];
 
         return Inertia::render('panel/repositories/mine', [
-            'repositories' => $access->query($user, $scope)->latest()->paginate(15)->withQueryString(),
+            'repositories' => $list->paginate($user, $scope, $filters),
             'scope' => $scope->value,
-            'scopes' => array_column($scopes, 'value'),
+            'scopes' => $list->scopeTotals($user, $scopes),
+            'filters' => $filters,
+            'filterOptions' => $list->filterOptions($user, $scope),
         ]);
     }
 

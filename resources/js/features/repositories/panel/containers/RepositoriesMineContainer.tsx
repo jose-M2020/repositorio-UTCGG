@@ -1,103 +1,97 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { cn } from 'cn';
+import { Plus } from 'lucide-react';
 import {
   create,
   mine,
-  showByUser,
 } from '@/actions/App/Http/Controllers/RepositoryController';
-import { Button } from '@/shared/components/ui';
-import { RepositoriesList } from '../../shared/components/RepositoriesList';
 import {
-  REPOSITORY_SCOPES,
-  type PaginatedRepositories,
-  type RepositoryScope,
-} from '../../shared/types';
+  OverflowTabs,
+  overflowTabsPageHeader,
+} from '@/shared/components/overflow-tabs';
+import { Button } from '@/shared/components/ui';
+import type { RepositoryScope } from '../../shared/types';
+import { RepositoryListSection } from '../components/list/RepositoryListSection';
+import { REPOSITORY_SCOPE_COPY } from '../constants/repositoryScopes';
+import type {
+  RepositoryListFilterOptions,
+  RepositoryListFilters,
+  RepositoryListPage,
+  RepositoryScopeTotal,
+} from '../types/api';
 
-const SCOPE_COPY: Record<
-  RepositoryScope,
-  { label: string; description: string }
-> = {
-  [REPOSITORY_SCOPES.ALL]: {
-    label: 'Todos',
-    description: 'Todos los proyectos de la universidad.',
-  },
-  [REPOSITORY_SCOPES.MINE]: {
-    label: 'Mis proyectos',
-    description: 'Proyectos donde eres miembro.',
-  },
-  [REPOSITORY_SCOPES.ADVISED]: {
-    label: 'Que asesoro',
-    description: 'Proyectos donde eres asesor académico activo.',
-  },
-  [REPOSITORY_SCOPES.CAREER]: {
-    label: 'De mis carreras',
-    description: 'Proyectos de las carreras a las que perteneces.',
-  },
-};
-
-type RepositoriesMineContainerProps = {
-  repositories: PaginatedRepositories;
+export type RepositoriesMineContainerProps = {
+  repositories: RepositoryListPage;
   scope: RepositoryScope;
   /** Only the ones the user can use. */
-  scopes: RepositoryScope[];
+  scopes: RepositoryScopeTotal[];
+  filters: RepositoryListFilters;
+  filterOptions: RepositoryListFilterOptions;
 };
 
 export const RepositoriesMineContainer = ({
   repositories,
   scope,
   scopes,
+  filters,
+  filterOptions,
 }: RepositoriesMineContainerProps) => {
-  const { auth, flash } = usePage().props;
+  const { auth } = usePage().props;
+  const hasScopes = scopes.length > 1;
 
   return (
-    <main className="page-container space-y-6 py-8">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">
-            {scopes.length > 1 ? 'Repositorios' : 'Mis repositorios'}
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            {SCOPE_COPY[scope].description}
-          </p>
+    <main className="flex flex-1 flex-col">
+      <header className={overflowTabsPageHeader}>
+        <div className={cn('page-container space-y-4 pt-8', !hasScopes && 'pb-6')}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 space-y-1">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                {hasScopes ? 'Repositorios' : 'Mis repositorios'}
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                {REPOSITORY_SCOPE_COPY[scope].description}
+              </p>
+            </div>
+            {auth.can_create_repository ? (
+              <Button
+                size="lg"
+                nativeButton={false}
+                render={<Link href={create.url()} />}
+              >
+                <Plus aria-hidden="true" />
+                Nuevo repositorio
+              </Button>
+            ) : null}
+          </div>
+          {hasScopes ? (
+            <OverflowTabs
+              value={scope}
+              // Each change is a visit: arrows only move the focus.
+              activationMode="manual"
+              onValueChange={(next) =>
+                router.get(mine.url({ query: { scope: next } }))
+              }
+              aria-label="Repositorios que puedes consultar"
+              items={scopes.map(({ value, total }) => ({
+                value,
+                label: REPOSITORY_SCOPE_COPY[value].label,
+                badge: total,
+              }))}
+            />
+          ) : null}
         </div>
-        {auth.can_create_repository ? (
-          <Link href={create.url()}>
-            <Button type="button">Nuevo</Button>
-          </Link>
-        ) : null}
       </header>
 
-      {flash.status ? (
-        <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-          {flash.status}
-        </p>
-      ) : null}
-
-      {scopes.length > 1 ? (
-        <nav aria-label="Filtrar repositorios" className="flex flex-wrap gap-2">
-          {scopes.map((option) => (
-            <Button
-              key={option}
-              size="sm"
-              variant={option === scope ? 'default' : 'outline'}
-              nativeButton={false}
-              render={
-                <Link
-                  href={mine.url({ query: { scope: option } })}
-                  aria-current={option === scope ? 'page' : undefined}
-                  preserveScroll
-                />
-              }
-            >
-              {SCOPE_COPY[option].label}
-            </Button>
-          ))}
-        </nav>
-      ) : null}
-
-      <RepositoriesList
-        repositories={repositories}
-        hrefForItem={(slug) => showByUser.url(slug)}
-      />
+      <div className="page-container py-6">
+        <RepositoryListSection
+          key={scope}
+          scope={scope}
+          scopeTotal={scopes.find((item) => item.value === scope)?.total ?? 0}
+          repositories={repositories}
+          filters={filters}
+          filterOptions={filterOptions}
+        />
+      </div>
     </main>
   );
 };

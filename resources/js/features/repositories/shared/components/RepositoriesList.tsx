@@ -7,7 +7,6 @@ import type { PaginatedRepositories, RepositoryFilters } from '../types';
 type RepositoriesListProps = {
   repositories: PaginatedRepositories;
   filters?: Pick<RepositoryFilters, 'query' | 'search_field'>;
-  hrefForItem?: (slug: string) => string;
 };
 
 const formatLabel = (label: string) =>
@@ -19,7 +18,6 @@ const formatLabel = (label: string) =>
 export const RepositoriesList = ({
   repositories,
   filters,
-  hrefForItem = (slug) => show.url(slug),
 }: RepositoriesListProps) => {
   if (repositories.data.length === 0) {
     return (
@@ -45,7 +43,7 @@ export const RepositoriesList = ({
               className="overflow-hidden rounded-xl border border-border bg-card"
             >
               <Link
-                href={hrefForItem(repo.slug)}
+                href={show.url(repo.slug)}
                 className="grid gap-4 p-4 sm:grid-cols-[160px_minmax(0,1fr)]"
               >
                 <img

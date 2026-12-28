@@ -9,6 +9,7 @@ export {
   RepositoryCreateContainer,
   RepositoryEditContainer,
   RepositoryManageContainer,
+  type RepositoriesMineContainerProps,
   type RepositoryCreateOptions,
 } from './panel';
 export type {

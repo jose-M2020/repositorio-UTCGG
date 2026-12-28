@@ -1,4 +1,7 @@
-export { RepositoriesMineContainer } from './containers/RepositoriesMineContainer';
+export {
+  RepositoriesMineContainer,
+  type RepositoriesMineContainerProps,
+} from './containers/RepositoriesMineContainer';
 export { RepositoryCreateContainer } from './containers/RepositoryCreateContainer';
 export { RepositoryEditContainer } from './containers/RepositoryEditContainer';
 export { RepositoryManageContainer } from './containers/RepositoryManageContainer';

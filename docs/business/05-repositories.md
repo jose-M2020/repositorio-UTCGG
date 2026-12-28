@@ -62,6 +62,7 @@ Los tipos de proyecto son un catálogo editable en `/project-types`: ninguna reg
 | REP-R34 | Si un admin cambia el tipo o el periodo, todos los alumnos miembros deben cumplir REP-R18, REP-R26 y REP-R33 en el nuevo (con equipo abierto, solo REP-R26); si alguno no cumple, se rechaza y se listan sus nombres. Pasar a un tipo con periodo exige elegirlo. |
 | REP-R35 | La lista del panel se filtra con `scope`: `all` (`repositories.view_any`), `mine` (miembro), `advised` (`repositories.view_advised` y al menos una asesoría activa) y `career` (`repositories.view_career` y al menos una carrera vigente). Solo se ofrecen los que aplican; sin `scope`, o con uno no permitido, se usa `all` si lo tiene y si no `mine`. |
 | REP-R36 | Quien consulta sin ser miembro no ve Configuración ni acciones para modificar datos, equipo o archivos. El contacto de la empresa y del asesor empresarial solo lo ven miembros, asesor activo, director de carrera del repo, director y admin. |
+| REP-R37 | La lista del panel busca en título, palabras clave y nombre de los miembros (cada palabra debe coincidir en alguno) y filtra por carrera principal, tipo, nivel y visibilidad, siempre dentro del alcance elegido. Los filtros solo ofrecen valores presentes en ese alcance; cambiar de alcance los reinicia. Ordena por última actualización, 15 por página. |
 
 ## Flujos
 
@@ -137,6 +138,8 @@ Asesores académicos y empresariales: sección en **gestionar repositorio**, no 
 | REP-42 | Director de carrera de TIC y MM | Elige "De mis carreras" en la lista | Ve los repos de TIC y MM, públicos y privados; ninguno de otra carrera | REP-R35 |
 | REP-43 | Docente que no asesora ningún repo | Abre la lista | No se le ofrece "Que asesoro" | REP-R35 |
 | REP-44 | Docente de la carrera, no asesor ni miembro | Abre un repo con empresa asignada | Ve el nombre de la empresa, sin correo, teléfono ni RFC; no hay pestaña Configuración | REP-R36 |
+| REP-45 | Docente en "Que asesoro" | Busca el nombre de un alumno | Solo ve los repos que asesora donde ese alumno es miembro | REP-R37 |
+| REP-46 | Director | Lista con un repo cuyo tipo exige asesor académico y no lo tiene | La fila muestra "Sin asesor académico" | REP-R37 |
 
 ## Referencias
 

@@ -149,6 +149,6 @@ class BusinessAdvisorController extends Controller
 
         return redirect()
             ->route('repositories.account.show', $repository)
-            ->with('status', 'Afiliacion actualizada y adjuntada al repositorio.');
+            ->with('status', 'Afiliacion actualizada y adjuntada al proyecto.');
     }
 }
