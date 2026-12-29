@@ -20,6 +20,11 @@ export const needsLead = (
   options: StaffCreateOptions,
 ): boolean => project.withLead || requiresPeriod(project, options);
 
+export const openPeriodsFor = (
+  projectType: string,
+  options: StaffCreateOptions,
+) => options.periods.filter((period) => period.project_type === projectType);
+
 export const staffProjectErrors = (
   project: StaffProject,
   options: StaffCreateOptions,
@@ -32,8 +37,6 @@ export const staffProjectErrors = (
 
   if (requiresPeriod(project, options) && !project.periodId) {
     errors.project_period_id = 'Selecciona el periodo de proyecto.';
-  } else if (needsLead(project, options) && !project.lead) {
-    errors.lead_user_id = 'Selecciona al alumno titular.';
   }
 
   if (!needsLead(project, options) && !project.career) {
@@ -42,3 +45,11 @@ export const staffProjectErrors = (
 
   return errors;
 };
+
+export const staffTeamErrors = (
+  project: StaffProject,
+  options: StaffCreateOptions,
+): RepositoryFormErrors =>
+  needsLead(project, options) && !project.lead
+    ? { lead_user_id: 'Selecciona al alumno titular.' }
+    : {};

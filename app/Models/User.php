@@ -216,6 +216,16 @@ class User extends Authenticatable
         return $this->user_type === UserType::Academic;
     }
 
+    /** Every word has to match the name or the email, so a full name also finds the user. */
+    public function scopeMatchingSearch(Builder $query, string $search): Builder
+    {
+        foreach (preg_split('/\s+/', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
+            $query->whereAny(['first_name', 'last_name', 'second_last_name', 'email'], 'like', "%{$word}%");
+        }
+
+        return $query;
+    }
+
     public function scopeAcademicUsers(Builder $query): Builder
     {
         return $query->where('user_type', UserType::Academic->value);

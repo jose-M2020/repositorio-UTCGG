@@ -1,61 +1,89 @@
 import { CheckIcon } from 'lucide-react';
-import { cn } from '@/shared/lib';
+import { cn } from 'cn';
 import type { RepositoryCreateStep } from '../../constants/repositoryCreateSteps';
 
 type RepositoryCreateStepNavProps = {
   steps: RepositoryCreateStep[];
   currentIndex: number;
-  /** Only the steps already completed can be selected. */
+  /** Last step reached; the ones after it can't be selected yet. */
+  furthestIndex: number;
   onStepSelect: (index: number) => void;
 };
 
 export const RepositoryCreateStepNav = ({
   steps,
   currentIndex,
+  furthestIndex,
   onStepSelect,
-}: RepositoryCreateStepNavProps) => {
-  return (
-    <nav
-      className="sticky top-0 z-10 flex shrink-0 gap-2 self-start overflow-x-auto border-b border-border bg-muted/20 p-4 md:sticky md:top-0 md:h-full md:flex-col md:self-stretch md:overflow-y-auto md:border-r md:border-b-0"
-      aria-label="Pasos para crear proyecto"
-    >
+}: RepositoryCreateStepNavProps) => (
+  <nav
+    aria-label="Pasos para crear el proyecto"
+    className="border-b border-border p-4 md:border-r md:border-b-0"
+  >
+    <p className="text-sm text-muted-foreground md:hidden">
+      Paso {currentIndex + 1} de {steps.length} ·{' '}
+      <span className="font-medium text-foreground">
+        {steps[currentIndex].label}
+      </span>
+    </p>
+
+    <ol className="hidden space-y-1 md:block">
       {steps.map((step, index) => {
-        const isActive = index === currentIndex;
-        const isCompleted = index < currentIndex;
-        const isReachable = index <= currentIndex;
+        const isCurrent = index === currentIndex;
+        const isReached = index <= furthestIndex;
 
         return (
-          <button
-            key={step.id}
-            type="button"
-            onClick={() => onStepSelect(index)}
-            disabled={!isReachable}
-            className={cn(
-              'flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-all md:w-full',
-              isActive
-                ? 'bg-primary/10 text-primary'
-                : isReachable
-                  ? 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                  : 'pointer-events-none text-muted-foreground/40',
-            )}
-            aria-current={isActive ? 'step' : undefined}
-          >
-            <span
+          <li key={step.id}>
+            <button
+              type="button"
+              onClick={() => onStepSelect(index)}
+              disabled={!isReached}
+              aria-current={isCurrent ? 'step' : undefined}
               className={cn(
-                'flex size-7 shrink-0 items-center justify-center rounded-full border text-xs transition-colors',
-                isActive
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : isCompleted
-                    ? 'border-primary text-primary'
-                    : 'border-border bg-card text-muted-foreground',
+                'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors outline-none',
+                'focus-visible:ring-3 focus-visible:ring-ring/50',
+                isCurrent
+                  ? 'bg-primary/10'
+                  : 'enabled:cursor-pointer enabled:hover:bg-muted',
               )}
             >
-              {isCompleted ? <CheckIcon className="size-4" /> : index + 1}
-            </span>
-            <span className="truncate whitespace-nowrap">{step.label}</span>
-          </button>
+              <span
+                className={cn(
+                  'flex size-6 shrink-0 items-center justify-center rounded-full border text-xs tabular-nums',
+                  isCurrent
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : isReached
+                      ? 'border-primary text-primary'
+                      : 'border-border text-muted-foreground',
+                )}
+              >
+                {isReached && !isCurrent ? (
+                  <CheckIcon className="size-3.5" aria-hidden="true" />
+                ) : (
+                  index + 1
+                )}
+              </span>
+              <span className="min-w-0">
+                <span
+                  className={cn(
+                    'block font-medium',
+                    isCurrent
+                      ? 'text-primary'
+                      : isReached
+                        ? 'text-foreground'
+                        : 'text-muted-foreground',
+                  )}
+                >
+                  {step.label}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {step.description}
+                </span>
+              </span>
+            </button>
+          </li>
         );
       })}
-    </nav>
-  );
-};
+    </ol>
+  </nav>
+);

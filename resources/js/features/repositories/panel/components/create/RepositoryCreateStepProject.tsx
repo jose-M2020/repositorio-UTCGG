@@ -3,8 +3,11 @@ import type { RepositoryFormErrors } from '../../../shared/types';
 import type { StaffCreateOptions } from '../../types/api';
 import { PROJECT_LEAD_OPTIONS } from '../../constants/staffProject';
 import type { StaffProject } from '../../types/staffProject';
-import { needsLead, requiresPeriod } from '../../utils/staffProject';
-import { CandidatePicker } from './CandidatePicker';
+import {
+  needsLead,
+  openPeriodsFor,
+  requiresPeriod,
+} from '../../utils/staffProject';
 import { RepositoryCreateStep } from './RepositoryCreateStep';
 
 type RepositoryCreateStepProjectProps = {
@@ -14,6 +17,16 @@ type RepositoryCreateStepProjectProps = {
   project: StaffProject;
   onProjectChange: (project: StaffProject) => void;
 };
+
+const typeDescription = (type: StaffCreateOptions['project_types'][number]) =>
+  [
+    type.requires_period
+      ? 'Con alumnos inscritos en un periodo.'
+      : 'Sin periodo.',
+    type.has_open_team ? 'Equipo de cualquier carrera.' : null,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
 const mapOptions = (options: Record<string, string>) =>
   Object.entries(options).map(([value, label]) => ({ value, label }));
@@ -25,77 +38,75 @@ export const RepositoryCreateStepProject = ({
   project,
   onProjectChange,
 }: RepositoryCreateStepProjectProps) => {
+  const hasType = project.projectType !== '';
   const withPeriod = requiresPeriod(project, options);
   const withLead = needsLead(project, options);
-  const periods = options.periods.filter(
-    (period) => period.project_type === project.projectType,
-  );
-  const canPickLead =
-    project.projectType !== '' &&
-    withLead &&
-    (!withPeriod || project.periodId !== '');
-  const periodId = withPeriod ? Number(project.periodId) : null;
+  const periods = openPeriodsFor(project.projectType, options);
+
+  const handleTypeChange = (projectType: string) => {
+    const typePeriods = openPeriodsFor(projectType, options);
+
+    onProjectChange({
+      ...project,
+      projectType,
+      periodId: typePeriods.length === 1 ? String(typePeriods[0].id) : '',
+      lead: null,
+    });
+  };
 
   return (
     <RepositoryCreateStep
-      title="Proyecto"
-      description="Define el tipo de proyecto y de dónde salen sus datos académicos."
+      title="Datos del proyecto"
+      description="Después de crearlo, solo un administrador puede cambiar estos datos."
       isActive={isActive}
     >
-      <div className="grid gap-6 sm:grid-cols-2">
-        <SelectField
-          id="project_type"
-          name="project_type"
-          label="Tipo de proyecto"
-          required
-          error={errors.project_type}
-          value={project.projectType}
-          onValueChange={(value) =>
-            onProjectChange({
-              ...project,
-              projectType: value ?? '',
-              periodId: '',
-              lead: null,
-            })
-          }
-          options={options.project_types.map((type) => ({
+      <input type="hidden" name="project_type" value={project.projectType} />
+      <ChoiceCardField
+        name="project_type_option"
+        legend="Tipo de proyecto"
+        legendVisuallyHidden={false}
+        value={project.projectType}
+        onValueChange={handleTypeChange}
+        error={errors.project_type}
+        options={options.project_types.map((type) => {
+          const isClosed =
+            type.requires_period &&
+            openPeriodsFor(type.code, options).length === 0;
+
+          return {
             value: type.code,
             label: type.name,
+            description: isClosed
+              ? 'No disponible: no hay un periodo de proyecto abierto.'
+              : typeDescription(type),
+            disabled: isClosed,
+          };
+        })}
+      />
+
+      {hasType && withPeriod ? (
+        <SelectField
+          id="project_period_id"
+          name="project_period_id"
+          label="Periodo de proyecto"
+          required
+          error={errors.project_period_id}
+          value={project.periodId}
+          onValueChange={(value) =>
+            onProjectChange({ ...project, periodId: value ?? '', lead: null })
+          }
+          placeholder="Selecciona un periodo abierto"
+          options={periods.map((period) => ({
+            value: String(period.id),
+            label: period.name,
           }))}
         />
+      ) : null}
 
-        {withPeriod ? (
-          <SelectField
-            id="project_period_id"
-            name="project_period_id"
-            label="Periodo de proyecto"
-            required
-            error={errors.project_period_id}
-            value={project.periodId}
-            onValueChange={(value) =>
-              onProjectChange({
-                ...project,
-                periodId: value ?? '',
-                lead: null,
-              })
-            }
-            placeholder={
-              periods.length > 0
-                ? 'Selecciona un periodo abierto'
-                : 'No hay periodos abiertos'
-            }
-            options={periods.map((period) => ({
-              value: String(period.id),
-              label: period.name,
-            }))}
-          />
-        ) : null}
-      </div>
-
-      {project.projectType !== '' && !withPeriod ? (
+      {hasType && !withPeriod ? (
         <ChoiceCardField
           name="project_team"
-          legend="¿El proyecto tiene un alumno titular?"
+          legend="¿Tendrá un alumno titular?"
           legendVisuallyHidden={false}
           value={
             project.withLead
@@ -112,65 +123,25 @@ export const RepositoryCreateStepProject = ({
           options={[
             {
               value: PROJECT_LEAD_OPTIONS.WITH_LEAD,
-              label: 'Con alumno',
-              description: 'Los datos académicos se toman de su perfil.',
+              label: 'Sí',
+              description: 'Lo eliges en Equipo. De él salen la carrera y el nivel.',
             },
             {
               value: PROJECT_LEAD_OPTIONS.WITHOUT_LEAD,
-              label: 'Sin alumno',
-              description: 'Tú eliges la carrera y el nivel del proyecto.',
+              label: 'No',
+              description: 'Eliges aquí la carrera y el nivel.',
             },
           ]}
         />
       ) : null}
 
-      {canPickLead ? (
-        <div className="space-y-2">
-          <div>
-            <p className="text-sm font-medium text-foreground">
-              Alumno titular
-            </p>
-            <p className="text-xs text-muted-foreground">
-              De este alumno se toman la carrera, el nivel y la generación. Al
-              resto del equipo lo agregas en Colaboradores.
-            </p>
-          </div>
-          <CandidatePicker
-            key={`${project.projectType}-${project.periodId}`}
-            filters={{ periodId }}
-            label="Alumno titular"
-            name="lead_user_id"
-            selectedIds={project.lead ? [project.lead.id] : []}
-            onSelectedChange={([id], candidates) =>
-              onProjectChange({
-                ...project,
-                lead:
-                  candidates.find((candidate) => candidate.id === id) ?? null,
-              })
-            }
-            emptyText={
-              withPeriod
-                ? 'No hay alumnos inscritos sin proyecto en este periodo.'
-                : 'No hay alumnos disponibles con esa búsqueda.'
-            }
-          />
-          {errors.lead_user_id ? (
-            <p
-              role="alert"
-              className="text-[0.8rem] font-medium text-destructive"
-            >
-              {errors.lead_user_id}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-
-      {project.projectType !== '' && !withLead ? (
+      {hasType && !withLead ? (
         <div className="grid gap-6 sm:grid-cols-2">
           <SelectField
             id="career"
             name="career"
             label="Carrera"
+            hint="Obligatoria cuando no hay alumno titular."
             required
             error={errors.career}
             value={project.career}

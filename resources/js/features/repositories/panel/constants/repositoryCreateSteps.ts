@@ -1,12 +1,12 @@
 import {
   REPOSITORY_CREATE_MODES,
-  type RepositoryCreateMode,
+  type RepositoryCreateOptions,
 } from '../types/api';
 
 export const REPOSITORY_CREATE_STEPS = {
   INFORMATION: 'information',
   PROJECT: 'project',
-  COLLABORATORS: 'collaborators',
+  TEAM: 'team',
 } as const;
 
 export type RepositoryCreateStepId =
@@ -15,19 +15,32 @@ export type RepositoryCreateStepId =
 export type RepositoryCreateStep = {
   id: RepositoryCreateStepId;
   label: string;
+  description: string;
 };
 
 const CREATE_STEPS: RepositoryCreateStep[] = [
-  { id: REPOSITORY_CREATE_STEPS.INFORMATION, label: 'Información' },
-  { id: REPOSITORY_CREATE_STEPS.PROJECT, label: 'Proyecto' },
-  { id: REPOSITORY_CREATE_STEPS.COLLABORATORS, label: 'Colaboradores' },
+  {
+    id: REPOSITORY_CREATE_STEPS.INFORMATION,
+    label: 'Información',
+    description: 'Nombre y descripción',
+  },
+  {
+    id: REPOSITORY_CREATE_STEPS.PROJECT,
+    label: 'Proyecto',
+    description: 'Tipo y periodo',
+  },
+  {
+    id: REPOSITORY_CREATE_STEPS.TEAM,
+    label: 'Equipo',
+    description: 'Titular y colaboradores',
+  },
 ];
 
-/** Academic users don't fill in project data, so only staff get the Project step. */
+/** Academic users with a single project have nothing to choose in Proyecto. */
 export const createStepsFor = (
-  mode: RepositoryCreateMode,
+  options: RepositoryCreateOptions,
 ): RepositoryCreateStep[] =>
-  mode === REPOSITORY_CREATE_MODES.STAFF
+  options.mode === REPOSITORY_CREATE_MODES.STAFF || options.projects.length > 1
     ? CREATE_STEPS
     : CREATE_STEPS.filter(
         (step) => step.id !== REPOSITORY_CREATE_STEPS.PROJECT,
@@ -38,21 +51,17 @@ const STEP_FIELDS: Record<RepositoryCreateStepId, readonly string[]> = {
   [REPOSITORY_CREATE_STEPS.PROJECT]: [
     'project_type',
     'project_period_id',
-    'lead_user_id',
     'career',
     'academic_degree',
   ],
-  [REPOSITORY_CREATE_STEPS.COLLABORATORS]: ['member_ids'],
+  [REPOSITORY_CREATE_STEPS.TEAM]: ['lead_user_id', 'member_ids'],
 };
 
-/** Step that shows a server error; `member_ids.0` belongs to `member_ids`. */
-export const stepWithErrors = (
-  steps: RepositoryCreateStep[],
+/** `member_ids.0` belongs to `member_ids`. */
+export const stepHasErrors = (
+  step: RepositoryCreateStep,
   errors: Record<string, string>,
-): RepositoryCreateStep | undefined => {
-  const keys = Object.keys(errors).map((key) => key.split('.')[0]);
-
-  return steps.find((step) =>
-    STEP_FIELDS[step.id].some((field) => keys.includes(field)),
+): boolean =>
+  Object.keys(errors).some((key) =>
+    STEP_FIELDS[step.id].includes(key.split('.')[0]),
   );
-};

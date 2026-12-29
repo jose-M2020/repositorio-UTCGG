@@ -22,7 +22,8 @@ export const usePaginatedSearch = <T>(url: string, pageSize = 20) => {
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [items, setItems] = useState<T[]>([]);
-  const [loading, setLoading] = useState(false);
+  // Starts loading: the first page is on its way, the list isn't empty yet.
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {

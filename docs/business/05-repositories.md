@@ -63,6 +63,7 @@ Los tipos de proyecto son un catálogo editable en `/project-types`: ninguna reg
 | REP-R35 | La lista del panel se filtra con `scope`: `all` (`repositories.view_any`), `mine` (miembro), `advised` (`repositories.view_advised` y al menos una asesoría activa) y `career` (`repositories.view_career` y al menos una carrera vigente). Solo se ofrecen los que aplican; sin `scope`, o con uno no permitido, se usa `all` si lo tiene y si no `mine`. |
 | REP-R36 | Quien consulta sin ser miembro no ve Configuración ni acciones para modificar datos, equipo o archivos. El contacto de la empresa y del asesor empresarial solo lo ven miembros, asesor activo, director de carrera del proyecto, director y admin. |
 | REP-R37 | La lista del panel busca en título, palabras clave y nombre de los miembros (cada palabra debe coincidir en alguno) y filtra por carrera principal, tipo, nivel y visibilidad, siempre dentro del alcance elegido. Los filtros solo ofrecen valores presentes en ese alcance; cambiar de alcance los reinicia. Ordena por última actualización, 15 por página. |
+| REP-R38 | El buscador de alumnos, al crear y en "Agregar alumnos", compara cada palabra con nombre, apellidos y correo: todas deben coincidir, en cualquier orden. Los resultados llegan por páginas y se cargan más al desplazarse. |
 
 ## Flujos
 
@@ -83,10 +84,12 @@ flowchart TD
 
 ### Wizard FE (pasos)
 
-- **Alumno**: ve sus datos en una franja sobre el formulario (o elige entre sus proyectos disponibles). Pasos: Información, Colaboradores. Sin proyecto disponible, ve el motivo en lugar del formulario.
-- **Personal**: Información, Proyecto, Colaboradores. En Proyecto elige al **alumno titular**, de quien salen los datos académicos; en Colaboradores aparece ya incluido y fijo, y no cuenta para el máximo de REP-R7.
+- **Personal**: Información, Proyecto, Equipo. En Proyecto elige tipo y periodo (si aplica); en un tipo sin periodo indica si habrá alumno titular y, si no, captura la carrera (obligatoria) y el nivel. En Equipo elige al **alumno titular**, de quien salen los datos académicos, y después a los colaboradores; el titular no cuenta para el máximo de REP-R7. Un tipo con periodo se muestra deshabilitado si no tiene ninguno abierto; si solo hay uno, queda elegido.
+- **Alumno**: Información y Equipo, con su proyecto en una franja sobre el formulario. Si tiene varios disponibles, lo elige en el paso Proyecto. Sin proyecto disponible, ve el motivo en lugar del formulario.
 
-"Siguiente" valida el paso actual; un error del servidor abre el paso donde está el campo.
+Cambiar tipo, periodo, titular o carrera vacía los colaboradores elegidos, porque cambia quién puede participar.
+
+Avanzar valida cada paso; se puede volver a cualquier paso ya visitado. Un error del servidor abre el paso donde está el campo.
 
 Asesores académicos y empresariales: sección en **gestionar proyecto**, no en el create.
 
@@ -140,6 +143,7 @@ Asesores académicos y empresariales: sección en **gestionar proyecto**, no en 
 | REP-44 | Docente de la carrera, no asesor ni miembro | Abre un proyecto con empresa asignada | Ve el nombre de la empresa, sin correo, teléfono ni RFC; no hay pestaña Configuración | REP-R36 |
 | REP-45 | Docente en "Que asesoro" | Busca el nombre de un alumno | Solo ve los proyectos que asesora donde ese alumno es miembro | REP-R37 |
 | REP-46 | Director | Lista con un proyecto cuyo tipo exige asesor académico y no lo tiene | La fila muestra "Sin asesor académico" | REP-R37 |
+| REP-47 | Docente | Busca "Ana López" para elegir al titular | Aparece Ana López y no otras alumnas llamadas Ana | REP-R38 |
 
 ## Referencias
 

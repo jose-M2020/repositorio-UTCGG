@@ -1,4 +1,5 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
+import { FormField, fieldDescribedBy } from '@/shared/components/form/FormField';
 import {
   Combobox,
   ComboboxChip,
@@ -11,59 +12,71 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from '@/shared/components/ui';
+import { joinKeywords } from '../../utils/projectInformation';
 
 type RepositoryKeywordsPickerProps = {
+  value: string[];
+  onValueChange: (keywords: string[]) => void;
   error?: string;
 };
 
-const normalizeKeyword = (value: string) => value.trim().replace(/,+/g, '');
+const FIELD_ID = 'keywords';
+const HINT = 'Confirma cada una con Enter o una coma.';
+
+const includesKeyword = (keywords: string[], keyword: string) =>
+  keywords.some((item) => item.toLowerCase() === keyword.toLowerCase());
 
 export const RepositoryKeywordsPicker = ({
+  value: selected,
+  onValueChange,
   error,
 }: RepositoryKeywordsPickerProps) => {
-  const inputId = useId();
   const anchor = useComboboxAnchor();
-  const [selected, setSelected] = useState<string[]>([]);
   const [query, setQuery] = useState('');
 
-  const normalizedQuery = normalizeKeyword(query);
-  const queryAlreadySelected = selected.some(
-    (keyword) => keyword.toLowerCase() === normalizedQuery.toLowerCase(),
-  );
-  const creatableItems =
-    normalizedQuery && !queryAlreadySelected ? [normalizedQuery] : [];
+  const keyword = query.trim();
+  const isRepeated = includesKeyword(selected, keyword);
 
-  const handleValueChange = (next: string[]) => {
-    setSelected(next);
-    setQuery('');
+  // A comma, typed or pasted, confirms what comes before it.
+  const handleQueryChange = (next: string) => {
+    const parts = next.split(',');
+    const rest = parts.pop() ?? '';
+    const added = parts.reduce<string[]>((keywords, part) => {
+      const candidate = part.trim();
+
+      return candidate === '' || includesKeyword(keywords, candidate)
+        ? keywords
+        : [...keywords, candidate];
+    }, selected);
+
+    if (added.length > selected.length) {
+      onValueChange(added);
+    }
+
+    setQuery(parts.length > 0 ? rest.trimStart() : next);
   };
 
-  const keywordsPayload = selected.join(', ');
-
   return (
-    <div className="space-y-2">
-      <label
-        htmlFor={inputId}
-        className="text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-      >
-        Palabras clave de búsqueda{' '}
-        <span className="text-destructive" aria-hidden="true">
-          *
-        </span>
-      </label>
-      <p className="text-[0.8rem] text-muted-foreground">
-        Escribe y selecciona para agregar. Usa Enter o elige la sugerencia.
-      </p>
-
-      <input type="hidden" name="keywords" value={keywordsPayload} />
+    <FormField
+      id={FIELD_ID}
+      label="Palabras clave"
+      hint={HINT}
+      error={error}
+      required
+    >
+      <input type="hidden" name="keywords" value={joinKeywords(selected)} />
 
       <Combobox
         multiple
-        items={creatableItems}
+        autoHighlight
+        items={keyword && !isRepeated ? [keyword] : []}
         value={selected}
-        onValueChange={handleValueChange}
+        onValueChange={(next: string[]) => {
+          onValueChange(next);
+          setQuery('');
+        }}
         inputValue={query}
-        onInputValueChange={setQuery}
+        onInputValueChange={handleQueryChange}
       >
         <ComboboxChips
           ref={anchor}
@@ -76,17 +89,21 @@ export const RepositoryKeywordsPicker = ({
           <ComboboxValue>
             {(value: string[]) => (
               <>
-                {value.map((keyword) => (
-                  <ComboboxChip key={keyword} aria-label={keyword}>
-                    {keyword}
+                {value.map((item) => (
+                  <ComboboxChip key={item} aria-label={item}>
+                    {item}
                   </ComboboxChip>
                 ))}
                 <ComboboxChipsInput
-                  id={inputId}
+                  id={FIELD_ID}
                   placeholder={
-                    value.length > 0 ? '' : 'Ej. laravel, educación...'
+                    value.length > 0 ? '' : 'Ej. riego, sensores, agricultura'
                   }
                   aria-invalid={Boolean(error) || undefined}
+                  aria-describedby={fieldDescribedBy(FIELD_ID, {
+                    error,
+                    hint: HINT,
+                  })}
                 />
               </>
             )}
@@ -95,25 +112,19 @@ export const RepositoryKeywordsPicker = ({
 
         <ComboboxContent anchor={anchor} className="w-(--anchor-width)">
           <ComboboxEmpty>
-            {normalizedQuery
-              ? queryAlreadySelected
-                ? 'Esa palabra clave ya está agregada.'
-                : 'No hay sugerencias.'
+            {isRepeated
+              ? 'Esa palabra clave ya está agregada.'
               : 'Escribe una palabra clave para agregarla.'}
           </ComboboxEmpty>
           <ComboboxList>
-            {(keyword: string) => (
-              <ComboboxItem key={keyword} value={keyword}>
-                Agregar “{keyword}”
+            {(item: string) => (
+              <ComboboxItem key={item} value={item}>
+                Agregar “{item}”
               </ComboboxItem>
             )}
           </ComboboxList>
         </ComboboxContent>
       </Combobox>
-
-      {error ? (
-        <p className="text-[0.8rem] font-medium text-destructive">{error}</p>
-      ) : null}
-    </div>
+    </FormField>
   );
 };

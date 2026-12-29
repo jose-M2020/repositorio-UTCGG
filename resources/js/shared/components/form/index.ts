@@ -10,6 +10,9 @@ export type { SelectFieldProps, SelectOption } from './SelectField';
 export { ComboboxField } from './ComboboxField';
 export type { ComboboxFieldProps } from './ComboboxField';
 
+export { SearchSelectField } from './SearchSelectField';
+export type { SearchSelectFieldProps } from './SearchSelectField';
+
 export { TextareaField } from './TextareaField';
 export type { TextareaFieldProps } from './TextareaField';
 

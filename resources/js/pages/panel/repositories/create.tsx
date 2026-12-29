@@ -1,4 +1,5 @@
-import { Head } from '@inertiajs/react';
+import { Head, setLayoutProps } from '@inertiajs/react';
+import { mine } from '@/actions/App/Http/Controllers/RepositoryController';
 import {
   RepositoryCreateContainer,
   type RepositoryCreateOptions,
@@ -9,6 +10,16 @@ type PageProps = {
 };
 
 const RepositoriesCreatePage = ({ options }: PageProps) => {
+  setLayoutProps({
+    breadcrumbs: [
+      {
+        label: options.mode === 'staff' ? 'Proyectos' : 'Mis proyectos',
+        href: mine.url(),
+      },
+      { label: 'Nuevo proyecto' },
+    ],
+  });
+
   return (
     <>
       <Head title="Nuevo proyecto" />

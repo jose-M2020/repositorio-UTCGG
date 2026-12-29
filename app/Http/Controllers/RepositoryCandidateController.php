@@ -47,7 +47,6 @@ class RepositoryCandidateController extends Controller implements HasMiddleware
         $term = ! $openTeam && $periodId !== null && $leadId !== null
             ? $periodGuard->termOf($periodId, (int) $leadId)
             : null;
-        $search = trim((string) ($filters['query'] ?? ''));
 
         $candidates = User::query()
             ->eligibleForTeam($scope, $periodId, $term)
@@ -56,11 +55,7 @@ class RepositoryCandidateController extends Controller implements HasMiddleware
                 filled($filters['career'] ?? null),
                 fn ($query) => $query->whereRelation('studentProfile.career', 'code', $filters['career']),
             )
-            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner
-                ->where('first_name', 'like', "%{$search}%")
-                ->orWhere('last_name', 'like', "%{$search}%")
-                ->orWhere('second_last_name', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%")))
+            ->matchingSearch($filters['query'] ?? '')
             ->with('studentProfile.career:id,code,name')
             ->orderBy('last_name')
             ->orderBy('first_name')

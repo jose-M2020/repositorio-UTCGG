@@ -319,14 +319,7 @@ class UserController extends Controller implements HasMiddleware
                     $periodGuard->teamTerm($repository),
                 )
                 ->whereDoesntHave('repositories', fn ($repositories) => $repositories->whereKey($repository->id)))
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($inner) use ($search): void {
-                    $inner->where('first_name', 'like', "%{$search}%")
-                        ->orWhere('last_name', 'like', "%{$search}%")
-                        ->orWhere('second_last_name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
-                });
-            })
+            ->matchingSearch($search)
             ->when($repository === null, fn ($query) => $query->role($roles))
             ->with('roles:id,name')
             ->paginate(
