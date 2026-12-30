@@ -104,7 +104,10 @@ class RepositoryManagementTest extends TestCase
         $teacher = User::factory()->create();
         $teacher->assignRole('teacher');
 
-        $repo = Repository::factory()->create(['career_id' => $this->careerId('TIC')]);
+        $repo = Repository::factory()->create([
+            'career_id' => $this->careerId('TIC'),
+            'project_type_id' => ProjectType::query()->where('code', 'integrative')->value('id'),
+        ]);
         $repo->users()->attach($owner->id);
 
         $this->actingAs($owner)

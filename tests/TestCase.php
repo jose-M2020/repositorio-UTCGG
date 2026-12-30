@@ -4,11 +4,13 @@ namespace Tests;
 
 use App\Enums\CareerPosition;
 use App\Enums\UserType;
+use App\Models\AcademicPeriod;
 use App\Models\Career;
 use App\Models\CareerAssignment;
 use App\Models\StudentProfile;
 use App\Models\TeacherProfile;
 use App\Models\User;
+use Database\Seeders\Demo\Academic\DevelopmentCurriculumSeeder;
 use Database\Seeders\Institution\CareerSeeder;
 use Database\Seeders\Institution\EducationLevelSeeder;
 use Database\Seeders\Institution\ProjectTypeSeeder;
@@ -23,6 +25,13 @@ abstract class TestCase extends BaseTestCase
             ProjectTypeSeeder::class,
             EducationLevelSeeder::class,
         ]);
+    }
+
+    /** What registering an academic user needs: a study plan (TIC) and the current school period. */
+    protected function seedAcademicRegistration(): void
+    {
+        $this->seed(DevelopmentCurriculumSeeder::class);
+        AcademicPeriod::factory()->forSlot(2025, 3, 1)->current()->create();
     }
 
     protected function careerId(string $code): int

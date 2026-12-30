@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Academic;
 
+use App\Enums\AcademicPeriodStatus;
 use App\Enums\AcademicStatus;
 use App\Enums\StudentStageStatus;
 use App\Enums\StudentTermChangeReason;
@@ -66,6 +67,52 @@ class StudentLifecycleTest extends TestCase
             'student_profile_id' => $registered->id,
             'status' => StudentStageStatus::InProgress->value,
         ]);
+    }
+
+    public function test_register_student_already_advanced_keeps_entry_generation_and_anchors_to_current_period(): void
+    {
+        $entry = AcademicPeriod::factory()->forSlot(2024, 3, 1)->create();
+        $current = AcademicPeriod::factory()->forSlot(2026, 3, 7)->create([
+            'status' => AcademicPeriodStatus::Current,
+        ]);
+
+        $profile = StudentProfile::query()->create([
+            'user_id' => User::factory()->student()->create(['user_type' => UserType::Academic])->id,
+            'career_id' => $this->careerId('TIC'),
+            'academic_status' => AcademicStatus::Active,
+        ]);
+
+        $registered = $this->lifecycle->registerStudent($profile, null, [
+            'entry_academic_period_id' => $entry->id,
+            'current_term' => 7,
+        ]);
+
+        $this->assertSame('2024-2028', $registered->generation);
+        $this->assertSame(7, $registered->current_term);
+        $this->assertSame($entry->id, $registered->entry_academic_period_id);
+        $this->assertSame($current->id, $registered->term_academic_period_id);
+    }
+
+    public function test_register_student_entering_engineering_counts_generation_from_that_stage(): void
+    {
+        $entry = AcademicPeriod::factory()->forSlot(2024, 3, 1)->create();
+        $engineering = Curriculum::query()->where('name', 'Plan ejemplo 2022')->firstOrFail()
+            ->stages()->reorder('position', 'desc')->firstOrFail();
+
+        $profile = StudentProfile::query()->create([
+            'user_id' => User::factory()->student()->create(['user_type' => UserType::Academic])->id,
+            'career_id' => $this->careerId('TIC'),
+            'academic_status' => AcademicStatus::Active,
+        ]);
+
+        $registered = $this->lifecycle->registerStudent($profile, null, [
+            'entry_academic_period_id' => $entry->id,
+            'education_level_id' => $engineering->education_level_id,
+        ]);
+
+        $this->assertSame('2024-2026', $registered->generation);
+        $this->assertSame(7, $registered->current_term);
+        $this->assertSame($entry->id, $registered->term_academic_period_id);
     }
 
     public function test_graduate_stage_freezes_term(): void
@@ -184,4 +231,4 @@ class StudentLifecycleTest extends TestCase
             'entry_academic_period_id' => $period->id,
         ]);
     }
-}
+}

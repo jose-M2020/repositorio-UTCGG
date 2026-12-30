@@ -80,12 +80,28 @@ class ProjectTypeManagementTest extends TestCase
             'requires_term' => true,
             'requires_internship_flow' => false,
             'requires_business_advisor' => false,
+            'has_open_team' => true,
         ]);
 
         $response->assertRedirect(route('project_types.index'));
         $projectType->refresh();
         $this->assertSame('Integradora actualizada', $projectType->name);
         $this->assertTrue($projectType->requires_term);
+        $this->assertTrue($projectType->has_open_team);
+    }
+
+    public function test_index_tells_how_many_projects_use_each_type(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $projectType = ProjectType::query()->where('code', 'integrative')->firstOrFail();
+        Repository::factory()->count(2)->create(['project_type_id' => $projectType->id]);
+
+        $this->actingAs($admin)
+            ->get(route('project_types.index'))
+            ->assertInertia(fn ($page) => $page
+                ->where('projectTypes.data.0.code', 'integrative')
+                ->where('projectTypes.data.0.repositories_count', 2));
     }
 
     public function test_admin_can_toggle_project_type_active_status(): void

@@ -6,11 +6,14 @@ use App\Enums\CareerPosition;
 use App\Enums\UserType;
 use App\Models\Career;
 use App\Models\CareerAssignment;
+use App\Models\StaffProfile;
 use App\Models\StudentProfile;
+use App\Models\TeacherProfile;
 use App\Models\User;
 use App\Services\Users\UserProvisioningService;
 use App\Support\UserRoles;
 use Database\Seeders\Foundation\PermissionsSeeder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
@@ -29,6 +32,7 @@ class UserProvisioningTest extends TestCase
 
     public function test_creating_each_user_type_creates_matching_profile(): void
     {
+        $this->seedAcademicRegistration();
         $admin = User::factory()->staff()->create(['user_type' => UserType::Staff]);
         $admin->assignRole(UserRoles::ADMIN);
 
@@ -181,6 +185,144 @@ class UserProvisioningTest extends TestCase
         $this->assertNotNull($student->teacherProfile);
     }
 
+    public function test_editing_an_academic_user_keeps_the_rest_of_the_profile(): void
+    {
+        $admin = User::factory()->staff()->create(['user_type' => UserType::Staff]);
+        $admin->assignRole(UserRoles::ADMIN);
+
+        $academicUser = User::factory()->student()->create();
+        $academicUser->assignRole(UserRoles::STUDENT);
+        $profile = StudentProfile::query()->create([
+            'user_id' => $academicUser->id,
+            'career_id' => Career::query()->where('code', 'TIC')->value('id'),
+            'student_number' => '2025000001',
+            'generation' => '2025-2028',
+            'current_term' => 3,
+            'academic_status' => 'temporary_leave',
+        ]);
+
+        $this->assertProfileIsKeptWhenEditing($admin, $academicUser, $profile, ['career' => 'TIC']);
+    }
+
+    public function test_editing_a_teacher_keeps_the_rest_of_the_profile(): void
+    {
+        $admin = User::factory()->staff()->create(['user_type' => UserType::Staff]);
+        $admin->assignRole(UserRoles::ADMIN);
+
+        $teacher = User::factory()->teacher()->create(['user_type' => UserType::Workforce]);
+        $teacher->assignRole(UserRoles::TEACHER);
+        $this->seedTeacherCareer($teacher, 'TIC');
+        $profile = TeacherProfile::query()->where('user_id', $teacher->id)->firstOrFail();
+        $profile->update([
+            'employee_number' => 'D-100',
+            'department' => 'Software',
+            'academic_degree' => 'master',
+            'office' => 'B-12',
+            'can_be_advisor' => false,
+        ]);
+
+        $this->assertProfileIsKeptWhenEditing($admin, $teacher, $profile, ['career' => 'TIC']);
+    }
+
+    public function test_editing_staff_keeps_the_rest_of_the_profile(): void
+    {
+        $admin = User::factory()->staff()->create(['user_type' => UserType::Staff]);
+        $admin->assignRole(UserRoles::ADMIN);
+
+        $staff = User::factory()->staff()->create(['user_type' => UserType::Staff]);
+        $staff->assignRole(UserRoles::DIRECTOR);
+        $profile = StaffProfile::query()->updateOrCreate(['user_id' => $staff->id], [
+            'employee_number' => 'P-200',
+            'job_title' => 'Directora',
+            'department' => 'Dirección',
+        ]);
+
+        $this->assertProfileIsKeptWhenEditing($admin, $staff, $profile);
+    }
+
+    public function test_the_edit_form_loads_and_saves_the_profile_fields(): void
+    {
+        $admin = User::factory()->staff()->create(['user_type' => UserType::Staff]);
+        $admin->assignRole(UserRoles::ADMIN);
+
+        $academicUser = User::factory()->student()->create(['phone' => '7550000000']);
+        $academicUser->assignRole(UserRoles::STUDENT);
+        $this->seedStudentCareer($academicUser);
+        $academicUser->studentProfile()->update(['student_number' => '2025000001']);
+
+        $teacher = User::factory()->teacher()->create();
+        $teacher->assignRole(UserRoles::TEACHER);
+        $this->seedTeacherCareer($teacher);
+
+        $staff = User::factory()->staff()->create();
+        $staff->assignRole(UserRoles::DIRECTOR);
+        StaffProfile::query()->updateOrCreate(['user_id' => $staff->id], ['job_title' => 'Directora']);
+
+        $this->actingAs($admin)
+            ->get(route('users.index', ['user_type' => UserType::Academic->value]))
+            ->assertInertia(fn ($page) => $page
+                ->where('users.data.0.student_number', '2025000001')
+                ->where('users.data.0.phone', '7550000000'));
+
+        $save = fn (User $user, array $fields) => $this->actingAs($admin)
+            ->put(route('users.update', $user), [
+                'first_name' => $user->first_name,
+                'last_name' => $user->last_name,
+                'email' => $user->email,
+                ...$fields,
+            ]);
+
+        $save($academicUser, ['career' => 'TIC', 'student_number' => '2025000002', 'phone' => ''])->assertSessionHasNoErrors();
+        $save($teacher, ['career' => 'TIC', 'employee_number' => 'D-100'])->assertSessionHasNoErrors();
+        $save($staff, ['job_title' => 'Rectora'])->assertSessionHasNoErrors();
+        $save($staff, ['job_title' => ''])->assertSessionHasErrors('job_title');
+
+        $this->assertDatabaseHas('student_profiles', ['user_id' => $academicUser->id, 'student_number' => '2025000002']);
+        $this->assertNull($academicUser->fresh()->phone);
+        $this->assertDatabaseHas('teacher_profiles', ['user_id' => $teacher->id, 'employee_number' => 'D-100']);
+        $this->assertDatabaseHas('staff_profiles', ['user_id' => $staff->id, 'job_title' => 'Rectora']);
+
+        $other = User::factory()->student()->create();
+        $other->assignRole(UserRoles::STUDENT);
+        $this->seedStudentCareer($other);
+        $save($other, ['career' => 'TIC', 'student_number' => '2025000002'])->assertSessionHasErrors('student_number');
+    }
+
+    public function test_a_director_who_cannot_choose_careers_keeps_the_careers_of_the_user(): void
+    {
+        $director = User::factory()->teacher()->create();
+        $this->seedCareerDirector($director, 'TIC');
+        $this->seedCareerDirector($director, 'ER');
+        $director->assignRole(UserRoles::CAREER_DIRECTOR);
+
+        $teacher = User::factory()->teacher()->create();
+        $teacher->assignRole(UserRoles::TEACHER);
+        $this->seedTeacherCareer($teacher, 'TIC');
+        $this->seedTeacherCareer($teacher, 'MM');
+
+        $academicUser = User::factory()->student()->create();
+        $academicUser->assignRole(UserRoles::STUDENT);
+        $this->seedStudentCareer($academicUser, 'ER');
+
+        foreach ([$teacher, $academicUser] as $user) {
+            $this->actingAs($director)
+                ->put(route('users.update', $user), [
+                    'first_name' => 'Nuevo',
+                    'last_name' => 'Nombre',
+                    'email' => $user->email,
+                    'career' => 'TIC',
+                ])
+                ->assertSessionHasNoErrors();
+            $this->assertSame('Nuevo', $user->fresh()->first_name);
+        }
+
+        $this->assertEqualsCanonicalizing(
+            [$this->careerId('TIC'), $this->careerId('MM')],
+            $teacher->activeCareerAssignments()->pluck('career_id')->all(),
+        );
+        $this->assertSame($this->careerId('ER'), (int) $academicUser->studentProfile()->value('career_id'));
+    }
+
     public function test_dedicated_career_seeder_provides_tic_career(): void
     {
         $ticId = Career::query()->where('code', 'TIC')->value('id');
@@ -299,6 +441,35 @@ class UserProvisioningTest extends TestCase
         $this->assertNotNull($endedEr?->ends_at);
     }
 
+    public function test_creating_a_teacher_rejects_a_repeated_employee_number(): void
+    {
+        $admin = User::factory()->staff()->create(['user_type' => UserType::Staff]);
+        $admin->assignRole(UserRoles::ADMIN);
+
+        $teacher = User::factory()->teacher()->create();
+        $this->seedTeacherCareer($teacher);
+        $teacher->teacherProfile()->update(['employee_number' => 'D-100']);
+
+        $data = [
+            'first_name' => 'Luis',
+            'last_name' => 'Docente',
+            'email' => 'luis@example.com',
+            'user_type' => UserType::Workforce->value,
+            'role' => UserRoles::TEACHER,
+            'career' => 'TIC',
+        ];
+
+        $this->actingAs($admin)
+            ->post(route('users.store'), [...$data, 'employee_number' => 'D-100'])
+            ->assertSessionHasErrors('employee_number');
+        $this->assertDatabaseMissing('users', ['email' => 'luis@example.com']);
+
+        $this->actingAs($admin)
+            ->post(route('users.store'), [...$data, 'employee_number' => 'D-101'])
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('teacher_profiles', ['employee_number' => 'D-101']);
+    }
+
     public function test_creating_teacher_can_disable_advisor_eligibility(): void
     {
         $admin = User::factory()->staff()->create(['user_type' => UserType::Staff]);
@@ -354,5 +525,23 @@ class UserProvisioningTest extends TestCase
             'user_id' => $teacher->id,
             'can_be_advisor' => true,
         ]);
+    }
+
+    /** @param  array<string, mixed>  $fields */
+    private function assertProfileIsKeptWhenEditing(User $admin, User $user, Model $profile, array $fields = []): void
+    {
+        $original = $profile->fresh()->getAttributes();
+
+        $this->actingAs($admin)->put(route('users.update', $user), [
+            'first_name' => 'Nuevo',
+            'last_name' => 'Nombre',
+            'email' => $user->email,
+            ...$fields,
+        ])->assertRedirect(route('users.index'));
+
+        $this->assertSame('Nuevo', $user->fresh()->first_name);
+        $saved = $profile->fresh()->getAttributes();
+        unset($original['updated_at'], $saved['updated_at']);
+        $this->assertSame($original, $saved);
     }
 }

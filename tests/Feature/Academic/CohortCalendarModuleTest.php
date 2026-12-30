@@ -41,17 +41,18 @@ class CohortCalendarModuleTest extends TestCase
     public function test_projection_targets_requirement_sequence_with_anchor(): void
     {
         $anchor = AcademicPeriod::factory()->forSlot(2020, 1, 10)->create();
-        $targetPeriod = AcademicPeriod::factory()->forSlot(2021, 2, 13)->create();
+        $targetPeriod = AcademicPeriod::factory()->forSlot(2020, 3, 12)->create();
         $integrative = ProjectType::query()->where('code', 'integrative')->firstOrFail();
 
-        $profile = $this->seedRegisteredStudent($anchor, 3, '2024001');
+        // Demo plan: Integradora in terms 3 and 9; a term-1 student reaches term 3 two periods later.
+        $profile = $this->seedRegisteredStudent($anchor, 1, '2024001');
 
         $projection = app(TermProjection::class);
         $eligible = $projection->eligibleStudentsForProjectPeriod($targetPeriod, $integrative, [$profile->career_id]);
 
         $this->assertCount(1, $eligible);
         $this->assertFalse($eligible->first()['confirmed']);
-        $this->assertSame(13, $projection->targetSequence($profile, 6));
+        $this->assertSame(12, $projection->targetSequence($profile, 3));
     }
 
     public function test_advance_cohort_preview_and_confirm_with_stage_boundary(): void
@@ -248,7 +249,8 @@ class CohortCalendarModuleTest extends TestCase
     {
 
         $period = AcademicPeriod::factory()->forSlot(2020, 1, 10)->create();
-        $this->seedRegisteredStudent($period, 6, '2024004');
+        // Term 3 has the Integradora requirement in the demo plan.
+        $this->seedRegisteredStudent($period, 3, '2024004');
 
         $service = app(GenerateProjectPeriodsService::class);
         $first = $service->generateForAcademicPeriod($period);
@@ -270,6 +272,24 @@ class CohortCalendarModuleTest extends TestCase
             'project_type_id' => $integrativeId,
             'status' => ProjectPeriodStatus::Draft->value,
         ]);
+    }
+
+    public function test_generated_periods_depend_on_the_type_configuration_and_not_on_its_code(): void
+    {
+        $period = AcademicPeriod::factory()->forSlot(2020, 1, 10)->create();
+        $this->seedRegisteredStudent($period, 3, '2024005');
+
+        $type = ProjectType::query()->where('code', 'integrative')->firstOrFail();
+        ProjectType::query()->where('code', 'special_project')->delete();
+        $type->update(['code' => 'special_project', 'requires_academic_advisor' => false]);
+        $service = app(GenerateProjectPeriodsService::class);
+
+        $this->assertEmpty($service->generateForAcademicPeriod($period)['created']);
+
+        $type->update(['requires_academic_advisor' => true]);
+
+        $this->assertCount(1, $service->generateForAcademicPeriod($period)['created']);
+        $this->assertDatabaseHas('project_periods', ['project_type_id' => $type->id]);
     }
 
     public function test_import_csv_accepts_valid_rows_and_rejects_graduated(): void

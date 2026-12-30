@@ -3,6 +3,7 @@
 namespace Tests\Feature\Repositories;
 
 use App\Enums\AdvisorRole;
+use App\Models\ProjectType;
 use App\Models\Repository;
 use App\Models\RepositoryAdvisor;
 use App\Models\RepositoryCareer;
@@ -35,7 +36,10 @@ class RepositoryMainCareerTest extends TestCase
 
     private function ticRepositoryWithEr(): Repository
     {
-        $repository = Repository::factory()->create(['career_id' => $this->careerId('TIC')]);
+        $repository = Repository::factory()->create([
+            'career_id' => $this->careerId('TIC'),
+            'project_type_id' => ProjectType::query()->where('code', 'integrative')->value('id'),
+        ]);
         $repository->additionalCareers()->attach($this->careerId('ER'));
 
         return $repository;

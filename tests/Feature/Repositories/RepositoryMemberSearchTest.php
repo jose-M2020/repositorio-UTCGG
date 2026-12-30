@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Repositories;
 
+use App\Models\ProjectType;
 use App\Models\Repository;
 use App\Models\StudentProfile;
 use App\Models\User;
@@ -34,7 +35,10 @@ class RepositoryMemberSearchTest extends TestCase
 
     private function ticRepositoryWithEr(): Repository
     {
-        $repository = Repository::factory()->create(['career_id' => $this->careerId('TIC')]);
+        $repository = Repository::factory()->create([
+            'career_id' => $this->careerId('TIC'),
+            'project_type_id' => ProjectType::query()->where('code', 'integrative')->value('id'),
+        ]);
         $repository->additionalCareers()->attach($this->careerId('ER'));
 
         return $repository;
@@ -64,6 +68,25 @@ class RepositoryMemberSearchTest extends TestCase
         $this->assertNotContains($mm->id, $ids);
         $this->assertNotContains($member->id, $ids);
         $this->assertNotContains($teacher->id, $ids);
+    }
+
+    public function test_repository_search_finds_members_by_full_name_in_any_order(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+        $repository = $this->ticRepositoryWithEr();
+        $ana = $this->studentIn('TIC', 'Ana');
+        $ana->update(['last_name' => 'Lopez', 'second_last_name' => 'Garcia', 'email' => 'ana@example.com']);
+        $this->studentIn('TIC', 'Ana')->update(['last_name' => 'Ruiz', 'second_last_name' => null, 'email' => 'ruiz@example.com']);
+        $this->actingAs($admin);
+
+        foreach (['Ana Lopez', 'garcia  ana'] as $search) {
+            $ids = $this->getJson(route('users.search', ['repository' => $repository->slug, 'query' => $search]))
+                ->assertOk()
+                ->json('data.*.id');
+
+            $this->assertSame([$ana->id], $ids, $search);
+        }
     }
 
     public function test_member_can_add_student_of_additional_career_but_not_of_other_career(): void

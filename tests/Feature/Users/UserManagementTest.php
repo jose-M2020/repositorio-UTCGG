@@ -64,6 +64,7 @@ class UserManagementTest extends TestCase
 
     public function test_admin_can_create_user_pending_activation_without_password(): void
     {
+        $this->seedAcademicRegistration();
         Notification::fake();
 
         $admin = User::factory()->create();
@@ -134,6 +135,31 @@ class UserManagementTest extends TestCase
             'career_id' => $erCareerId,
         ]);
         $this->assertTrue($user->fresh()?->hasRole(UserRoles::STUDENT));
+    }
+
+    public function test_updating_a_user_only_clears_the_second_last_name_when_it_is_sent_empty(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole(UserRoles::ADMIN);
+
+        $user = User::factory()->staff()->create(['second_last_name' => 'Ruiz']);
+        $user->assignRole(UserRoles::ADMIN);
+
+        $data = [
+            'first_name' => 'Ana',
+            'last_name' => 'Lopez',
+            'email' => $user->email,
+        ];
+
+        $this->actingAs($admin)
+            ->put(route('users.update', $user), $data)
+            ->assertSessionHasNoErrors();
+        $this->assertSame('Ruiz', $user->fresh()?->second_last_name);
+
+        $this->actingAs($admin)
+            ->put(route('users.update', $user), [...$data, 'second_last_name' => ''])
+            ->assertSessionHasNoErrors();
+        $this->assertNull($user->fresh()?->second_last_name);
     }
 
     public function test_admin_can_change_user_role_and_keeps_existing_career(): void
@@ -370,6 +396,7 @@ class UserManagementTest extends TestCase
 
     public function test_career_director_forces_own_career_when_creating_user(): void
     {
+        $this->seedAcademicRegistration();
         $ticCareerId = $this->careerId('TIC');
 
         $director = User::factory()->teacher()->create();
