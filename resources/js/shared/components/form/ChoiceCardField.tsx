@@ -20,7 +20,8 @@ export type ChoiceCardFieldProps<T extends string = string> = {
   options: readonly ChoiceCardOption<T>[];
   legend?: string;
   legendVisuallyHidden?: boolean;
-  columns?: 1 | 2;
+  /** Three go in a row or, without room for it, one below the other. */
+  columns?: 1 | 2 | 3;
   disabled?: boolean;
   error?: string;
   className?: string;
@@ -53,64 +54,67 @@ export const ChoiceCardField = <T extends string>({
         </legend>
       ) : null}
 
-      <RadioGroup
-        name={name}
-        value={value}
-        onValueChange={(next) => {
-          if (typeof next === 'string') {
-            onValueChange(next as T);
-          }
-        }}
-        disabled={disabled}
-        aria-invalid={Boolean(error) || undefined}
-        aria-describedby={errorId}
-        className={cn(
-          'grid gap-3',
-          columns === 2 && 'sm:grid-cols-2',
-        )}
-      >
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className={cn(
-              'relative flex cursor-pointer gap-3 rounded-lg border-2 border-border bg-card p-4 text-sm transition-colors',
-              'hover:border-primary/35',
-              'has-data-checked:border-primary has-data-checked:bg-muted/60',
-              'has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
-              'has-disabled:cursor-not-allowed has-disabled:opacity-50',
-            )}
-          >
-            <RadioGroupItem
-              value={option.value}
-              disabled={option.disabled || disabled}
-              aria-label={option.label}
-              className="mt-0.5"
-            />
-            <span className="min-w-0 space-y-1.5">
-              <span className="block font-semibold text-foreground">
-                {option.label}
+      <div className="@container">
+        <RadioGroup
+          name={name}
+          value={value}
+          onValueChange={(next) => {
+            if (typeof next === 'string') {
+              onValueChange(next as T);
+            }
+          }}
+          disabled={disabled}
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={errorId}
+          className={cn(
+            'grid gap-3',
+            columns === 2 && 'sm:grid-cols-2',
+            columns === 3 && '@lg:grid-cols-3',
+          )}
+        >
+          {options.map((option) => (
+            <label
+              key={option.value}
+              className={cn(
+                'relative flex cursor-pointer gap-3 rounded-lg border-2 border-border bg-card p-4 text-sm transition-colors',
+                'hover:border-primary/35',
+                'has-data-checked:border-primary has-data-checked:bg-muted/60',
+                'has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
+                'has-disabled:cursor-not-allowed has-disabled:opacity-50',
+              )}
+            >
+              <RadioGroupItem
+                value={option.value}
+                disabled={option.disabled || disabled}
+                aria-label={option.label}
+                className="mt-0.5"
+              />
+              <span className="min-w-0 space-y-1.5">
+                <span className="block font-semibold text-foreground">
+                  {option.label}
+                </span>
+                {option.description ? (
+                  <span className="block text-xs leading-relaxed text-muted-foreground text-pretty">
+                    {option.description}
+                  </span>
+                ) : null}
+                {option.badge != null ? (
+                  <span
+                    className={cn(
+                      'mt-1 inline-flex w-fit rounded px-2 py-0.5 font-mono text-[11px]',
+                      option.value === value
+                        ? 'bg-accent text-accent-foreground'
+                        : 'bg-muted text-muted-foreground',
+                    )}
+                  >
+                    {option.badge}
+                  </span>
+                ) : null}
               </span>
-              {option.description ? (
-                <span className="block text-xs leading-relaxed text-muted-foreground text-pretty">
-                  {option.description}
-                </span>
-              ) : null}
-              {option.badge != null ? (
-                <span
-                  className={cn(
-                    'mt-1 inline-flex w-fit rounded px-2 py-0.5 font-mono text-[11px]',
-                    option.value === value
-                      ? 'bg-accent text-accent-foreground'
-                      : 'bg-muted text-muted-foreground',
-                  )}
-                >
-                  {option.badge}
-                </span>
-              ) : null}
-            </span>
-          </label>
-        ))}
-      </RadioGroup>
+            </label>
+          ))}
+        </RadioGroup>
+      </div>
 
       {error ? (
         <p

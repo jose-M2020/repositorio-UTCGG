@@ -35,7 +35,7 @@ export const RepositoryCreateContainer = ({
   return (
     <main className="flex flex-1 flex-col">
       <header className={overflowTabsPageHeader}>
-        <div className="page-container space-y-1 py-6">
+        <div className="page-container max-w-4xl space-y-1 py-6">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Nuevo proyecto
           </h1>
@@ -45,7 +45,8 @@ export const RepositoryCreateContainer = ({
         </div>
       </header>
 
-      <div className="page-container space-y-4 py-6">
+      {/* A form is easier to read narrower than the tables of other pages. */}
+      <div className="page-container max-w-4xl space-y-4 py-6">
         {canCreate ? (
           <>
             {notices.map((notice) => (

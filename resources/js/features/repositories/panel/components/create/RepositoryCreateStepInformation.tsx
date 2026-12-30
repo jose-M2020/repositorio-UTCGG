@@ -46,7 +46,7 @@ export const RepositoryCreateStepInformation = ({
         label="Descripción"
         placeholder="Qué problema resuelve, para quién y qué se va a entregar"
         required
-        rows={6}
+        className="min-h-32"
         error={errors.description}
       />
 

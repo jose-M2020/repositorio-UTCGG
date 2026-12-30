@@ -95,7 +95,7 @@ export const RepositoryCreateForm = ({
         <OwnProjectBand project={options.projects[0]} />
       ) : null}
 
-      <div className="grid md:grid-cols-[15rem_minmax(0,1fr)]">
+      <div className="grid md:grid-cols-[14rem_minmax(0,1fr)]">
         <RepositoryCreateStepNav
           steps={steps}
           currentIndex={stepIndex}
@@ -106,7 +106,7 @@ export const RepositoryCreateForm = ({
         <div className="flex min-w-0 flex-col">
           <div
             ref={panelRef}
-            className="w-full max-w-3xl flex-1 p-6"
+            className="w-full flex-1 p-6"
             onKeyDown={keepEnterFromSubmitting}
           >
             <RepositoryCreateStepInformation

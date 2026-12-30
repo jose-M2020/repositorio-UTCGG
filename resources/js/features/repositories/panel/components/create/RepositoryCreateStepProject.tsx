@@ -30,6 +30,9 @@ const typeDescription = (type: StaffCreateOptions['project_types'][number]) =>
     .filter(Boolean)
     .join(' ');
 
+/** Keeps the cards in even rows: 2 or 4 by two, the rest by three. */
+const typeColumns = (count: number) => (count === 3 || count > 4 ? 3 : 2);
+
 const mapOptions = (options: Record<string, string>) =>
   Object.entries(options).map(([value, label]) => ({ value, label }));
 
@@ -84,6 +87,7 @@ export const RepositoryCreateStepProject = ({
         name="project_type_option"
         legend="Tipo de proyecto"
         legendVisuallyHidden={false}
+        columns={typeColumns(options.project_types.length)}
         value={data.project_type}
         onValueChange={handleTypeChange}
         error={errors.project_type}
@@ -135,12 +139,12 @@ export const RepositoryCreateStepProject = ({
             {
               value: PROJECT_LEAD_OPTIONS.WITH_LEAD,
               label: 'Sí',
-              description: 'Lo eliges en Equipo. De él salen la carrera y el nivel.',
+              description: 'Lo eliges en el paso Equipo.',
             },
             {
               value: PROJECT_LEAD_OPTIONS.WITHOUT_LEAD,
               label: 'No',
-              description: 'Eliges aquí la carrera y el nivel.',
+              description: 'Eliges la carrera y el nivel.',
             },
           ]}
         />
@@ -152,7 +156,6 @@ export const RepositoryCreateStepProject = ({
             id="career"
             name="career"
             label="Carrera"
-            hint="Obligatoria cuando no hay alumno titular."
             required
             error={errors.career}
             value={data.career}

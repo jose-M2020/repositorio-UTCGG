@@ -40,6 +40,8 @@ export type SelectionListProps<T> = {
   name?: string;
   /** Keep the search visible while the container scrolls. Default true. */
   stickySearch?: boolean;
+  /** One frame for the search and the list, which scrolls on its own. */
+  framed?: boolean;
 };
 
 const normalize = (value: string) =>
@@ -56,7 +58,8 @@ const rowClassName = (selected: boolean, disabled: boolean) =>
     disabled && 'cursor-not-allowed opacity-60 hover:bg-transparent',
   );
 
-const listClassName = 'divide-y divide-border rounded-lg border border-border';
+const rowsClassName = 'divide-y divide-border';
+const frameClassName = 'rounded-lg border border-border';
 
 export const SelectionList = <T,>({
   items,
@@ -77,6 +80,7 @@ export const SelectionList = <T,>({
   emptyText = 'Sin resultados.',
   name,
   stickySearch = true,
+  framed = false,
 }: SelectionListProps<T>) => {
   const [query, setQuery] = useState('');
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -140,11 +144,17 @@ export const SelectionList = <T,>({
     );
   };
 
+  const listClassName = cn(rowsClassName, !framed && frameClassName);
   let list: ReactNode;
 
   if (visible.length === 0) {
     list = (
-      <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
+      <p
+        className={cn(
+          'px-3 py-6 text-center text-sm text-muted-foreground',
+          !framed && 'rounded-lg border border-dashed border-border',
+        )}
+      >
         {loading ? 'Cargando…' : emptyText}
       </p>
     );
@@ -168,8 +178,18 @@ export const SelectionList = <T,>({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className={cn(stickySearch && 'sticky top-0 z-10 bg-popover py-1')}>
+    <div
+      className={cn(
+        'flex min-h-0 flex-1 flex-col',
+        framed ? cn('overflow-hidden', frameClassName) : 'gap-3',
+      )}
+    >
+      <div
+        className={cn(
+          framed && 'border-b border-border p-2',
+          stickySearch && !framed && 'sticky top-0 z-10 bg-popover py-1',
+        )}
+      >
         <InputGroup>
           <InputGroupAddon>
             <Search aria-hidden="true" />
@@ -184,16 +204,18 @@ export const SelectionList = <T,>({
         </InputGroup>
       </div>
 
-      {list}
+      <div className={framed ? 'max-h-80 overflow-y-auto' : 'contents'}>
+        {list}
 
-      {hasMore ? (
-        <div
-          ref={sentinelRef}
-          className="py-2 text-center text-xs text-muted-foreground"
-        >
-          {loading ? 'Cargando más…' : null}
-        </div>
-      ) : null}
+        {hasMore ? (
+          <div
+            ref={sentinelRef}
+            className="py-2 text-center text-xs text-muted-foreground"
+          >
+            {loading ? 'Cargando más…' : null}
+          </div>
+        ) : null}
+      </div>
 
       {name
         ? selectedIds.map((id) => (

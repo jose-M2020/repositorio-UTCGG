@@ -28,7 +28,7 @@ export const RepositoryCreateStep = ({
 
   return (
     <section
-      className="animate-in space-y-6 duration-200 fade-in motion-reduce:animate-none"
+      className="animate-in space-y-8 duration-200 fade-in motion-reduce:animate-none"
       hidden={!isActive}
     >
       <div className="space-y-1">

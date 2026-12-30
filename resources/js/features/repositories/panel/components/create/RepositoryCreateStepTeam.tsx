@@ -5,7 +5,7 @@ import type {
   RepositoryCreateFormApi,
 } from '../../types/repositoryCreateForm';
 import { createTeamOf } from '../../utils/createTeam';
-import { CollaboratorsPicker } from './CollaboratorsPicker';
+import { CollaboratorsField } from './CollaboratorsField';
 import { LeadField } from './LeadField';
 import { RepositoryCreateStep } from './RepositoryCreateStep';
 
@@ -55,15 +55,14 @@ export const RepositoryCreateStepTeam = ({
         />
       ) : null}
 
-      {canAddMembers ? (
-        <CollaboratorsPicker
-          key={JSON.stringify(filters)}
-          filters={filters}
-          selectedIds={data.member_ids}
-          onSelectedChange={(ids) => change({ member_ids: ids })}
-          error={memberError(errors)}
-        />
-      ) : null}
+      <CollaboratorsField
+        key={JSON.stringify(filters)}
+        filters={filters}
+        isReady={canAddMembers}
+        selectedIds={data.member_ids}
+        onSelectedChange={(ids) => change({ member_ids: ids })}
+        error={memberError(errors)}
+      />
     </RepositoryCreateStep>
   );
 };
