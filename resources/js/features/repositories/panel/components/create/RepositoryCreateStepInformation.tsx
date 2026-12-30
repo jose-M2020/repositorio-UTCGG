@@ -1,63 +1,64 @@
 import { InputField, TextareaField } from '@/shared/components/form';
-import type { RepositoryFormErrors } from '../../../shared/types';
 import { TITLE_MAX_LENGTH } from '../../constants/projectInformation';
-import type { ProjectInformation } from '../../types/projectInformation';
+import type { RepositoryCreateFormApi } from '../../types/repositoryCreateForm';
+import { onFieldLeave } from '../../utils/onFieldLeave';
+import { joinKeywords, splitKeywords } from '../../utils/projectInformation';
 import { RepositoryCreateStep } from './RepositoryCreateStep';
 import { RepositoryKeywordsPicker } from './RepositoryKeywordsPicker';
 
 type RepositoryCreateStepInformationProps = {
-  errors: RepositoryFormErrors;
+  form: RepositoryCreateFormApi;
   isActive: boolean;
-  information: ProjectInformation;
-  onInformationChange: (information: ProjectInformation) => void;
 };
 
 export const RepositoryCreateStepInformation = ({
-  errors,
+  form,
   isActive,
-  information,
-  onInformationChange,
-}: RepositoryCreateStepInformationProps) => (
-  <RepositoryCreateStep
-    title="Información del proyecto"
-    description="Puedes cambiarla cuando quieras."
-    isActive={isActive}
-  >
-    <InputField
-      id="title"
-      name="title"
-      label="Nombre del proyecto"
-      placeholder="Ej. Sistema de riego automático para invernadero"
-      required
-      maxLength={TITLE_MAX_LENGTH}
-      autoComplete="off"
-      value={information.title}
-      onChange={(event) =>
-        onInformationChange({ ...information, title: event.target.value })
-      }
-      error={errors.title}
-    />
+}: RepositoryCreateStepInformationProps) => {
+  const { data, errors, setData, validate } = form;
 
-    <TextareaField
-      id="description"
-      name="description"
-      label="Descripción"
-      placeholder="Qué problema resuelve, para quién y qué se va a entregar"
-      required
-      rows={6}
-      value={information.description}
-      onChange={(event) =>
-        onInformationChange({ ...information, description: event.target.value })
-      }
-      error={errors.description}
-    />
+  return (
+    <RepositoryCreateStep
+      title="Información del proyecto"
+      description="Puedes cambiarla cuando quieras."
+      isActive={isActive}
+    >
+      <InputField
+        id="title"
+        name="title"
+        value={data.title}
+        onChange={(event) => setData('title', event.target.value)}
+        onBlur={() => validate('title')}
+        label="Nombre del proyecto"
+        placeholder="Ej. Sistema de riego automático para invernadero"
+        required
+        maxLength={TITLE_MAX_LENGTH}
+        autoComplete="off"
+        error={errors.title}
+      />
 
-    <RepositoryKeywordsPicker
-      value={information.keywords}
-      onValueChange={(keywords) =>
-        onInformationChange({ ...information, keywords })
-      }
-      error={errors.keywords}
-    />
-  </RepositoryCreateStep>
-);
+      <TextareaField
+        id="description"
+        name="description"
+        value={data.description}
+        onChange={(event) => setData('description', event.target.value)}
+        onBlur={() => validate('description')}
+        label="Descripción"
+        placeholder="Qué problema resuelve, para quién y qué se va a entregar"
+        required
+        rows={6}
+        error={errors.description}
+      />
+
+      <div onBlur={onFieldLeave(() => validate('keywords'))}>
+        <RepositoryKeywordsPicker
+          value={splitKeywords(data.keywords)}
+          onValueChange={(keywords) =>
+            setData('keywords', joinKeywords(keywords))
+          }
+          error={errors.keywords}
+        />
+      </div>
+    </RepositoryCreateStep>
+  );
+};

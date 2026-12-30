@@ -1,8 +1,10 @@
 import { ChoiceCardField, SelectField } from '@/shared/components/form';
-import type { RepositoryFormErrors } from '../../../shared/types';
-import type { StaffCreateOptions } from '../../types/api';
 import { PROJECT_LEAD_OPTIONS } from '../../constants/staffProject';
-import type { StaffProject } from '../../types/staffProject';
+import type { StaffCreateOptions } from '../../types/api';
+import type {
+  RepositoryCreateData,
+  RepositoryCreateFormApi,
+} from '../../types/repositoryCreateForm';
 import {
   needsLead,
   openPeriodsFor,
@@ -11,12 +13,12 @@ import {
 import { RepositoryCreateStep } from './RepositoryCreateStep';
 
 type RepositoryCreateStepProjectProps = {
-  errors: RepositoryFormErrors;
+  form: RepositoryCreateFormApi;
   isActive: boolean;
   options: StaffCreateOptions;
-  project: StaffProject;
-  onProjectChange: (project: StaffProject) => void;
 };
+
+const EMPTY_TEAM = { lead: null, member_ids: [] };
 
 const typeDescription = (type: StaffCreateOptions['project_types'][number]) =>
   [
@@ -32,27 +34,45 @@ const mapOptions = (options: Record<string, string>) =>
   Object.entries(options).map(([value, label]) => ({ value, label }));
 
 export const RepositoryCreateStepProject = ({
-  errors,
+  form,
   isActive,
   options,
-  project,
-  onProjectChange,
 }: RepositoryCreateStepProjectProps) => {
-  const hasType = project.projectType !== '';
-  const withPeriod = requiresPeriod(project, options);
-  const withLead = needsLead(project, options);
-  const periods = openPeriodsFor(project.projectType, options);
+  const { data, errors } = form;
+  const hasType = data.project_type !== '';
+  const withPeriod = requiresPeriod(data.project_type, options);
+  const withLead = needsLead(data, options);
+  const periods = openPeriodsFor(data.project_type, options);
 
-  const handleTypeChange = (projectType: string) => {
-    const typePeriods = openPeriodsFor(projectType, options);
+  // These fields depend on each other: a change leaves their errors outdated.
+  const change = (changes: Partial<RepositoryCreateData>) => {
+    form.setData((current) => ({ ...current, ...changes }));
+    form.clearErrors();
+  };
 
-    onProjectChange({
-      ...project,
-      projectType,
-      periodId: typePeriods.length === 1 ? String(typePeriods[0].id) : '',
-      lead: null,
+  // Each choice decides who can be the lead or collaborate.
+  const handleTypeChange = (next: string) => {
+    const typePeriods = openPeriodsFor(next, options);
+
+    change({
+      project_type: next,
+      project_period_id:
+        typePeriods.length === 1 ? String(typePeriods[0].id) : '',
+      ...EMPTY_TEAM,
     });
   };
+
+  const handlePeriodChange = (next: string | null) =>
+    change({ project_period_id: next ?? '', ...EMPTY_TEAM });
+
+  const handleWithLeadChange = (next: string) =>
+    change({
+      with_lead: next === PROJECT_LEAD_OPTIONS.WITH_LEAD,
+      ...EMPTY_TEAM,
+    });
+
+  const handleCareerChange = (next: string | null) =>
+    change({ career: next ?? '', member_ids: [] });
 
   return (
     <RepositoryCreateStep
@@ -60,25 +80,24 @@ export const RepositoryCreateStepProject = ({
       description="Después de crearlo, solo un administrador puede cambiar estos datos."
       isActive={isActive}
     >
-      <input type="hidden" name="project_type" value={project.projectType} />
       <ChoiceCardField
         name="project_type_option"
         legend="Tipo de proyecto"
         legendVisuallyHidden={false}
-        value={project.projectType}
+        value={data.project_type}
         onValueChange={handleTypeChange}
         error={errors.project_type}
-        options={options.project_types.map((type) => {
+        options={options.project_types.map((option) => {
           const isClosed =
-            type.requires_period &&
-            openPeriodsFor(type.code, options).length === 0;
+            option.requires_period &&
+            openPeriodsFor(option.code, options).length === 0;
 
           return {
-            value: type.code,
-            label: type.name,
+            value: option.code,
+            label: option.name,
             description: isClosed
               ? 'No disponible: no hay un periodo de proyecto abierto.'
-              : typeDescription(type),
+              : typeDescription(option),
             disabled: isClosed,
           };
         })}
@@ -91,14 +110,12 @@ export const RepositoryCreateStepProject = ({
           label="Periodo de proyecto"
           required
           error={errors.project_period_id}
-          value={project.periodId}
-          onValueChange={(value) =>
-            onProjectChange({ ...project, periodId: value ?? '', lead: null })
-          }
+          value={data.project_period_id}
+          onValueChange={handlePeriodChange}
           placeholder="Selecciona un periodo abierto"
-          options={periods.map((period) => ({
-            value: String(period.id),
-            label: period.name,
+          options={periods.map(({ id, name }) => ({
+            value: String(id),
+            label: name,
           }))}
         />
       ) : null}
@@ -109,17 +126,11 @@ export const RepositoryCreateStepProject = ({
           legend="¿Tendrá un alumno titular?"
           legendVisuallyHidden={false}
           value={
-            project.withLead
+            data.with_lead
               ? PROJECT_LEAD_OPTIONS.WITH_LEAD
               : PROJECT_LEAD_OPTIONS.WITHOUT_LEAD
           }
-          onValueChange={(value) =>
-            onProjectChange({
-              ...project,
-              withLead: value === PROJECT_LEAD_OPTIONS.WITH_LEAD,
-              lead: null,
-            })
-          }
+          onValueChange={handleWithLeadChange}
           options={[
             {
               value: PROJECT_LEAD_OPTIONS.WITH_LEAD,
@@ -144,10 +155,8 @@ export const RepositoryCreateStepProject = ({
             hint="Obligatoria cuando no hay alumno titular."
             required
             error={errors.career}
-            value={project.career}
-            onValueChange={(value) =>
-              onProjectChange({ ...project, career: value ?? '' })
-            }
+            value={data.career}
+            onValueChange={handleCareerChange}
             options={mapOptions(options.careers)}
           />
           <SelectField
@@ -155,10 +164,8 @@ export const RepositoryCreateStepProject = ({
             name="academic_degree"
             label="Nivel (opcional)"
             error={errors.academic_degree}
-            value={project.level}
-            onValueChange={(value) =>
-              onProjectChange({ ...project, level: value ?? '' })
-            }
+            value={data.academic_degree}
+            onValueChange={(next) => change({ academic_degree: next ?? '' })}
             options={mapOptions(options.education_levels)}
           />
         </div>

@@ -70,7 +70,6 @@ export const CollaboratorsPicker = ({
           onSelectedChange={onSelectedChange}
           multiple
           max={MAX_COLLABORATORS}
-          name="member_ids[]"
         />
       </div>
       {message ? (

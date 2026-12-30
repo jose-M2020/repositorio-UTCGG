@@ -12,7 +12,6 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from '@/shared/components/ui';
-import { joinKeywords } from '../../utils/projectInformation';
 
 type RepositoryKeywordsPickerProps = {
   value: string[];
@@ -64,8 +63,6 @@ export const RepositoryKeywordsPicker = ({
       error={error}
       required
     >
-      <input type="hidden" name="keywords" value={joinKeywords(selected)} />
-
       <Combobox
         multiple
         autoHighlight

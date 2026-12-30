@@ -29,7 +29,7 @@ Index: [`docs/README.md`](docs/README.md) · Conventions: [`docs/AGENTS.md`](doc
 | Styling | Tailwind CSS v4 + shadcn/ui |
 | State | Zustand + TanStack Query |
 | HTTP | Axios |
-| Forms | React Hook Form + Zod |
+| Forms | Inertia forms + Laravel validation (Precognition) |
 | Icons | lucide-react |
 | Toast | Sonner |
 | File Upload | react-dropzone |
@@ -147,7 +147,11 @@ features/cohort-advance/types/
 - Type contracts for HTTP/Inertia endpoints live under `types/api/` (see Types above), not mixed with UI-only types
 
 ### Forms
-- React Hook Form with Zod resolvers
+- Validation rules and their messages live only in Laravel's Form Requests; don't repeat them in the frontend
+- Simple forms: Inertia's `<Form>`, validated on submit
+- Multi-step forms, or forms that validate in real time: Inertia's `useForm(data).withPrecognition(store())` and its `validate`, with `HandlePrecognitiveRequests` on the route. Example: `RepositoryCreateForm`
+- Precognition doesn't run the controller: a rule the form must show early goes in the Form Request, not only in a service
+- Zod only for data Laravel doesn't validate (e.g. a file parsed in the browser); it isn't installed until something needs it. No React Hook Form
 - Reusable form components (FormField, FormInput, etc.)
 - Field-level validation with inline errors
 

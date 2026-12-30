@@ -7,7 +7,7 @@ type RepositoryCreateStepProps = {
   children: ReactNode;
 };
 
-/** Hidden steps stay mounted so their fields are sent with the form. */
+/** Hidden steps stay mounted to keep their searches and loaded lists. */
 export const RepositoryCreateStep = ({
   title,
   description,

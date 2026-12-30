@@ -1,40 +1,43 @@
 import type { RepositoryFormErrors } from '../../../shared/types';
-import type { CandidateFilters } from '../../hooks/useCandidates';
-import type { RepositoryCandidate } from '../../types/api';
+import type { RepositoryCreateOptions } from '../../types/api';
+import type {
+  RepositoryCreateData,
+  RepositoryCreateFormApi,
+} from '../../types/repositoryCreateForm';
+import { createTeamOf } from '../../utils/createTeam';
 import { CollaboratorsPicker } from './CollaboratorsPicker';
 import { LeadField } from './LeadField';
 import { RepositoryCreateStep } from './RepositoryCreateStep';
 
 type RepositoryCreateStepTeamProps = {
-  errors: RepositoryFormErrors;
+  form: RepositoryCreateFormApi;
   isActive: boolean;
-  /** Staff choose the lead; an academic user who creates it already is. */
-  isLeadNeeded: boolean;
-  lead: RepositoryCandidate | null;
-  onLeadChange: (lead: RepositoryCandidate | null) => void;
-  /** Period and career of the project; empty until staff choose them. */
-  filters: CandidateFilters;
-  memberIds: number[];
-  onMemberIdsChange: (ids: number[]) => void;
+  options: RepositoryCreateOptions;
 };
 
+/** `member_ids` or one of its items (`member_ids.0`). */
 const memberError = (errors: RepositoryFormErrors) =>
   Object.entries(errors).find(([key]) => key.startsWith('member_ids'))?.[1];
 
 export const RepositoryCreateStepTeam = ({
-  errors,
+  form,
   isActive,
-  isLeadNeeded,
-  lead,
-  onLeadChange,
-  filters,
-  memberIds,
-  onMemberIdsChange,
+  options,
 }: RepositoryCreateStepTeamProps) => {
+  const { data } = form;
+  // The lead is sent, and rejected, as `lead_user_id`.
+  const errors = form.errors as RepositoryFormErrors;
+  const { isLeadNeeded, filters } = createTeamOf(data, options);
+
   // Who can collaborate depends on the lead or, without one, on the career.
   const canAddMembers = isLeadNeeded
-    ? lead !== null
+    ? Boolean(filters.leadId)
     : Boolean(filters.career || filters.openTeam);
+
+  const change = (changes: Partial<RepositoryCreateData>) => {
+    form.setData((current) => ({ ...current, ...changes }));
+    form.clearErrors();
+  };
 
   return (
     <RepositoryCreateStep
@@ -46,8 +49,8 @@ export const RepositoryCreateStepTeam = ({
         <LeadField
           key={`lead-${filters.periodId}`}
           filters={{ periodId: filters.periodId }}
-          value={lead}
-          onValueChange={onLeadChange}
+          value={data.lead}
+          onValueChange={(lead) => change({ lead, member_ids: [] })}
           error={errors.lead_user_id}
         />
       ) : null}
@@ -56,8 +59,8 @@ export const RepositoryCreateStepTeam = ({
         <CollaboratorsPicker
           key={JSON.stringify(filters)}
           filters={filters}
-          selectedIds={memberIds}
-          onSelectedChange={onMemberIdsChange}
+          selectedIds={data.member_ids}
+          onSelectedChange={(ids) => change({ member_ids: ids })}
           error={memberError(errors)}
         />
       ) : null}

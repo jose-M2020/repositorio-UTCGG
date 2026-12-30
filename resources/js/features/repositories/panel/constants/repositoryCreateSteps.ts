@@ -46,7 +46,8 @@ export const createStepsFor = (
         (step) => step.id !== REPOSITORY_CREATE_STEPS.PROJECT,
       );
 
-const STEP_FIELDS: Record<RepositoryCreateStepId, readonly string[]> = {
+/** Fields of each step, with the names Laravel uses. */
+export const STEP_FIELDS: Record<RepositoryCreateStepId, string[]> = {
   [REPOSITORY_CREATE_STEPS.INFORMATION]: ['title', 'description', 'keywords'],
   [REPOSITORY_CREATE_STEPS.PROJECT]: [
     'project_type',
@@ -56,12 +57,3 @@ const STEP_FIELDS: Record<RepositoryCreateStepId, readonly string[]> = {
   ],
   [REPOSITORY_CREATE_STEPS.TEAM]: ['lead_user_id', 'member_ids'],
 };
-
-/** `member_ids.0` belongs to `member_ids`. */
-export const stepHasErrors = (
-  step: RepositoryCreateStep,
-  errors: Record<string, string>,
-): boolean =>
-  Object.keys(errors).some((key) =>
-    STEP_FIELDS[step.id].includes(key.split('.')[0]),
-  );

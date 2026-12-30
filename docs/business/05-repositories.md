@@ -89,7 +89,7 @@ flowchart TD
 
 Cambiar tipo, periodo, titular o carrera vacía los colaboradores elegidos, porque cambia quién puede participar.
 
-Avanzar valida cada paso; se puede volver a cualquier paso ya visitado. Un error del servidor abre el paso donde está el campo.
+Todas las reglas están en Laravel (`StoreRepositoryRequest`); el formulario las consulta con Precognition, sin guardar nada. Nombre, descripción y palabras clave se validan al salir del campo si cambiaron, y ahí se quita el error corregido. Avanzar valida los pasos anteriores al destino; se puede volver a cualquier paso ya visitado. El titular y los colaboradores se validan al crear. Un error abre el paso donde está el campo.
 
 Asesores académicos y empresariales: sección en **gestionar proyecto**, no en el create.
 

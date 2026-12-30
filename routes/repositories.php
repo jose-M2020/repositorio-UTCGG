@@ -7,6 +7,7 @@ use App\Http\Controllers\RepositoryCandidateController;
 use App\Http\Controllers\RepositoryCareerController;
 use App\Http\Controllers\RepositoryController;
 use App\Http\Controllers\RepositoryMemberController;
+use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Support\Facades\Route;
 
 Route::post('repositories/{repository}/advisors', [RepositoryAdvisorController::class, 'assign'])
@@ -29,7 +30,8 @@ Route::middleware('auth')->group(function (): void {
         ->name('repositories.candidates');
 
     Route::resource('repositories', RepositoryController::class)
-        ->only(['create', 'store']);
+        ->only(['create', 'store'])
+        ->middlewareFor('store', HandlePrecognitiveRequests::class);
 
     Route::resource('repositories', RepositoryController::class)
         ->only(['edit', 'update', 'destroy']);
