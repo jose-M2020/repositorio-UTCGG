@@ -30,6 +30,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand: var(--brand);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -67,6 +69,9 @@
   --popover-foreground: #414a48;
   --primary: #087e65;
   --primary-foreground: #f4f6f5;
+  /* Deep jade for large surfaces (hero, footer), where primary glares */
+  --brand: #0d4a3e;
+  --brand-foreground: #f4f6f5;
   --secondary: #293b38;
   --secondary-foreground: #f4f6f5;
   --muted: #e4ebe8;

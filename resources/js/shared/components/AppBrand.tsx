@@ -8,7 +8,7 @@ type AppBrandProps = {
 
 export const AppBrand = ({
   href = home.url(),
-  label = 'Repositorio UTCGG',
+  label = 'Repositorio digital',
 }: AppBrandProps) => {
   return (
     <Link

@@ -24,8 +24,8 @@ export const SurfaceNavLink = ({
       href={href}
       onClick={onNavigate}
       className={cn(
-        'flex rounded-md px-2 py-1.5 text-sm hover:bg-muted',
-        isActive ? 'bg-muted font-medium text-primary' : 'text-foreground',
+        'flex min-h-11 items-center rounded-md px-3 text-sm font-medium underline-offset-8 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-ring',
+        isActive ? 'text-primary underline decoration-2' : 'text-foreground',
       )}
       aria-current={isActive ? 'page' : undefined}
     >

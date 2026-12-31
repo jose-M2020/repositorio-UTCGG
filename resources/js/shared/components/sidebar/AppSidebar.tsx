@@ -26,9 +26,9 @@ const SidebarBrand = () => {
         <SidebarMenuButton
           size="lg"
           render={<Link href={mine.url()} />}
-          tooltip="Repositorio UTCGG"
+          tooltip="Repositorio digital"
           className="group-data-[collapsible=icon]:p-0!"
-          aria-label="Inicio Repositorio UTCGG"
+          aria-label="Inicio Repositorio digital"
         >
           <img
             src="/img/logo1.png"

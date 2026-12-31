@@ -3,80 +3,51 @@ import {
   about,
   index as home,
 } from '@/actions/App/Http/Controllers/HomeController';
+import { index as repositories } from '@/actions/App/Http/Controllers/RepositoryController';
+import { show as privacyNotice } from '@/routes/privacy-notice';
+
+const links = [
+  { href: home.url(), label: 'Inicio' },
+  { href: repositories.url(), label: 'Proyectos' },
+  { href: about.url(), label: 'Acerca de' },
+  { href: privacyNotice.url(), label: 'Aviso de privacidad' },
+];
 
 export const PublicFooter = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto border-t border-border bg-card">
-      <div className="page-container py-10 text-center">
-        <Link href={home.url()} className="inline-flex justify-center">
-          <img src="/img/logo.png" alt="UTCGG" className="h-12 w-auto" />
-        </Link>
+    <footer className="mt-auto bg-brand text-brand-foreground">
+      <div className="page-container py-12">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-2xl font-semibold tracking-tight">
+              Repositorio digital
+            </p>
+            <p className="mt-2 max-w-md leading-relaxed">
+              Integradoras, estadías y proyectos especiales de la universidad,
+              en acceso abierto.
+            </p>
+          </div>
 
-        <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-foreground">
-          <li>
-            <Link href={home.url()} className="hover:text-primary">
-              Inicio
-            </Link>
-          </li>
-          <li>
-            <Link href={about.url()} className="hover:text-primary">
-              Acerca
-            </Link>
-          </li>
-          <li>
-            <a href="#" className="hover:text-primary">
-              Terminos
-            </a>
-          </li>
-          <li>
-            <a href="#" className="hover:text-primary">
-              Privacidad
-            </a>
-          </li>
-          <li>
-            <a href="#" className="hover:text-primary">
-              Contacto
-            </a>
-          </li>
-        </ul>
+          <nav aria-label="Pie de página">
+            <ul className="flex flex-wrap gap-x-6 gap-y-1">
+              {links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex min-h-11 items-center rounded-sm text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brand-foreground"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
 
-        <ul className="mt-4 flex items-center justify-center gap-3 text-sm text-secondary">
-          <li>
-            <a
-              href="https://facebook.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Facebook"
-            >
-              Facebook
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://twitter.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Twitter"
-            >
-              Twitter
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Instagram"
-            >
-              Instagram
-            </a>
-          </li>
-        </ul>
-
-        <p className="mt-8 text-sm text-muted-foreground">
-          Copyright ©{year} All rights reserved
+        <p className="mt-10 border-t border-brand-foreground/20 pt-5 text-sm">
+          © {year} Universidad
         </p>
       </div>
     </footer>
