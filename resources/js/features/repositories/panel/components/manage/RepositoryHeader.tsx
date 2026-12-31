@@ -11,6 +11,8 @@ import {
   TooltipTrigger,
 } from '@/shared/components/ui';
 import type { ReadinessItem, Repository } from '../../../shared/types';
+import { FeaturedStar } from '../FeaturedStar';
+import { FeatureButton } from './FeatureButton';
 import { presentText } from './format';
 
 type RepositoryHeaderProps = {
@@ -39,6 +41,16 @@ const headerBadges = (repository: Repository): HeaderBadge[] => {
       highlight: repository.is_public,
     },
   ];
+
+  // Whoever can feature it already sees the state on the button.
+  if (repository.is_featured && !repository.can_feature) {
+    badges.push({
+      key: 'featured',
+      label: 'Destacado',
+      icon: <FeaturedStar featured />,
+      tooltip: 'Destacado para la página de inicio',
+    });
+  }
 
   const projectType = presentText(repository.project_type_name);
 
@@ -118,13 +130,18 @@ export const RepositoryHeader = ({
           ) : null}
         </div>
         {repository.is_public ? (
-          <Button
-            variant="outline"
-            render={<Link href={show.url(repository.slug)} />}
-          >
-            <ExternalLink aria-hidden="true" />
-            Ver página pública
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {repository.can_feature ? (
+              <FeatureButton repository={repository} />
+            ) : null}
+            <Button
+              variant="outline"
+              render={<Link href={show.url(repository.slug)} />}
+            >
+              <ExternalLink aria-hidden="true" />
+              Ver página pública
+            </Button>
+          </div>
         ) : null}
       </div>
       <ul className="flex flex-wrap items-center gap-2">

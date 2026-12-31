@@ -51,6 +51,9 @@ Route::middleware('auth')->group(function (): void {
         Route::patch('/repositories/{repository}/visibility', [RepositoryController::class, 'updateVisibility'])
             ->name('repositories.visibility.update');
 
+        Route::patch('/repositories/{repository}/featured', [RepositoryController::class, 'updateFeatured'])
+            ->name('repositories.featured.update');
+
         Route::post('/repositories/{repository}/members', [RepositoryMemberController::class, 'store'])
             ->name('repositories.members.store');
 

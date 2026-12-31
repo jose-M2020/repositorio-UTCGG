@@ -7,6 +7,7 @@ export type RepositoryListRow = {
   title: string;
   description: string;
   is_public: boolean;
+  is_featured: boolean;
   cover_url: string | null;
   career: string | null;
   project_type: string | null;

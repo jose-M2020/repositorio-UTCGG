@@ -12,6 +12,7 @@ import {
 import { showByUser } from '@/actions/App/Http/Controllers/RepositoryController';
 import { Badge } from '@/shared/components/ui';
 import type { RepositoryListRow } from '../../types/api';
+import { FeaturedStar } from '../FeaturedStar';
 import { formatDate } from '../manage/format';
 
 type RepositoryListItemProps = {
@@ -95,6 +96,16 @@ export const RepositoryListItem = ({ repository }: RepositoryListItemProps) => {
             >
               {repository.title}
             </Link>
+            {repository.is_featured ? (
+              <>
+                {' '}
+                <FeaturedStar
+                  featured
+                  className="inline-block size-4 align-[-0.125em]"
+                />
+                <span className="sr-only">Destacado</span>
+              </>
+            ) : null}
           </h2>
           {updatedAt ? (
             <p className="shrink-0 text-xs text-muted-foreground tabular-nums sm:pt-1">
