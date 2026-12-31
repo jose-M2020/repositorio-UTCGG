@@ -5,7 +5,7 @@ Términos usados en **dos o más** módulos. Términos de un solo módulo van en
 | Término | Significado |
 |---------|-------------|
 | **Proyecto** | Trabajo académico registrado en el sistema (integradora, estadía, proyecto especial). En el código y la base de datos se llama `repository` (`repositories`). |
-| **Repositorio** | La plataforma completa, Repositorio UTCGG, que reúne los proyectos. En la interfaz no se usa para nombrar un proyecto. |
+| **Repositorio** | La plataforma completa, Repositorio digital, que reúne los proyectos. En la interfaz no se usa para nombrar un proyecto. |
 | **Miembro** | Usuario en la pivot `repository_user` con acceso de gestión al proyecto. |
 | **Catálogo institucional** | Carreras, tipos de proyecto y niveles educativos activos. |
 | **Periodo escolar** | Ventana del calendario institucional (`academic_periods`) con fechas reales y `sequence` (ej. Sep–Dic 2025). |

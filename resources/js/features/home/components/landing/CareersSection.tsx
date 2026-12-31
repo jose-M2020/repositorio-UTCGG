@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { index } from '@/actions/App/Http/Controllers/RepositoryController';
+import { formatCount } from '../../lib/format';
 import type { HomeCareer } from '../../types';
 
 type CareersSectionProps = {
@@ -8,41 +9,50 @@ type CareersSectionProps = {
 
 export const CareersSection = ({ careers }: CareersSectionProps) => {
   return (
-    <section className="page-container py-16">
-      <div className="mb-10 text-center">
-        <h2 className="relative inline-block text-3xl tracking-wide text-foreground after:absolute after:-bottom-2 after:left-1/2 after:h-0.5 after:w-[75px] after:-translate-x-1/2 after:bg-secondary">
+    <section aria-labelledby="careers-title" className="bg-card">
+      <div className="page-container py-16 lg:py-24">
+        <h2
+          id="careers-title"
+          className="text-3xl font-semibold tracking-tight sm:text-4xl"
+        >
           Áreas de estudio
         </h2>
-      </div>
+        <p className="mt-3 text-muted-foreground">
+          Consulta los proyectos publicados de cada carrera.
+        </p>
 
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {careers.map((career) => (
-          <li key={career.code}>
-            <Link
-              href={index.url({
-                query: {
-                  career: [career.code],
-                },
-              })}
-              className="group relative block min-h-44 overflow-hidden rounded-xl"
-              aria-label={`Ver proyectos de ${career.name}`}
-            >
-              <img
-                src={career.image}
-                alt=""
-                className="absolute inset-0 size-full object-cover transition duration-300 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-primary/70 transition group-hover:bg-primary/55" />
-              <div className="relative flex h-full min-h-44 flex-col justify-end p-5 text-primary-foreground">
-                <span className="text-xs font-semibold tracking-wider uppercase">
-                  {career.code}
+        <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-3 lg:gap-y-10">
+          {careers.map((career) => (
+            <li key={career.code}>
+              <Link
+                href={index.url({ query: { career: [career.code] } })}
+                className="group block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+              >
+                <img
+                  src={career.image}
+                  alt=""
+                  width={800}
+                  height={533}
+                  loading="lazy"
+                  className="aspect-3/2 w-full rounded-lg bg-muted object-cover"
+                />
+                <span className="mt-3 block font-semibold text-pretty underline-offset-4 group-hover:text-primary group-hover:underline sm:text-lg">
+                  {career.name}
                 </span>
-                <p className="mt-1 text-lg font-semibold">{career.name}</p>
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
+                <span className="mt-1 block text-sm text-muted-foreground tabular-nums">
+                  {career.public_projects_count > 0
+                    ? formatCount(
+                        career.public_projects_count,
+                        'proyecto',
+                        'proyectos',
+                      )
+                    : 'Sin proyectos publicados'}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 };

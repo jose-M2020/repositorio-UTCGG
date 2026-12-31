@@ -8,12 +8,14 @@ use App\Support\UserRoles;
 use Database\Factories\RepositoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -22,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $description
  * @property string $keywords
  * @property bool $is_public
+ * @property Carbon|null $featured_at
  * @property int|null $career_id
  * @property int|null $project_type_id
  * @property int|null $education_level_id
@@ -69,6 +72,7 @@ class Repository extends Model
     {
         return [
             'is_public' => 'boolean',
+            'featured_at' => 'datetime',
         ];
     }
 
@@ -87,6 +91,26 @@ class Repository extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    /**
+     * Every word has to match one of the columns or a member's name, so
+     * "ana robots" finds Ana's robot.
+     *
+     * @param  list<string>  $columns
+     */
+    public function scopeMatchingSearch(Builder $query, string $search, array $columns): Builder
+    {
+        foreach (preg_split('/\s+/', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
+            $like = "%{$word}%";
+
+            $query->where(fn (Builder $match): Builder => $match
+                ->whereAny($columns, 'like', $like)
+                ->orWhereHas('users', fn (Builder $users): Builder => $users
+                    ->whereAny(['first_name', 'last_name', 'second_last_name'], 'like', $like)));
+        }
+
+        return $query;
     }
 
     public function users(): BelongsToMany

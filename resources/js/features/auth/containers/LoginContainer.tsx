@@ -9,7 +9,7 @@ export const LoginContainer = () => {
   return (
     <AuthShell
       title="Iniciar sesión"
-      description="Accede a tu cuenta del repositorio UTCGG."
+      description="Accede a tu cuenta del repositorio digital."
     >
       {flash.status ? (
         <p className="mb-4 rounded-lg border border-primary/20 bg-accent px-3 py-2 text-sm text-accent-foreground">

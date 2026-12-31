@@ -55,6 +55,7 @@ final class Permissions
     public const REPOSITORIES_VIEW_ADVISED = 'repositories.view_advised';
     public const REPOSITORIES_VIEW_CAREER = 'repositories.view_career';
     public const REPOSITORIES_VIEW_ANY = 'repositories.view_any';
+    public const REPOSITORIES_FEATURE = 'repositories.feature';
     public const FILES_INDEX = 'files.index';
     public const FILES_CREATE = 'files.create';
     public const FILES_EDIT = 'files.edit';
@@ -144,6 +145,7 @@ final class Permissions
             ['name' => self::REPOSITORIES_VIEW_ADVISED, 'description' => 'Consultar los proyectos que asesora', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => 'repositories.view_advised'],
             ['name' => self::REPOSITORIES_VIEW_CAREER, 'description' => 'Consultar los proyectos de sus carreras', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => 'repositories.view_career'],
             ['name' => self::REPOSITORIES_VIEW_ANY, 'description' => 'Consultar todos los proyectos', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => 'repositories.view_any'],
+            ['name' => self::REPOSITORIES_FEATURE, 'description' => 'Destacar proyectos en la página de inicio', 'section' => self::SECTION_ACTION, 'shared_as' => null],
 
             ['name' => self::FILES_INDEX, 'description' => 'Ver archivos', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => null],
             ['name' => self::FILES_CREATE, 'description' => 'Subir archivo', 'section' => self::SECTION_MANAGEMENT, 'shared_as' => null],
@@ -260,6 +262,7 @@ final class Permissions
                 self::FILES_EDIT,
                 self::FILES_DESTROY,
                 self::REPOSITORIES_VIEW_ANY,
+                self::REPOSITORIES_FEATURE,
                 self::FILES_VIEW_PRIVATE,
                 self::PROJECT_PERIODS_INDEX,
                 self::PROJECT_PERIODS_CREATE,

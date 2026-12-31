@@ -126,23 +126,13 @@ export const RepositoryFilters = ({
 
       <div className="min-w-0 space-y-4">
         <div className="rounded-xl border border-border bg-card p-4">
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_180px_auto]">
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
             <Input
               name="query"
-              placeholder="Buscar..."
+              placeholder="Tema, título, autor o palabra clave"
               defaultValue={filters.query}
               aria-label="Buscar proyectos"
             />
-            <select
-              name="search_field"
-              defaultValue={filters.search_field || 'title'}
-              className="h-8 rounded-lg border border-input bg-card px-2.5 text-sm"
-              aria-label="Campo de búsqueda"
-            >
-              <option value="title">Título</option>
-              <option value="description">Descripción</option>
-              <option value="author">Autor</option>
-            </select>
             <Button type="submit">Buscar</Button>
           </div>
         </div>

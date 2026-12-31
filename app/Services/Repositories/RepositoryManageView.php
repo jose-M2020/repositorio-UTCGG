@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\Advisors\AdvisorAssignmentService;
 use App\Services\Advisors\AdvisorCapacityResolver;
 use App\Services\BusinessAdvisors\CatalogAuthorization;
+use App\Support\Permissions;
 use App\Support\UserRoles;
 
 class RepositoryManageView
@@ -33,6 +34,8 @@ class RepositoryManageView
         $canViewContact = $this->catalog->canViewRepositoryContact($user, $repository);
 
         $payload['can_manage'] = $canManage;
+        $payload['is_featured'] = $repository->featured_at !== null;
+        $payload['can_feature'] = $repository->is_public && $user->can(Permissions::REPOSITORIES_FEATURE);
         $payload['can_view_private_files'] = $this->access->canViewPrivateFiles($user, $repository);
         $payload['can_view_contact'] = $canViewContact;
         $payload['can_manage_advisors'] = $canManageAdvisors;

@@ -1,57 +1,33 @@
-import { Form } from '@inertiajs/react';
-import { index } from '@/actions/App/Http/Controllers/RepositoryController';
-import { Button, Input } from '@/shared/components/ui';
+import { HomeSearch } from './HomeSearch';
 
-export const HomeHero = () => {
+type HomeHeroProps = {
+  topics: string[];
+};
+
+export const HomeHero = ({ topics }: HomeHeroProps) => {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-tr from-primary to-secondary text-primary-foreground">
-      <div className="relative page-container grid min-h-[88vh] items-center gap-10 py-16 lg:grid-cols-2">
-        <div className="space-y-6">
-          <h1 className="text-4xl font-extrabold tracking-[0.12em] text-white uppercase sm:text-5xl lg:text-6xl">
-            Repositorio digital
-          </h1>
-          <p className="max-w-xl text-base text-white/90 sm:text-lg">
-            Acceso virtual, libre y abierto al conocimiento académico y
-            científico de la Universidad Tecnológica de la Costa Grande de
-            Guerrero.
-          </p>
+    <section className="relative isolate overflow-hidden bg-brand text-brand-foreground">
+      {/* Masked instead of overlaid, so it fades into whatever the section color is. */}
+      <img
+        src="/img/home-hero.webp"
+        alt=""
+        width={1200}
+        height={1560}
+        fetchPriority="high"
+        className="absolute top-0 right-0 -z-10 h-52 w-full object-cover object-[50%_38%] max-lg:mask-b-from-35% lg:h-full lg:w-3/5 lg:mask-l-from-50%"
+      />
 
-          <Form
-            {...index.form()}
-            className="flex w-full max-w-xl flex-col gap-3 sm:flex-row"
-          >
-            <Input
-              name="query"
-              placeholder="Buscar..."
-              aria-label="Buscar en el repositorio"
-              className="h-11 border-transparent bg-card text-foreground"
-            />
-            <select
-              name="search_field"
-              defaultValue="title"
-              aria-label="Campo de búsqueda"
-              className="h-11 rounded-lg border-transparent bg-card px-3 text-sm text-foreground"
-            >
-              <option value="title">Título</option>
-              <option value="description">Descripción</option>
-              <option value="author">Autor</option>
-            </select>
-            <Button
-              type="submit"
-              size="lg"
-              className="h-11 shrink-0 bg-card text-primary hover:bg-accent"
-            >
-              Buscar
-            </Button>
-          </Form>
-        </div>
+      <div className="page-container pt-44 pb-14 lg:pt-28 lg:pb-28">
+        <h1 className="max-w-xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl lg:max-w-md xl:max-w-lg">
+          Explora los proyectos académicos de la universidad
+        </h1>
+        <p className="mt-4 text-base leading-relaxed text-pretty sm:max-w-md sm:text-lg">
+          Integradoras, estadías y proyectos especiales de nuestros estudiantes,
+          en acceso abierto.
+        </p>
 
-        <div className="hidden justify-end lg:flex">
-          <img
-            src="/img/library.png"
-            alt="Biblioteca digital UTCGG"
-            className="max-h-[28rem] w-auto object-contain"
-          />
+        <div className="mt-8">
+          <HomeSearch topics={topics} />
         </div>
       </div>
     </section>

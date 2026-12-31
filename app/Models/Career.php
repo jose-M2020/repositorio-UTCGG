@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property bool $show_on_home
  * @property int $sort_order
  * @property bool $is_active
+ * @property-read int|null $public_projects_count
  */
 #[Fillable([
     'code',
@@ -58,6 +59,11 @@ class Career extends Model
     public function curricula(): HasMany
     {
         return $this->hasMany(Curriculum::class);
+    }
+
+    public function repositories(): HasMany
+    {
+        return $this->hasMany(Repository::class);
     }
 
     public function scopeActive(Builder $query): Builder
@@ -109,18 +115,24 @@ class Career extends Model
     }
 
     /**
-     * @return list<array{code: string, name: string, image: string}>
+     * Careers of the home page, with the public projects that have each one as
+     * main career (CAT-R10).
+     *
+     * @return list<array{code: string, name: string, image: string, public_projects_count: int}>
      */
     public static function homeCards(): array
     {
         return static::query()
             ->forHome()
             ->ordered()
-            ->get(['code', 'name', 'image_path'])
+            ->select(['code', 'name', 'image_path'])
+            ->withCount(['repositories as public_projects_count' => fn (Builder $query): Builder => $query->where('is_public', true)])
+            ->get()
             ->map(fn (self $career): array => [
                 'code' => $career->code,
                 'name' => $career->name,
                 'image' => Media::url($career->image_path),
+                'public_projects_count' => (int) $career->public_projects_count,
             ])
             ->values()
             ->all();

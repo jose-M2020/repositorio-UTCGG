@@ -38,20 +38,7 @@ class RepositoryPanelList
                 'activeBusinessAdvisor',
             ]);
 
-        // Every word has to match somewhere, so "ana robots" finds Ana's robot.
-        foreach (preg_split('/\s+/', $filters['search'], -1, PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
-            $like = "%{$word}%";
-
-            $query->where(fn (Builder $match): Builder => $match
-                ->where('title', 'like', $like)
-                ->orWhere('keywords', 'like', $like)
-                ->orWhereHas('users', fn (Builder $users): Builder => $users->where(
-                    fn (Builder $name): Builder => $name
-                        ->where('first_name', 'like', $like)
-                        ->orWhere('last_name', 'like', $like)
-                        ->orWhere('second_last_name', 'like', $like),
-                )));
-        }
+        $query->matchingSearch($filters['search'], ['title', 'keywords']);
 
         foreach (['career' => 'career', 'project_type' => 'projectType', 'education_level' => 'educationLevel'] as $filter => $relation) {
             if ($filters[$filter] !== '') {
@@ -120,6 +107,7 @@ class RepositoryPanelList
             'title' => $repository->title,
             'description' => $repository->description,
             'is_public' => $repository->is_public,
+            'is_featured' => $repository->featured_at !== null,
             'cover_url' => $cover ? Media::url($cover) : null,
             'career' => $repository->career?->name,
             'project_type' => $repository->projectType?->name,

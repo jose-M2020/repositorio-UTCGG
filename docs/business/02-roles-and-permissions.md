@@ -70,6 +70,7 @@ flowchart TD
 | repositories.view_any | ✓ | — | — | — |
 | repositories.view_career | — | ✓ | ✓ | — |
 | repositories.view_advised | — | ✓ | ✓ | — |
+| repositories.feature | ✓ | — | — | — |
 | files.index/create/edit/destroy | ✓ | ✓ | ✓ | ✓ |
 | files.view_private | ✓ | ✓ | — | — |
 | project_periods CRUD | ✓ | index | — | — |

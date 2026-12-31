@@ -28,6 +28,7 @@ CRUD de estos catálogos: en la práctica **admin-only** (permisos no van en def
 | CAT-R7 | `is_team_project = true` → en cobertura de periodo, demanda = # proyectos (no # inscritos). |
 | CAT-R8 | `requires_term` y `requires_internship_flow` están en catálogo; poco enforcement runtime hoy (ver [99-known-gaps](99-known-gaps.md)). |
 | CAT-R9 | Las reglas leen la configuración **actual** del tipo: cambiarla afecta de inmediato también a los proyectos existentes, sin quitar a nadie de su equipo. El formulario avisa cuántos proyectos usan el tipo. |
+| CAT-R10 | En la página de inicio solo aparecen carreras con `is_active`, `show_on_home` e `image_path`, en su orden de catálogo. Cada una muestra cuántos proyectos públicos la tienen como carrera **principal**, los mismos que lista su enlace. |
 
 ### Semilla actual (referencia)
 
@@ -57,6 +58,7 @@ CRUD de estos catálogos: en la práctica **admin-only** (permisos no van en def
 | CAT-03 | Alumno | Crea o actualiza proyecto tipo `internship` (`requires_business_advisor = true`) sin nombre de asesor ni empresa | Validación de organización falla; el proyecto no queda guardado con organización incompleta | CAT-R6 |
 | CAT-04 | Sistema (cobertura de periodo) | Tipo `integrative` con `is_team_project = true`, 10 inscritos y 4 proyectos en el periodo | La demanda de cobertura se calcula como **4** (proyectos), no como 10 inscritos | CAT-R7 |
 | CAT-05 | Admin | Intenta borrar una carrera que aún tiene proyectos o perfiles apuntándola | Delete bloqueado por FK `restrictOnDelete` | CAT-R3 |
+| CAT-06 | Visitante | Abre el inicio; TIC tiene 3 proyectos públicos y 1 privado | TIC muestra "3 proyectos" | CAT-R10 |
 
 ## Referencias
 

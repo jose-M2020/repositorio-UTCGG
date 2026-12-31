@@ -6,7 +6,7 @@ import type { PaginatedRepositories, RepositoryFilters } from '../types';
 
 type RepositoriesListProps = {
   repositories: PaginatedRepositories;
-  filters?: Pick<RepositoryFilters, 'query' | 'search_field'>;
+  filters?: Pick<RepositoryFilters, 'query'>;
 };
 
 const formatLabel = (label: string) =>
@@ -28,7 +28,6 @@ export const RepositoriesList = ({
   }
 
   const query = filters?.query ?? '';
-  const searchField = filters?.search_field || 'title';
 
   return (
     <div className="space-y-4">
@@ -53,16 +52,12 @@ export const RepositoriesList = ({
                 />
                 <div className="min-w-0">
                   <h3 className="text-lg font-semibold text-foreground hover:text-primary">
-                    {searchField === 'title'
-                      ? highlightMatch(repo.title, query)
-                      : repo.title}
+                    {highlightMatch(repo.title, query)}
                   </h3>
                   <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                    {searchField === 'description'
-                      ? highlightMatch(repo.description, query)
-                      : repo.description}
+                    {highlightMatch(repo.description, query)}
                   </p>
-                  {searchField === 'author' && authorNames ? (
+                  {query !== '' && authorNames ? (
                     <p className="mt-1 text-sm text-foreground">
                       {highlightMatch(authorNames, query)}
                     </p>

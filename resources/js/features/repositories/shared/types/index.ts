@@ -185,6 +185,10 @@ export type Repository = {
   readiness?: ReadinessItem[];
   /** Members and admins; everyone else only consults the project. */
   can_manage?: boolean;
+  /** Marked for the featured section of the home page. */
+  is_featured?: boolean;
+  /** Has the permission and the project is public. */
+  can_feature?: boolean;
   can_view_private_files?: boolean;
   can_view_contact?: boolean;
   /** Within the advisor assignment scope, whatever the period status. */
@@ -241,7 +245,6 @@ export type RepositoryScope =
 
 export type RepositoryFilters = {
   query: string;
-  search_field: string;
   career: string[];
   project_type: string[];
   academic_degree: string[];

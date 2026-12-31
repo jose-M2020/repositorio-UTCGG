@@ -4,7 +4,7 @@ export const AboutContent = () => {
       <div className="flex justify-center">
         <img
           src="/img/about.svg"
-          alt="Universidad Tecnológica de la Costa Grande de Guerrero"
+          alt=""
           className="max-h-[28rem] w-full max-w-md object-contain"
         />
       </div>
@@ -12,14 +12,16 @@ export const AboutContent = () => {
       <div className="space-y-5">
         <header className="space-y-3">
           <h1 className="text-3xl font-semibold tracking-tight text-primary sm:text-4xl">
-            Universidad Tecnológica de la Costa Grande de Guerrero
+            Acerca del repositorio digital
           </h1>
-          <p className="text-lg text-secondary">Repositorio Digital</p>
+          <p className="text-lg text-foreground">
+            Producción académica de la universidad
+          </p>
         </header>
 
         <div className="space-y-4 text-base leading-relaxed text-foreground">
           <p>
-            El Repositorio Digital de la UTCGG es una plataforma en línea
+            El repositorio digital de la universidad es una plataforma en línea
             que proporciona acceso abierto en texto completo a diversos recursos
             de información académica, como proyectos de estadía, integradora y
             proyectos especiales.

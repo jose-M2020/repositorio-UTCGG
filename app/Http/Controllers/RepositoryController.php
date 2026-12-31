@@ -7,6 +7,7 @@ use App\Enums\RepositoryScope;
 use App\Http\Middleware\AuthorizeMember;
 use App\Http\Middleware\AuthorizeRepositoryViewer;
 use App\Http\Requests\StoreRepositoryRequest;
+use App\Http\Requests\UpdateRepositoryFeaturedRequest;
 use App\Http\Requests\UpdateRepositoryRequest;
 use App\Http\Requests\UpdateRepositoryVisibilityRequest;
 use App\Models\AcademicPeriod;
@@ -46,19 +47,19 @@ class RepositoryController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('auth', only: ['create', 'store', 'edit', 'update', 'updateVisibility', 'destroy', 'mine', 'showByUser']),
+            new Middleware('auth', only: ['create', 'store', 'edit', 'update', 'updateVisibility', 'updateFeatured', 'destroy', 'mine', 'showByUser']),
             new Middleware(Permissions::ability(Permissions::REPOSITORIES_CREATE), only: ['create', 'store']),
             new Middleware(Permissions::ability(Permissions::REPOSITORIES_EDIT), only: ['edit', 'update', 'updateVisibility']),
+            new Middleware(Permissions::ability(Permissions::REPOSITORIES_FEATURE), only: ['updateFeatured']),
             new Middleware(Permissions::ability(Permissions::REPOSITORIES_DESTROY), only: ['destroy']),
             new Middleware(AuthorizeMember::class, only: ['edit', 'update', 'updateVisibility', 'destroy']),
-            new Middleware(AuthorizeRepositoryViewer::class, only: ['showByUser']),
+            new Middleware(AuthorizeRepositoryViewer::class, only: ['showByUser', 'updateFeatured']),
         ];
     }
 
     public function index(Request $request): Response
     {
         $search = $request->string('query')->toString();
-        $searchField = $request->string('search_field')->toString() ?: 'title';
         $careers = array_values(array_filter((array) $request->input('career', [])));
         $projectTypes = array_values(array_filter((array) $request->input('project_type', [])));
         $academicDegrees = array_values(array_filter((array) $request->input('academic_degree', [])));
@@ -73,25 +74,7 @@ class RepositoryController extends Controller implements HasMiddleware
             ])
             ->latest()
             ->where('is_public', true)
-            ->when($search !== '', function ($query) use ($search, $searchField): void {
-                if ($searchField === 'description') {
-                    $query->where('description', 'like', "%{$search}%");
-
-                    return;
-                }
-
-                if ($searchField === 'author') {
-                    $query->whereHas('users', function ($users) use ($search): void {
-                        $users->where('first_name', 'like', "%{$search}%")
-                            ->orWhere('last_name', 'like', "%{$search}%")
-                            ->orWhere('second_last_name', 'like', "%{$search}%");
-                    });
-
-                    return;
-                }
-
-                $query->where('title', 'like', "%{$search}%");
-            })
+            ->matchingSearch($search, ['title', 'description', 'keywords'])
             ->when($careers !== [], fn ($query) => $query->whereHas(
                 'career',
                 fn ($careerQuery) => $careerQuery->whereIn('code', $careers),
@@ -138,7 +121,6 @@ class RepositoryController extends Controller implements HasMiddleware
             'repositories' => $repositories,
             'filters' => [
                 'query' => $search,
-                'search_field' => $searchField,
                 'career' => $careers,
                 'project_type' => $projectTypes,
                 'academic_degree' => $academicDegrees,
@@ -317,6 +299,22 @@ class RepositoryController extends Controller implements HasMiddleware
         ]);
 
         return back()->with('status', 'Visibilidad actualizada.');
+    }
+
+    public function updateFeatured(
+        UpdateRepositoryFeaturedRequest $request,
+        Repository $repository,
+    ): RedirectResponse {
+        $featured = $request->boolean('featured');
+
+        // Featuring does not change the project, so updated_at stays the same.
+        Repository::withoutTimestamps(fn (): bool => $repository
+            ->forceFill(['featured_at' => $featured ? now() : null])
+            ->save());
+
+        return back()->with('status', $featured
+            ? 'Proyecto destacado en la página de inicio.'
+            : 'El proyecto ya no está destacado.');
     }
 
     public function edit(Repository $repository): Response

@@ -34,6 +34,12 @@ Lista de lo **implementado a medias** o pendiente. Actualizar al cerrar ítems e
 | Inscripción con override + snapshots proyecto + `repository_careers` | Hecho |
 | Avance de cohorte, import CSV, calendario A/B | Hecho |
 
+## Sitio público
+
+| Ítem | Estado |
+|------|--------|
+| Términos, contacto y redes sociales en el pie | Pendiente: sin página ni direcciones reales; no se enlazan |
+
 ## Frontend / stack declarado
 
 | Ítem | Estado |

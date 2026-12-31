@@ -546,6 +546,7 @@ Proyecto académico registrado (integradora, estadía, especial). Es la entidad 
 | `id`                                          | bigint PK                             |                    |                                                                  |
 | `title` / `slug` / `description` / `keywords` |                                       | `slug` = route key |                                                                  |
 | `is_public`                                   | bool                                  |                    | Visible en catálogo open access                                  |
+| `featured_at`                                 | timestamp nullable                    | index              | Cuándo se destacó en el inicio; null = no destacado (REP-R41)    |
 | `career_id`                                   | FK → careers                          | restrictOnDelete   | Carrera **principal** del proyecto                               |
 | `project_type_id`                             | FK → project_types                    | restrictOnDelete   |                                                                  |
 | `education_level_id`                          | FK → education_levels nullable        | restrictOnDelete   | Snapshot del nivel al registrar; vacío si no hay alumno (REP-R25)|

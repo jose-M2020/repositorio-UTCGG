@@ -1,3 +1,3 @@
 export { AboutContainer } from './containers/AboutContainer';
 export { HomeContainer } from './containers/HomeContainer';
-export type { HomeCareer, HomeRepository } from './types';
+export type { HomePageData } from './types';

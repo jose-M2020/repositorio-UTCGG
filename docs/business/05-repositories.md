@@ -64,6 +64,9 @@ Los tipos de proyecto son un catálogo editable en `/project-types`: ninguna reg
 | REP-R36 | Quien consulta sin ser miembro no ve Configuración ni acciones para modificar datos, equipo o archivos. El contacto de la empresa y del asesor empresarial solo lo ven miembros, asesor activo, director de carrera del proyecto, director y admin. |
 | REP-R37 | La lista del panel busca en título, palabras clave y nombre de los miembros (cada palabra debe coincidir en alguno) y filtra por carrera principal, tipo, nivel y visibilidad, siempre dentro del alcance elegido. Los filtros solo ofrecen valores presentes en ese alcance; cambiar de alcance los reinicia. Ordena por última actualización, 15 por página. |
 | REP-R38 | El buscador de alumnos, al crear y en "Agregar alumnos", compara cada palabra con nombre, apellidos y correo: todas deben coincidir, en cualquier orden. Los resultados llegan por páginas y se cargan más al desplazarse. |
+| REP-R39 | La página de inicio usa solo proyectos públicos: los destacados (REP-R41), los 4 más recientes que no estén ya entre los destacados y las 4 palabras clave más usadas. Las cifras son conteos reales: proyectos, archivos públicos, alumnos miembros y carreras principales distintas. |
+| REP-R40 | La búsqueda pública es una sola: cada palabra debe coincidir en título, descripción, palabras clave o nombre de un miembro, en cualquier orden. |
+| REP-R41 | Destacar un proyecto en el inicio exige `repositories.feature` y poder consultarlo (AUTH-R8); no hace falta ser miembro. Solo se destacan proyectos **públicos**; si el proyecto pasa a privado pierde la marca y no la recupera al publicarse de nuevo. Se pueden marcar los que se quiera y el inicio los muestra **todos**, del marcado más recientemente al más antiguo. Destacar no cambia la fecha de última actualización. La tarjeta muestra tipo, carrera, año (el de inicio del periodo académico; sin periodo no se muestra), autores y un resumen cortado de la descripción; sin portada, muestra una genérica con la carrera. |
 
 ## Flujos
 
@@ -144,10 +147,15 @@ Asesores académicos y empresariales: sección en **gestionar proyecto**, no en 
 | REP-45 | Docente en "Que asesoro" | Busca el nombre de un alumno | Solo ve los proyectos que asesora donde ese alumno es miembro | REP-R37 |
 | REP-46 | Director | Lista con un proyecto cuyo tipo exige asesor académico y no lo tiene | La fila muestra "Sin asesor académico" | REP-R37 |
 | REP-47 | Docente | Busca "Ana López" para elegir al titular | Aparece Ana López y no otras alumnas llamadas Ana | REP-R38 |
+| REP-48 | Visitante | Busca "Ana López riego"; Ana López es miembro de un proyecto público titulado "Riego automatizado" | Aparece ese proyecto | REP-R40 |
+| REP-49 | Visitante | Abre el inicio y nadie ha destacado proyectos | Ve los recientes; la sección "Proyectos destacados" no aparece | REP-R39 REP-R41 |
+| REP-50 | Director, no miembro | Destaca un proyecto público desde su página del panel | Aparece primero en "Proyectos destacados" | REP-R41 |
+| REP-51 | Docente miembro del proyecto, sin `repositories.feature` | Intenta destacarlo | No ve el botón; la petición responde **403** | REP-R41 |
+| REP-52 | Miembro | Hace privado un proyecto destacado y después lo publica otra vez | Ya no está destacado | REP-R41 |
 
 ## Referencias
 
-- Código: `app/Http/Controllers/RepositoryController.php`, `RepositoryCareerController`, `RepositoryCreator`, `RepositoryOriginResolver`, `RepositoryPeriodGuard`, `RepositoryPlanSnapshotService`, `RepositoryObserver`, `StoreRepositoryRequest`, `UpdateRepositoryRequest`, `RepositoryOrganizationService`
+- Código: `app/Http/Controllers/RepositoryController.php`, `RepositoryCareerController`, `PublicHomeData`, `RepositoryCreator`, `RepositoryOriginResolver`, `RepositoryPeriodGuard`, `RepositoryPlanSnapshotService`, `RepositoryObserver`, `StoreRepositoryRequest`, `UpdateRepositoryRequest`, `RepositoryOrganizationService`
 - Tablas: `repositories`, `repository_careers`, `repository_user` ([database-schema](../technical/database-schema.md))
-- Permisos: `repositories.create`, `repositories.edit`, `repositories.destroy`, `repositories.index`
+- Permisos: `repositories.create`, `repositories.edit`, `repositories.destroy`, `repositories.index`, `repositories.feature`
 - Relacionados: [04-catalogs.md](04-catalogs.md), [06-project-periods.md](06-project-periods.md), [08-business-advisors-and-companies.md](08-business-advisors-and-companies.md), [09-files-and-media.md](09-files-and-media.md)
