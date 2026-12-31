@@ -23,7 +23,7 @@ export const AccessBanner = () => {
           width={1280}
           height={960}
           loading="lazy"
-          className="absolute inset-0 size-full rounded-br-[5rem] object-cover object-[50%_35%] lg:rounded-tr-[8rem] lg:rounded-br-none"
+          className="absolute inset-0 size-full object-cover object-[50%_35%]"
         />
       </div>
       <div className="flex max-w-xl flex-col items-start justify-center px-4 py-14 sm:py-16 lg:px-16 lg:py-20">

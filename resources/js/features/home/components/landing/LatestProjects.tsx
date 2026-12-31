@@ -1,7 +1,12 @@
 import { Link } from '@inertiajs/react';
-import { show } from '@/actions/App/Http/Controllers/RepositoryController';
+import { ArrowRight } from 'lucide-react';
+import {
+  index,
+  show,
+} from '@/actions/App/Http/Controllers/RepositoryController';
 import { formatAuthors } from '../../lib/format';
 import type { HomeProject } from '../../types';
+import { ProjectCover } from './ProjectCover';
 
 type LatestProjectsProps = {
   projects: HomeProject[];
@@ -22,23 +27,27 @@ export const LatestProjects = ({ projects }: LatestProjectsProps) => {
       aria-labelledby="latest-title"
       className="page-container py-16 lg:py-24"
     >
-      <h2
-        id="latest-title"
-        className="text-3xl font-semibold tracking-tight sm:text-4xl"
-      >
-        Añadido recientemente
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <h2
+          id="latest-title"
+          className="text-3xl font-semibold tracking-tight sm:text-4xl"
+        >
+          Añadido recientemente
+        </h2>
+        <Link
+          href={index.url()}
+          className="inline-flex min-h-11 items-center gap-2 rounded-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          Ver todos los proyectos
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </div>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-14">
         <article className="group relative">
-          <img
-            src={lead.cover_url}
-            alt=""
-            width={1280}
-            height={720}
-            loading="lazy"
-            className="aspect-video w-full rounded-xl bg-muted object-cover"
-          />
+          <div className="aspect-video overflow-hidden rounded-3xl">
+            <ProjectCover project={lead} />
+          </div>
           <p className="mt-5 text-sm text-muted-foreground">
             {getContext(lead)}
           </p>
@@ -64,14 +73,9 @@ export const LatestProjects = ({ projects }: LatestProjectsProps) => {
                 key={project.id}
                 className="group relative grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-4 py-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6"
               >
-                <img
-                  src={project.cover_url}
-                  alt=""
-                  width={1280}
-                  height={720}
-                  loading="lazy"
-                  className="aspect-4/3 w-full rounded-lg bg-muted object-cover"
-                />
+                <div className="aspect-4/3 overflow-hidden rounded-xl">
+                  <ProjectCover project={project} />
+                </div>
                 <div className="min-w-0">
                   <p className="line-clamp-1 text-sm text-muted-foreground">
                     {getContext(project)}

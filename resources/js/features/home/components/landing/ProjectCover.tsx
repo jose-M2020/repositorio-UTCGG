@@ -15,15 +15,18 @@ export const ProjectCover = ({ project }: ProjectCoverProps) => {
 
   if (!project.has_cover || hasFailed) {
     return (
-      <div className="flex size-full flex-col items-center justify-center gap-3 bg-secondary p-6 text-center text-secondary-foreground">
-        <BookOpenText
-          className="size-10"
-          strokeWidth={1.5}
-          aria-hidden="true"
-        />
-        <p className="line-clamp-3 text-sm font-medium text-balance">
-          {project.career ?? project.project_type ?? 'Proyecto académico'}
-        </p>
+      <div className="@container size-full bg-secondary text-secondary-foreground">
+        <div className="flex size-full flex-col items-center justify-center gap-3 p-3 text-center">
+          <BookOpenText
+            className="size-8 @3xs:size-10"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
+          {/* In a thumbnail there is only room for the icon. */}
+          <p className="hidden text-sm font-medium text-balance @3xs:line-clamp-3">
+            {project.career ?? project.project_type ?? 'Proyecto académico'}
+          </p>
+        </div>
       </div>
     );
   }
